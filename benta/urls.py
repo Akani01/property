@@ -11,6 +11,28 @@ from django.conf import settings
 import os
 
 
+from django.http import JsonResponse
+
+def assetlinks(request):
+    return JsonResponse(
+        [
+            {
+                "relation": [
+                    "delegate_permission/common.handle_all_urls"
+                ],
+                "target": {
+                    "namespace": "android_app",
+                    "package_name": "za.co.oppoglobe.twa",
+                    "sha256_cert_fingerprints": [
+                        "20:80:FB:C2:1E:FF:8B:0E:D7:46:A9:28:2A:68:32:83:1C:7E:3E:9D:B7:B4:1C:B0:FA:FF:A3:28:14:72:08:59"
+                    ]
+                }
+            }
+        ],
+        safe=False
+    )
+
+    
 def assetlinks(request):
     path = os.path.join(settings.BASE_DIR, "assetlinks.json")
     if not os.path.exists(path):
@@ -26,6 +48,7 @@ urlpatterns = [
     path("", include("oppo_seo.urls")),
     path('admin/', admin.site.urls),
     path('', include('hiring.urls')),
+    path(".well-known/assetlinks.json", assetlinks, name="assetlinks"),
     path('carwash/', include('carwash.urls')),
     path('', include('pwa.urls')),
     path('', include('realestate.urls')),
