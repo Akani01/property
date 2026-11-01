@@ -2397,6 +2397,19 @@ img { max-width:100%; }
 
 
 #pcMerchantPane[hidden],#pcOrdersPane[hidden]{display:none!important}
+
+/* PriceCheck hero: large accessible, animated shortcuts without a button row. */
+.pc-art{overflow:visible;max-width:100%}
+.pc-art .pc-art-target{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;transform-box:fill-box;transform-origin:center;transition:transform .2s ease,filter .2s ease}
+.pc-art .pc-art-target:hover{transform:translateY(-3px) scale(1.035);filter:brightness(1.1) drop-shadow(0 5px 8px rgba(0,0,0,.18))}
+.pc-art .pc-art-target:active{transform:scale(.96)}
+.pc-art .pc-art-target:focus-visible{filter:drop-shadow(0 0 5px #ffe58a) drop-shadow(0 0 8px #ffe58a)}
+.pc-art .pc-art-phone{animation:pc-phone-float 3.6s ease-in-out infinite}
+.pc-art .pc-art-cart{animation:pc-cart-float 3.6s ease-in-out .6s infinite}
+@keyframes pc-phone-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes pc-cart-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media (hover:hover){.pc-art .pc-art-target:hover{animation-play-state:paused}}
+@media (prefers-reduced-motion:reduce){.pc-art .pc-art-target{animation:none;transition:none}}
 </style>
 <script src="{% static 'oppoglobe/appearance.js' %}"></script>
 <link rel="stylesheet" href="{% static 'oppoglobe/appearance.css' %}">
@@ -2728,7 +2741,10 @@ img { max-width:100%; }
         <p>Compare live offers, message sellers, check stock and buy securely from participating OppoGlobe merchants.</p>
       </div>
       <!-- Decorative artwork; sample prices are illustrative only. -->
-      <svg class="pc-art" viewBox="0 0 240 210" aria-hidden="true" focusable="false">
+      <svg class="pc-art" viewBox="0 0 240 210" role="group" aria-label="PriceCheck shop and seller shortcuts" focusable="false">
+        <g class="pc-art-target pc-art-phone" data-pc-merchant-open role="button" tabindex="0" aria-label="Sell and manage stock">
+          <title>Sell and manage stock</title>
+          <rect x="14" y="3" width="124" height="202" rx="18" fill="transparent"/>
         <rect x="20" y="8" width="112" height="190" rx="16" fill="#12201b"/>
         <rect x="26" y="15" width="100" height="176" rx="11" fill="#fff"/>
         <text x="40" y="32" font-size="7" font-weight="700" fill="#16241f" font-family="Arial,sans-serif">Check prices</text>
@@ -2741,6 +2757,11 @@ img { max-width:100%; }
           <line x1="33" x2="119" y1="136" y2="136" stroke="#e4e7e2"/>
           <circle cx="40" cy="152" r="8" fill="#1f6f5c"/><text x="53" y="154">Supermarket</text><text x="119" y="154" text-anchor="end" font-weight="700">R11,999</text>
         </g>
+        <g class="pc-art-label pc-art-label-phone" pointer-events="none"><rect x="27" y="165" width="98" height="22" rx="7" fill="#176e45"/><text x="76" y="179" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Arial,sans-serif">SELL / STOCK</text></g>
+        </g>
+        <g class="pc-art-target pc-art-cart" data-pc-open data-pc-category="" role="button" tabindex="0" aria-label="Shop products">
+          <title>Shop products</title>
+          <rect x="130" y="17" width="110" height="181" rx="12" fill="transparent"/>
         <rect x="150" y="34" width="40" height="46" rx="4" fill="#f0a43a"/>
         <path d="M158 34q12-24 24 0" fill="none" stroke="#f0a43a" stroke-width="3"/>
         <rect x="184" y="52" width="40" height="48" rx="4" fill="#2c9a5b"/>
@@ -2751,6 +2772,8 @@ img { max-width:100%; }
         <circle cx="152" cy="178" r="7" fill="#fff"/><circle cx="206" cy="178" r="7" fill="#fff"/>
         <circle cx="226" cy="132" r="15" fill="#f0a43a"/>
         <text x="226" y="138" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" font-family="Arial,sans-serif">%</text>
+        <g pointer-events="none"><rect x="141" y="185" width="90" height="21" rx="7" fill="#fff"/><text x="186" y="199" text-anchor="middle" font-size="9" font-weight="700" fill="#146c43" font-family="Arial,sans-serif">SHOP PRODUCTS</text></g>
+        </g>
       </svg>
     </div>
   </div>
@@ -2775,7 +2798,6 @@ img { max-width:100%; }
       <button type="button" class="pc-chip-next" data-pc-scroll aria-label="Show more categories"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
     </div>
   </div>
-<div class="pc-hero-market-links"><button type="button" data-pc-open data-pc-category=""><i class="fas fa-bag-shopping"></i> Shop products</button><button type="button" data-pc-merchant-open><i class="fas fa-boxes-stacked"></i> Sell &amp; manage stock</button></div>
 </section>
 
 <!-- One-page results sheet: bottom sheet on phones, centred panel on tablets and desktops. -->
@@ -6192,5 +6214,13 @@ root.addEventListener('click',e=>{if(e.target.closest('[data-pc-close]')){mercha
 })();
 </script>
 {% include 'oppo_seo/consent.html' %}
+<script>
+/* Keyboard access for interactive SVG shortcuts; clicks use existing homepage handlers. */
+document.querySelectorAll('.pc-art .pc-art-target[role="button"]').forEach(function(el){
+  el.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}
+  });
+});
+</script>
 </body>
 </html>
