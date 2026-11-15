@@ -1,0 +1,8 @@
+{% extends 'school_sites/base.html' %}{% block content %}
+<h1>Page builder: {{ page.title }}</h1><p>Edit blocks and reorder them by changing the position number. Only published pages are visible to visitors.</p>
+<a class="button" href="{% url 'school_sites:new_block' school.slug page.pk %}">Add content block</a>
+<a class="button" href="{% url 'school_sites:edit_page' school.slug page.pk %}">Page settings</a>
+{% for block in page.blocks.all %}<div class="card"><strong>{{ block.get_kind_display }}</strong> · Position {{ block.position }}<p>{{ block.content|truncatechars:180 }}</p>
+<a href="{% url 'school_sites:edit_block' school.slug page.pk block.pk %}">Edit</a>
+<form method="post" action="{% url 'school_sites:delete_block' school.slug page.pk block.pk %}" style="display:inline">{% csrf_token %}<button type="submit" onclick="return confirm('Delete this block?')">Delete</button></form></div>{% empty %}<p>No blocks yet. Add a heading, paragraph, image, button or OppoGlobe opportunity feed.</p>{% endfor %}
+{% endblock %}

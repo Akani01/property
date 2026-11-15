@@ -1,1152 +1,774 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - JobPortal</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        /* ===== PROFILE PAGE NAVIGATION STYLES ===== */
-        /* Top Navbar */
-        .header-area {
-            background-color: #fff;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 999;
-        }
-        .main-nav {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 15px 0;
-        }
-        .logo img {
-            max-height: 40px;
-        }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Dashboard - OppoGlobe</title>
+{% load api_utils %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
 
-        /* Desktop Sidebar */
-        .desktop-sidebar {
-            width: 250px;
-            background: white;
-            height: calc(100vh - 80px);
-            position: fixed;
-            top: 80px;
-            left: 0;
-            padding: 20px;
-            border-right: 1px solid #eee;
-            box-shadow: 2px 0 5px rgba(0,0,0,0.05);
-            overflow-y: auto;
-        }
+<!-- Applies the saved Light / Dark / System choice before first paint (no flash) -->
+<script id="og-dashboard-early-theme">(function(){try{var v=localStorage.getItem('og_home_appearance_choice');if(v==='dark'||v==='light'||v==='system'){var dark=v==='dark'||(v==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-og-theme',dark?'dark':'light');}}catch(e){}})();</script>
 
-        .desktop-sidebar a {
-            display: block;
-            padding: 12px 10px;
-            color: #333;
-            text-decoration: none;
-            margin-bottom: 8px;
-            border-radius: 8px;
-            font-weight: 500;
-            transition: all 0.3s;
-        }
+<style>
+/* ============================================================
+   DESIGN TOKENS — same system as home / profile
+   ============================================================ */
+:root{
+  --ink:#16241F; --ink-soft:#5B6660; --ink-faint:#8B958F;
+  --paper:#F6F7F5; --surface:#FFFFFF; --line:#E4E7E2; --line-soft:#EEF0ED;
+  --jade:#1F6F5C; --jade-deep:#154F41; --jade-wash:#E7F1EC;
+  --coral:#FF6B4A; --coral-deep:#E24E2F; --coral-wash:#FFEAE3;
+  --gold:#E8A93B; --gold-wash:#FBF0DA;
+  --plum:#7A5AA3; --plum-wash:#F1EBF9;
+  --sky:#2E8BC0; --sky-wash:#E7F3FA;
+  --danger:#D64545; --success:#2C9A5B;
 
-        .desktop-sidebar a:hover,
-        .desktop-sidebar a.active {
-            background-color: rgba(255, 88, 158, 0.1);
-            color: #ff589e;
-        }
+  /* readable "ink" versions of the accents (swapped in dark mode) */
+  --coral-ink:#E24E2F; --plum-ink:#7A5AA3; --sky-ink:#2E8BC0; --gold-ink:#9c7719;
 
-        /* Hide sidebar on mobile */
-        @media (max-width: 991px) {
-            .desktop-sidebar {
-                display: none;
-            }
-        }
+  /* status pills */
+  --st-blue-bg:#e3f2fd;   --st-blue-fg:#1976d2;
+  --st-amber-bg:#fff3e0;  --st-amber-fg:#b45f06;
+  --st-green-bg:#dcf3e5;  --st-green-fg:#237a47;
+  --st-purple-bg:#f3e5f5; --st-purple-fg:#7b1fa2;
+  --st-red-bg:#fbe1e1;    --st-red-fg:#b93030;
 
-        /* Push page content right on desktop */
-        @media (min-width: 992px) {
-            body {
-                padding-left: 270px !important;
-            }
-        }
+  --radius-xs:8px; --radius-sm:12px; --radius-md:16px; --radius-lg:22px; --radius-pill:999px;
+  --shadow-sm:0 1px 3px rgba(22,36,31,.06), 0 1px 2px rgba(22,36,31,.04);
+  --shadow-md:0 8px 24px rgba(22,36,31,.08);
+  --shadow-lg:0 20px 48px rgba(22,36,31,.14);
+  --font-display:'Fraunces', Georgia, serif;
+  --font-body:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono:'JetBrains Mono', 'SF Mono', monospace;
+  --ease:cubic-bezier(.34,1.2,.4,1);
+  --header-h:64px; --bottom-nav-h:66px; --safe-b:env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth; -webkit-text-size-adjust:100%; overflow-x:hidden; width:100%;}
+body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-body); font-size:16px; line-height:1.5; padding-top:var(--header-h); min-height:100vh; overflow-x:hidden; width:100%;}
+a{color:inherit; text-decoration:none;}
+img{max-width:100%; display:block;}
+button{font-family:inherit; cursor:pointer;}
+:focus-visible{outline:2.5px solid var(--jade); outline-offset:2px; border-radius:6px;}
+h1,h2,h3,h4,h5,h6{font-family:var(--font-display); margin:0; letter-spacing:-.01em;}
+.hidden{display:none !important;}
 
-        /* Mobile Bottom Navbar */
-        .mobile-bottom-nav {
-            display: none;
-        }
+/* ============================================================
+   HEADER (identical to profile)
+   ============================================================ */
+.header-area{position:fixed; inset:0 0 auto 0; height:var(--header-h); background:var(--surface); border-bottom:1px solid var(--line); z-index:3000; display:flex; align-items:center; overflow:visible;}
+.header-inner{width:100%; max-width:1400px; margin:0 auto; min-width:0; padding:0 clamp(10px,3vw,24px); display:flex; align-items:center; justify-content:space-between; gap:clamp(4px,1.5vw,10px); position:relative; z-index:3001;}
+.brand{display:flex; align-items:center; gap:9px; flex-shrink:0; min-width:0;}
+.brand-mark{width:34px; height:34px; border-radius:10px; flex-shrink:0; background:linear-gradient(135deg,#1F6F5C,#154F41); display:flex; align-items:center; justify-content:center; color:#fff; font-family:var(--font-display); font-weight:700; font-size:17px;}
+.brand-word{font-family:var(--font-display); font-weight:600; font-size:clamp(15px,4vw,20px); color:var(--ink); white-space:nowrap;}
+.nav-icons{display:flex; align-items:center; gap:clamp(1px,1vw,4px); list-style:none; margin:0; padding:0; flex-shrink:1; min-width:0; position:relative; z-index:3002;}
+.nav-icons > li{flex-shrink:0;}
+.icon-btn{position:relative; width:40px; height:40px; border-radius:var(--radius-pill); display:flex; align-items:center; justify-content:center; color:var(--ink-soft); font-size:17px; transition:background .15s, color .15s; border:none; background:transparent; cursor:pointer; flex-shrink:0;}
+.icon-btn:hover, .icon-btn.is-current{background:var(--jade-wash); color:var(--jade-deep);}
+.ping-badge{position:absolute; top:2px; right:2px; min-width:16px; height:16px; padding:0 3px; background:var(--coral); color:#fff; border-radius:99px; border:2px solid var(--surface); font-size:9px; font-weight:700; display:none; align-items:center; justify-content:center; line-height:1;}
+.ping-badge.show{display:flex;}
+.role-chip{font-size:11px; font-weight:600; padding:4px 11px; border-radius:var(--radius-pill); background:var(--jade-wash); color:var(--jade-deep); white-space:nowrap; flex-shrink:0;}
+.role-chip.biz{background:var(--plum-wash); color:var(--plum-ink);}
+.avatar-btn{width:36px; height:36px; border-radius:50%; border:none; cursor:pointer; position:relative; background:linear-gradient(135deg,var(--coral),var(--gold)); color:#fff; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+.status-dot{position:absolute; bottom:-1px; right:-1px; width:10px; height:10px; border-radius:50%; background:var(--success); border:2px solid var(--surface);}
+.dropdown-panel{position:absolute; top:calc(100% + 10px); right:0; width:220px; max-width:calc(100vw - 20px); background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-lg); padding:6px; opacity:0; visibility:hidden; transform:translateY(6px) scale(.98); transition:opacity .16s var(--ease), visibility .16s var(--ease), transform .16s var(--ease); transform-origin:top right; pointer-events:none; z-index:9999;}
+.dropdown-panel.show{opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0) scale(1);}
+.dropdown-panel a, .dropdown-panel button{display:flex; align-items:center; gap:10px; width:100%; text-align:left; border:none; background:none; padding:9px 10px; border-radius:var(--radius-sm); font-size:13.5px; color:var(--ink); cursor:pointer;}
+.dropdown-panel a:hover, .dropdown-panel button:hover{background:var(--paper);}
+.dropdown-panel i{width:18px; color:var(--ink-faint); text-align:center;}
+.dropdown-divider{height:1px; background:var(--line-soft); margin:5px 6px;}
+.rel{position:relative; flex-shrink:0;}
+.auth-btn{padding:8px 16px; border-radius:var(--radius-pill); font-weight:600; font-size:13px; border:1.5px solid var(--jade); background:transparent; color:var(--jade-deep);}
+@media (max-width:560px){ .header-inner{padding:0 8px;} .role-chip{display:none;} .icon-btn{width:34px; height:34px; font-size:14.5px;} .avatar-btn{width:30px; height:30px; font-size:12px;} .brand-word{font-size:15px;} }
+@media (max-width:420px){ .brand-word{display:none;} .nav-icons{gap:0;} .icon-btn{width:32px; height:32px; font-size:14px;} .dropdown-panel{width:min(220px,calc(100vw - 16px)); max-width:calc(100vw - 16px);} }
 
-        @media (max-width: 991px) {
-            .mobile-bottom-nav {
-                display: flex;
-                position: fixed;
-                bottom: 0;
-                left: 0;
-                right: 0;
-                height: 65px;
-                background: white;
-                border-top: 1px solid #ddd;
-                justify-content: space-around;
-                align-items: center;
-                z-index: 9999;
-                padding-bottom: env(safe-area-inset-bottom);
-            }
-            .mobile-bottom-nav a {
-                text-align: center;
-                color: #333;
-                font-size: 14px;
-                text-decoration: none;
-                flex: 1;
-                padding: 10px 5px;
-            }
-            .mobile-bottom-nav i {
-                font-size: 20px;
-                display: block;
-                margin-bottom: 3px;
-            }
-            .mobile-bottom-nav a.active {
-                color: #ff589e;
-            }
-        }
+/* ============================================================
+   LAYOUT + LEFT RAIL
+   ============================================================ */
+.shell{max-width:1240px; margin:0 auto; padding:16px clamp(10px,2.5vw,20px) calc(var(--bottom-nav-h) + 28px); display:grid; grid-template-columns:minmax(0,1fr); gap:16px;}
+@media (min-width:960px){ .shell{grid-template-columns:220px minmax(0,1fr); padding-bottom:28px;} }
+.rail-left, .main{min-width:0;}
+.main{width:100%;}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-sm);}
+.card-pad{padding:18px;}
+.stack{display:flex; flex-direction:column; gap:12px;}
+.rail-toggle{display:flex; align-items:center; gap:8px; width:100%; padding:11px 14px; margin-bottom:10px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-sm); font-weight:600; font-size:13.5px; color:var(--ink); box-shadow:var(--shadow-sm);}
+.rail-toggle i{color:var(--coral);}
+@media (min-width:960px){ .rail-toggle{display:none;} .rail-left .rail-body{position:sticky; top:calc(var(--header-h) + 16px);} }
+.rail-overlay{position:fixed; inset:0; background:rgba(8,14,11,.55); z-index:3500; display:none;}
+.rail-overlay.active{display:block;}
+.rail-mobile-head{display:none;}
+.rail-title{font-family:var(--font-display); font-weight:600; font-size:15px; margin-bottom:10px; display:flex; align-items:center; gap:8px;}
+.rail-title i{color:var(--coral); font-size:13px;}
+.quick-btn{display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border:none; border-radius:var(--radius-sm); background:transparent; color:var(--ink-soft); font-weight:500; font-size:13.5px; text-align:left; transition:background .15s, color .15s, transform .15s; margin-bottom:3px;}
+.quick-btn:hover{background:var(--jade-wash); color:var(--jade-deep); transform:translateX(2px);}
+.quick-btn i{width:18px; text-align:center; color:var(--jade-deep);}
+.quick-btn.active{background:var(--jade); color:#fff; font-weight:600;}
+.quick-btn.active i{color:#fff;}
+@media (max-width:959px){
+  .rail-body{position:fixed; top:0; left:0; width:min(280px,84vw); max-width:calc(100vw - 40px); height:100dvh; z-index:3501; background:var(--surface); padding:12px 14px 16px; overflow-y:auto; transform:translateX(-110%); transition:transform .24s ease; box-shadow:6px 0 40px rgba(0,0,0,.2);}
+  .rail-body.open{transform:translateX(0);}
+  .rail-mobile-head{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; color:var(--ink);}
+  .rail-close{width:42px; height:42px; display:grid; place-items:center; border:1px solid var(--line); border-radius:12px; background:var(--paper); color:var(--ink); font-size:18px;}
+  body.rail-is-open{overflow:hidden;}
+}
 
-        /* Body padding adjustments */
-        body {
-            padding-top: 80px;
-            background-color: #f8f9fa;
-            padding-bottom: 80px;
-        }
+/* ============================================================
+   HERO
+   ============================================================ */
+.dash-hero{position:relative; overflow:hidden; isolation:isolate; border-radius:var(--radius-lg); padding:clamp(20px,4vw,32px); color:#fff; background:linear-gradient(135deg,#1F6F5C 0%,#154F41 100%); box-shadow:var(--shadow-md); margin-bottom:16px; display:flex; flex-wrap:wrap; gap:20px 28px; align-items:center; justify-content:space-between;}
+.dash-hero.biz{background:linear-gradient(135deg,#7A5AA3 0%,#4f3573 100%);}
+.dash-hero::before,.dash-hero::after{content:''; position:absolute; border-radius:50%; background:rgba(255,255,255,.07); z-index:-1;}
+.dash-hero::before{width:260px; height:260px; right:-70px; top:-110px;}
+.dash-hero::after{width:170px; height:170px; right:90px; bottom:-100px; background:rgba(255,255,255,.05);}
+.hero-copy{min-width:0; flex:1 1 280px;}
+.hero-eyebrow{font-size:11px; letter-spacing:.09em; text-transform:uppercase; font-weight:700; opacity:.78; margin:0 0 6px;}
+.dash-hero h1{font-size:clamp(22px,4.2vw,32px); font-weight:600; line-height:1.15; overflow-wrap:anywhere;}
+.hero-sub{font-size:13.5px; opacity:.88; margin:8px 0 0; max-width:46ch;}
+.hero-cta{display:flex; gap:8px; flex-wrap:wrap; margin-top:16px;}
+.hero-btn{display:inline-flex; align-items:center; gap:7px; padding:9px 18px; border-radius:var(--radius-pill); font-weight:700; font-size:12.5px; border:1px solid transparent; background:#fff; color:#154F41; transition:transform .15s, opacity .15s;}
+.hero-btn:hover{opacity:.92; transform:translateY(-1px);}
+.hero-btn.ghost{background:rgba(255,255,255,.14); color:#fff; border-color:rgba(255,255,255,.35);}
+.hero-btn.ghost:hover{background:rgba(255,255,255,.22);}
+.dash-hero.biz .hero-btn:not(.ghost){color:#4f3573;}
+.hero-side{display:flex; align-items:center; gap:16px; flex-shrink:0;}
+.ring{position:relative; width:104px; height:104px; flex-shrink:0;}
+.ring svg{width:100%; height:100%; display:block;}
+.ring-bg{fill:none; stroke:rgba(255,255,255,.22); stroke-width:7;}
+.ring-fg{fill:none; stroke:#fff; stroke-width:7; stroke-linecap:round; transition:stroke-dashoffset .9s cubic-bezier(.22,.9,.3,1);}
+.ring-val{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1;}
+.ring-val strong{font-family:var(--font-mono); font-size:21px; font-weight:700;}
+.ring-val span{font-size:9.5px; opacity:.8; text-transform:uppercase; letter-spacing:.06em; margin-top:2px;}
+.sys-pill{background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28); border-radius:var(--radius-md); padding:12px 16px; min-width:170px;}
+.sys-pill small{display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:.07em; opacity:.8; margin-bottom:4px; font-weight:700;}
+.sys-pill strong{display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600;}
+.pulse{width:9px; height:9px; border-radius:50%; background:#5be39b; box-shadow:0 0 0 0 rgba(91,227,155,.6); animation:pulse 2s infinite; flex-shrink:0;}
+.pulse.warn{background:#ffc857; box-shadow:0 0 0 0 rgba(255,200,87,.6);}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(91,227,155,0);} 100%{box-shadow:0 0 0 0 rgba(91,227,155,0);}}
+@media (max-width:560px){ .hero-side{width:100%;} .sys-pill{width:100%;} .ring{width:92px; height:92px;} }
 
-        /* Top Right Navigation */
-        .nav-icons {
-            display: flex;
-            list-style: none;
-            gap: 20px;
-            align-items: center;
-            margin: 0;
-            padding: 0;
-        }
+/* ============================================================
+   STAT CARDS
+   ============================================================ */
+.stats-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)); gap:12px; margin-bottom:16px;}
+.stat{padding:16px; transition:transform .18s var(--ease), box-shadow .18s var(--ease), border-color .18s;}
+.stat:hover{transform:translateY(-3px); box-shadow:var(--shadow-md); border-color:var(--jade);}
+.stat-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+.stat-ic{width:40px; height:40px; border-radius:12px; display:grid; place-items:center; font-size:16px;}
+.stat-tag{font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-faint);}
+.stat .num{font-family:var(--font-mono); font-size:clamp(25px,3.4vw,31px); font-weight:700; line-height:1; color:var(--ink);}
+.stat .lbl{font-size:13px; color:var(--ink-soft); margin-top:7px; font-weight:600;}
+.stat .trend{font-size:11.5px; color:var(--ink-faint); margin-top:3px; min-height:17px;}
+.mini-track{height:6px; border-radius:99px; background:var(--line-soft); overflow:hidden; margin-top:9px;}
+.mini-fill{height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,var(--jade),#38b58c); transition:width .8s cubic-bezier(.22,.9,.3,1);}
+.tone-jade{background:var(--jade-wash); color:var(--jade-deep);}
+.tone-gold{background:var(--gold-wash); color:var(--gold-ink);}
+.tone-plum{background:var(--plum-wash); color:var(--plum-ink);}
+.tone-sky{background:var(--sky-wash); color:var(--sky-ink);}
+.tone-coral{background:var(--coral-wash); color:var(--coral-ink);}
 
-        .nav-icons a {
-            font-size: 20px;
-            color: #555;
-            transition: 0.2s;
-            text-decoration: none;
-        }
+/* ============================================================
+   PANELS + LIST ROWS
+   ============================================================ */
+.panel-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-bottom:16px;}
+@media (max-width:860px){ .panel-grid{grid-template-columns:minmax(0,1fr);} }
+.panel{display:flex; flex-direction:column; overflow:hidden; min-width:0;}
+.panel-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:15px 18px; border-bottom:1px solid var(--line-soft); flex-wrap:wrap;}
+.panel-head h3{font-size:15.5px; font-weight:600; display:flex; align-items:center; gap:9px;}
+.panel-head h3 i{font-size:13px; color:var(--coral);}
+.panel-link{font-size:12px; font-weight:700; color:var(--jade-deep); padding:5px 12px; border-radius:99px; border:1px solid var(--line); white-space:nowrap;}
+.panel-link:hover{background:var(--jade-wash); border-color:var(--jade);}
+.panel-body{flex:1; min-height:120px;}
+.row-item{display:flex; align-items:flex-start; gap:12px; padding:13px 18px; border-bottom:1px solid var(--line-soft); transition:background .15s; position:relative;}
+.row-item:last-child{border-bottom:none;}
+.row-item:hover{background:var(--paper);}
+.ri-ic{width:38px; height:38px; border-radius:11px; display:grid; place-items:center; font-size:14px; flex-shrink:0;}
+.ri-main{flex:1; min-width:0;}
+.ri-title{font-size:13.5px; font-weight:600; overflow-wrap:anywhere;}
+.ri-title.unread{font-weight:700;}
+.ri-sub{font-size:12px; color:var(--ink-soft); margin-top:1px; overflow-wrap:anywhere;}
+.ri-meta{font-size:11px; color:var(--ink-faint); margin-top:4px; display:flex; align-items:center; gap:5px;}
+.ri-end{flex-shrink:0; text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:5px; max-width:38%;}
+.ri-end small{font-size:11px; color:var(--ink-faint); overflow-wrap:anywhere;}
+.unread-dot{position:absolute; left:6px; top:24px; width:6px; height:6px; border-radius:50%; background:var(--coral);}
+.pill{display:inline-block; font-size:10px; font-weight:700; padding:3px 10px; border-radius:99px; white-space:nowrap; text-transform:uppercase; letter-spacing:.03em;}
+.pill.blue{background:var(--st-blue-bg); color:var(--st-blue-fg);}
+.pill.amber{background:var(--st-amber-bg); color:var(--st-amber-fg);}
+.pill.green{background:var(--st-green-bg); color:var(--st-green-fg);}
+.pill.purple{background:var(--st-purple-bg); color:var(--st-purple-fg);}
+.pill.red{background:var(--st-red-bg); color:var(--st-red-fg);}
+.pill.coral{background:var(--coral-wash); color:var(--coral-ink);}
+@media (max-width:420px){ .row-item{padding:12px 14px;} .ri-end{max-width:42%;} }
 
-        .nav-icons a:hover {
-            color: #ff589e;
-            transform: translateY(-2px);
-        }
+.empty{text-align:center; padding:34px 18px; color:var(--ink-faint);}
+.empty i{font-size:1.9rem; color:var(--jade); opacity:.35; margin-bottom:9px; display:block;}
+.empty h4{font-size:14.5px; color:var(--ink); font-weight:600;}
+.empty p{font-size:12px; margin:4px 0 12px;}
+.btn-pill{padding:8px 18px; border-radius:var(--radius-pill); border:none; font-weight:700; font-size:12.5px; display:inline-flex; align-items:center; gap:6px; background:var(--jade); color:#fff;}
+.btn-pill:hover{background:var(--jade-deep); color:#fff;}
+html[data-og-theme="dark"] .btn-pill:hover{background:#2a8a73;}
 
-        /* Profile Dropdown */
-        .profile-dropdown {
-            position: relative;
-        }
+.skel{border-radius:8px; background:linear-gradient(90deg,var(--line-soft) 25%,var(--line) 50%,var(--line-soft) 75%); background-size:200% 100%; animation:shimmer 1.3s linear infinite;}
+@keyframes shimmer{to{background-position:-200% 0;}}
+.skel-row{display:flex; gap:12px; padding:14px 18px; border-bottom:1px solid var(--line-soft);}
+.skel-row .skel.a{width:38px; height:38px; border-radius:11px; flex-shrink:0;}
+.skel-row .col{flex:1;}
+.skel-row .skel.b{height:12px; width:60%; margin-bottom:8px;}
+.skel-row .skel.c{height:10px; width:40%;}
 
-        .profile-avatar-small {
-            width: 35px;
-            height: 35px;
-            background: linear-gradient(135deg, #ff589e 0%, #ff136f 100%);
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-weight: bold;
-            cursor: pointer;
-        }
+/* mini stat tiles (admin quick stats) */
+.mini-stats{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:16px;}
+.mini{background:var(--paper); border-radius:var(--radius-sm); padding:14px; border-left:3px solid var(--jade);}
+.mini.gold{border-left-color:var(--gold);} .mini.sky{border-left-color:var(--sky);} .mini.plum{border-left-color:var(--plum);}
+.mini .n{font-family:var(--font-mono); font-size:22px; font-weight:700;}
+.mini .l{font-size:11.5px; color:var(--ink-soft); margin-top:2px;}
 
-        .profile-menu {
-            position: absolute;
-            top: 50px;
-            right: 0;
-            width: 220px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
-            padding: 10px 0;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(10px);
-            transition: all 0.25s ease;
-            z-index: 1000;
-        }
+/* ============================================================
+   QUICK ACTIONS
+   ============================================================ */
+.actions-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr)); gap:10px; padding:16px;}
+.action{display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; padding:18px 10px; border:1px solid var(--line); border-radius:var(--radius-md); background:var(--paper); font-size:12.5px; font-weight:600; color:var(--ink); transition:transform .18s var(--ease), border-color .18s, box-shadow .18s, background .18s;}
+.action:hover{transform:translateY(-3px); border-color:var(--jade); box-shadow:var(--shadow-md); background:var(--surface);}
+.action .ac-ic{width:46px; height:46px; border-radius:14px; display:grid; place-items:center; font-size:19px;}
 
-        .profile-menu.show {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0px);
-        }
+/* entrance */
+.reveal{animation:rise .5s var(--ease) both;}
+.reveal:nth-child(2){animation-delay:.05s;} .reveal:nth-child(3){animation-delay:.1s;} .reveal:nth-child(4){animation-delay:.15s;} .reveal:nth-child(5){animation-delay:.2s;}
+@keyframes rise{from{opacity:0; transform:translateY(12px);} to{opacity:1; transform:none;}}
+@media (prefers-reduced-motion:reduce){ *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important;} }
 
-        .profile-menu a {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 20px;
-            color: #444;
-            text-decoration: none;
-            transition: 0.2s;
-        }
+/* ============================================================
+   TOAST + BOTTOM NAV
+   ============================================================ */
+.toast-stack{position:fixed; top:calc(var(--header-h) + 8px); right:12px; z-index:5000; max-width:calc(100vw - 24px); display:flex; flex-direction:column; gap:6px;}
+.toast-item{min-width:220px; max-width:340px; padding:11px 13px; border-radius:var(--radius-sm); box-shadow:var(--shadow-lg); color:#fff; font-size:12.5px; display:flex; align-items:center; gap:9px; animation:slidein .2s var(--ease);}
+@keyframes slidein{from{transform:translateX(30px); opacity:0;} to{transform:translateX(0); opacity:1;}}
+.toast-item button{background:none; border:none; color:rgba(255,255,255,.8); margin-left:auto;}
+.bottom-nav{position:fixed; left:10px; right:10px; bottom:calc(8px + var(--safe-b)); height:var(--bottom-nav-h); z-index:1400; background:var(--surface); border:1px solid var(--line); border-radius:22px; box-shadow:0 6px 22px rgba(0,0,0,.14); display:grid; grid-template-columns:repeat(4,1fr); align-items:center; isolation:isolate; overflow:hidden;}
+@media (min-width:960px){ .bottom-nav{display:none;} }
+.bn-item{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; color:var(--ink-faint); font-size:9.5px; height:100%; font-weight:600; min-width:0; border-radius:14px; padding:6px 2px; transition:background .15s,color .15s; -webkit-tap-highlight-color:transparent;}
+.bn-item i{font-size:18px;}
+.bn-item:hover,.bn-item:focus-visible,.bn-item.active{background:var(--jade-wash); color:var(--jade-deep);}
 
-        .profile-menu a:hover {
-            background: #f5f7fa;
-            color: #ff589e;
-        }
-
-        .profile-divider {
-            height: 1px;
-            background: #eee;
-            margin: 8px 0;
-        }
-
-        /* Three Dot Menu Styles */
-        .three-dot-menu {
-            position: relative;
-            display: inline-block;
-        }
-
-        .three-dot-menu i {
-            font-size: 20px;
-            color: #555;
-            cursor: pointer;
-            padding: 8px;
-            border-radius: 50%;
-            transition: all 0.3s ease;
-        }
-
-        .three-dot-menu i:hover {
-            background-color: rgba(255, 88, 158, 0.1);
-            color: #ff589e;
-        }
-
-        .three-dot-menu .menu-content {
-            position: absolute;
-            top: 45px;
-            right: 0;
-            width: 200px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
-            padding: 10px 0;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(10px);
-            transition: all 0.25s ease;
-            z-index: 1000;
-        }
-
-        .three-dot-menu .menu-content.show {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0px);
-        }
-
-        .three-dot-menu .menu-content a {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 20px;
-            color: #444;
-            text-decoration: none;
-            transition: all 0.2s ease;
-            font-size: 14px;
-        }
-
-        .three-dot-menu .menu-content a:hover {
-            background: rgba(255, 88, 158, 0.1);
-            color: #ff589e;
-        }
-
-        .three-dot-menu .menu-content a.active {
-            background: rgba(255, 88, 158, 0.1);
-            color: #ff589e;
-            font-weight: 500;
-        }
-
-        .three-dot-menu .menu-content a i {
-            font-size: 16px;
-            width: 20px;
-            text-align: center;
-        }
-
-        /* ===== YOUR EXISTING DASHBOARD STYLES ===== */
-        .dashboard-card {
-            border: none;
-            border-radius: 15px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        .dashboard-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
-        }
-        .stat-card {
-            text-align: center;
-            padding: 30px 20px;
-        }
-        .stat-card i {
-            font-size: 2.5rem;
-            margin-bottom: 15px;
-        }
-        .stat-card h3 {
-            font-size: 2rem;
-            font-weight: bold;
-            margin: 10px 0;
-        }
-        .recent-item {
-            padding: 15px;
-            border-left: 4px solid transparent;
-            border-bottom: 1px solid #eee;
-            transition: all 0.3s ease;
-        }
-        .recent-item:hover {
-            border-left-color: #007bff;
-            background-color: #f8f9fa;
-        }
-        .recent-item:last-child {
-            border-bottom: none;
-        }
-        .application-status {
-            font-size: 0.8rem;
-            padding: 3px 8px;
-            border-radius: 12px;
-        }
-        .status-submitted { background-color: #e3f2fd; color: #1976d2; }
-        .status-under_review { background-color: #fff3e0; color: #f57c00; }
-        .status-shortlisted { background-color: #e8f5e8; color: #388e3c; }
-        .status-interview { background-color: #f3e5f5; color: #7b1fa2; }
-        .status-successful { background-color: #e8f5e8; color: #388e3c; }
-        .status-unsuccessful { background-color: #ffebee; color: #d32f2f; }
-        
-        /* Admin specific styles */
-        .admin-stats {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-        .admin-feature {
-            border-left: 4px solid #667eea;
-        }
-    </style>
+/* ============================================================
+   DARK THEME — same markers & tokens as the profile page
+   ============================================================ */
+html[data-theme="dark"],body[data-theme="dark"],html[data-og-theme="dark"],body[data-og-theme="dark"],html.dark,body.dark,html.theme-dark,body.theme-dark,html[data-bs-theme="dark"],body[data-bs-theme="dark"]{
+  --paper:#101714;--surface:#19221e;--line:#34433b;--line-soft:#2a3730;
+  --ink:#edf4ef;--ink-soft:#bdc9c0;--ink-faint:#a0b2a6;
+  --jade-wash:#254438;--jade-deep:#8dd5b7;
+  --plum-wash:#352942;--gold-wash:#3c3321;--sky-wash:#1e3541;--coral-wash:#42281f;
+  --coral-ink:#ff9a80;--plum-ink:#c9aef0;--sky-ink:#77c3ea;--gold-ink:#f2c46e;
+  --st-blue-bg:#1e3541;--st-blue-fg:#8fd0f2;
+  --st-amber-bg:#3c3321;--st-amber-fg:#f2c46e;
+  --st-green-bg:#1f3a2b;--st-green-fg:#86dba6;
+  --st-purple-bg:#352942;--st-purple-fg:#cfb3f2;
+  --st-red-bg:#422525;--st-red-fg:#f5a3a3;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.35);--shadow-md:0 8px 24px rgba(0,0,0,.4);
+  color-scheme:dark;
+}
+html[data-theme="dark"] .bottom-nav,body[data-theme="dark"] .bottom-nav,html[data-og-theme="dark"] .bottom-nav,body[data-og-theme="dark"] .bottom-nav,html.dark .bottom-nav,body.dark .bottom-nav,html.theme-dark .bottom-nav,body.theme-dark .bottom-nav,html[data-bs-theme="dark"] .bottom-nav,body[data-bs-theme="dark"] .bottom-nav{background:#19221e!important;border-color:#34433b!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+</style>
+<script src="/static/oppoglobe/appearance.js"></script><link rel="stylesheet" href="/static/oppoglobe/appearance.css">
 </head>
-<body>
-    {% load api_utils %}
-    {% api_js_functions %}
-    <!-- ===== PROFILE PAGE NAVIGATION ===== -->
-    <!-- Top Navigation -->
-    <header class="header-area">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <nav class="main-nav">
-                        <a href="/" class="logo">
-                            <img src="/static/images/logo.png" alt="JobPortal" style="max-height: 40px;">
-                        </a>
+<body data-user-logged-in="{% if user.is_authenticated %}true{% else %}false{% endif %}" data-user-id="{% if user.is_authenticated %}{{ user.id }}{% else %}0{% endif %}" data-username="{% if user.is_authenticated %}{{ user.username }}{% else %}{% endif %}" data-dash-mode="{% if user.is_superuser %}admin{% elif user.user_type == 'admin' %}business{% else %}user{% endif %}">
+{% api_js_functions %}
 
-                        <!-- Top Right Icons -->
-                        <ul class="nav-icons">
-                            <li>
-                                <a href="/" title="Home">
-                                    <i class="fas fa-home"></i>
-                                </a>
-                            </li>
-
-                            <li>
-                                <a href="/#job-listings" title="Browse Jobs">
-                                    <i class="fas fa-search"></i>
-                                </a>
-                            </li>
-
-                            {% if user.is_authenticated %}
-                            <li>
-                                <a href="/dashboard" title="Dashboard">
-                                    <i class="fas fa-th-large"></i>
-                                </a>
-                            </li>
-
-                            <!-- Profile Dropdown Icon -->
-                            <li class="profile-dropdown">
-                                <div class="profile-avatar-small" onclick="toggleProfileDropdown()">
-                                    {{ user.username|first|upper }}
-                                </div>
-
-                                <div class="profile-menu" id="profileMenu">
-                                    <a href="/profile/"><i class="fas fa-user"></i> Profile</a>
-                                    <a href="/applications/"><i class="fas fa-file-alt"></i> Applications</a>
-                                    <div class="profile-divider"></div>
-
-                                    <a href="/api/alerts/"><i class="fas fa-bell"></i> Alerts</a>
-                                    <a href="/preferences/"><i class="fas fa-cog"></i> Preferences</a>
-
-                                    <div class="profile-divider"></div>
-
-                                    <a href="/logout/"><i class="fas fa-sign-out-alt"></i> Logout</a>
-                                </div>
-                            </li>
-                            <li>
-                              <a href="/messaging/">
-                                <i class="fas fa-comment-dots"></i>
-                              </a>
-                            </li>  
-                            <li>
-                                <div class="three-dot-menu">
-                                    <i class="fas fa-ellipsis-v" onclick="toggleThreeDotMenu()"></i>
-                                    <div class="menu-content" id="threeDotMenu">
-                                        <a href="/profile/skills/"><i class="fas fa-cogs"></i> Skills</a>
-                                        <a href="/profile/employment/" class="active"><i class="fas fa-briefcase"></i> Employment</a>
-                                        <a href="/profile/education/"><i class="fas fa-graduation-cap"></i> Education</a>
-                                        <a href="/profile/documents/"><i class="fas fa-file-upload"></i> Documents</a>
-                                    </div>
-                                </div>
-                            </li>
-
-                            {% else %}
-                            <li>
-                                <a href="#" onclick="showLogin()" title="Login">
-                                    <i class="fas fa-sign-in-alt"></i>
-                                </a>
-                            </li>
-
-                            <li>
-                                <a href="#" onclick="showSignup()" title="Sign Up">
-                                    <i class="fas fa-user-plus"></i>
-                                </a>
-                            </li>
-                            {% endif %}
-                        </ul>
-                    </nav>
-                </div>
-            </div>
-        </div>
-    </header>
-    <!-- Desktop Sidebar -->
-    <div class="desktop-sidebar">
-        <a href="/dashboard" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
-        <a href="/profile/"><i class="fas fa-user"></i> My Profile</a>
-        <a href="/applications/"><i class="fas fa-file-alt"></i> Applications</a>
-        <a href="/profile/skills/"><i class="fas fa-cogs"></i> Skills</a>
-        <a href="/profile/education/"><i class="fas fa-graduation-cap"></i> Education</a>
-        <a href="/profile/employment/"><i class="fas fa-briefcase"></i> Employment</a>
-        <a href="/profile/documents/"><i class="fas fa-file-upload"></i> Documents</a>
-    </div>
-
-    <!-- ===== YOUR EXISTING DASHBOARD CONTENT ===== -->
-    <div class="container mt-4">
-        {% if user.is_superuser %}
-        <!-- Superuser Dashboard -->
-        <div class="row mb-4">
-            <div class="col-12">
-                <div class="card dashboard-card admin-stats">
-                    <div class="card-body">
-                        <div class="row align-items-center">
-                            <div class="col-md-8">
-                                <h1 class="display-6 mb-2">Admin Dashboard 👑</h1>
-                                <p class="lead mb-0">Welcome back, {{ user.username }}! Manage your job portal.</p>
-                            </div>
-                            <div class="col-md-4 text-end">
-                                <div class="bg-white text-dark rounded p-3 d-inline-block">
-                                    <small class="text-muted d-block">System Status</small>
-                                    <strong id="systemStatus">All Systems Operational</strong>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Admin Stats Cards -->
-        <div class="row mb-4">
-            <div class="col-md-3 mb-3">
-                <div class="card dashboard-card stat-card border-primary">
-                    <div class="card-body">
-                        <i class="fas fa-users text-primary"></i>
-                        <h3 id="totalUsers">0</h3>
-                        <p class="card-text text-muted">Total Users</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 mb-3">
-                <div class="card dashboard-card stat-card border-success">
-                    <div class="card-body">
-                        <i class="fas fa-briefcase text-success"></i>
-                        <h3 id="totalJobs">0</h3>
-                        <p class="card-text text-muted">Active Jobs</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 mb-3">
-                <div class="card dashboard-card stat-card border-warning">
-                    <div class="card-body">
-                        <i class="fas fa-file-alt text-warning"></i>
-                        <h3 id="totalApplications">0</h3>
-                        <p class="card-text text-muted">Total Applications</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 mb-3">
-                <div class="card dashboard-card stat-card border-info">
-                    <div class="card-body">
-                        <i class="fas fa-building text-info"></i>
-                        <h3 id="totalCompanies">0</h3>
-                        <p class="card-text text-muted">Companies</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Admin Quick Actions -->
-        <div class="row mb-4">
-            <div class="col-12">
-                <div class="card dashboard-card">
-                    <div class="card-header bg-transparent">
-                        <h5 class="mb-0"><i class="fas fa-tachometer-alt me-2 text-primary"></i>Admin Quick Actions</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-3 mb-3">
-                                <a href="/admin-portal/jobs/" class="btn btn-outline-primary w-100 h-100 py-3">
-                                    <i class="fas fa-briefcase fa-2x mb-2"></i>
-                                    <br>
-                                    <span>Manage Jobs</span>
-                                </a>
-                            </div>
-                            <div class="col-md-3 mb-3">
-                                <a href="/admin-portal/users/" class="btn btn-outline-success w-100 h-100 py-3">
-                                    <i class="fas fa-users fa-2x mb-2"></i>
-                                    <br>
-                                    <span>Manage Users</span>
-                                </a>
-                            </div>
-                            <div class="col-md-3 mb-3">
-                                <a href="/admin-portal/applications/" class="btn btn-outline-info w-100 h-100 py-3">
-                                    <i class="fas fa-file-alt fa-2x mb-2"></i>
-                                    <br>
-                                    <span>View Applications</span>
-                                </a>
-                            </div>
-                            <div class="col-md-3 mb-3">
-                                <a href="/admin/" target="_blank" class="btn btn-outline-warning w-100 h-100 py-3">
-                                    <i class="fas fa-cog fa-2x mb-2"></i>
-                                    <br>
-                                    <span>System Admin</span>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Recent System Activity -->
-        <div class="row">
-            <div class="col-md-6 mb-4">
-                <div class="card dashboard-card h-100">
-                    <div class="card-header bg-transparent">
-                        <h5 class="mb-0"><i class="fas fa-history me-2 text-primary"></i>Recent System Activity</h5>
-                    </div>
-                    <div class="card-body p-0">
-                        <div id="recentActivity">
-                            <div class="text-center py-4">
-                                <div class="spinner-border text-primary" role="status">
-                                    <span class="visually-hidden">Loading activity...</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-6 mb-4">
-                <div class="card dashboard-card h-100">
-                    <div class="card-header bg-transparent">
-                        <h5 class="mb-0"><i class="fas fa-chart-bar me-2 text-success"></i>Quick Stats</h5>
-                    </div>
-                    <div class="card-body">
-                        <div id="quickStats">
-                            <div class="text-center py-4">
-                                <div class="spinner-border text-success" role="status">
-                                    <span class="visually-hidden">Loading stats...</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
+<!-- ===== HEADER ===== -->
+<header class="header-area">
+  <div class="header-inner">
+    <a href="/" class="brand"><span class="brand-mark">O</span><span class="brand-word">OppoGlobe</span></a>
+    <ul class="nav-icons">
+      <li><a href="/" class="icon-btn" aria-label="Home"><i class="fas fa-house"></i></a></li>
+      {% if user.is_authenticated %}
+        <li><a href="/dashboard" class="icon-btn is-current" aria-label="Dashboard"><i class="fas fa-table-cells-large"></i></a></li>
+        {% if user.is_superuser or user.user_type == 'admin' %}
+          <li><span class="role-chip biz"><i class="fas fa-building me-1"></i>{% if user.is_superuser %}Admin{% else %}Business{% endif %}</span></li>
         {% else %}
-        <!-- Regular User Dashboard -->
-        <div class="row mb-4">
-            <div class="col-12">
-                <div class="card dashboard-card bg-primary text-white">
-                    <div class="card-body">
-                        <div class="row align-items-center">
-                            <div class="col-md-8">
-                                <h1 class="display-6 mb-2">Welcome back, {{ user.username }}! 👋</h1>
-                                <p class="lead mb-0">Here's your job search overview</p>
-                            </div>
-                            <div class="col-md-4 text-end">
-                                <div class="profile-completeness bg-white text-dark rounded p-3 d-inline-block">
-                                    <small class="text-muted d-block">Profile Complete</small>
-                                    <div class="progress mb-1" style="height: 6px;">
-                                        <div id="completenessBar" class="progress-bar bg-success" style="width: 0%"></div>
-                                    </div>
-                                    <strong id="profileCompletenessText">0%</strong>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Stats Cards -->
-        <div class="row mb-4">
-            <div class="col-md-4 mb-3">
-                <div class="card dashboard-card stat-card border-primary">
-                    <div class="card-body">
-                        <i class="fas fa-file-alt text-primary"></i>
-                        <h3 id="applicationsCount">0</h3>
-                        <p class="card-text text-muted">Total Applications</p>
-                        <small class="text-muted" id="applicationsTrend"></small>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4 mb-3">
-                <div class="card dashboard-card stat-card border-warning">
-                    <div class="card-body">
-                        <i class="fas fa-bell text-warning"></i>
-                        <h3 id="alertsCount">0</h3>
-                        <p class="card-text text-muted">Unread Alerts</p>
-                        <small class="text-muted" id="alertsTrend"></small>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4 mb-3">
-                <div class="card dashboard-card stat-card border-success">
-                    <div class="card-body">
-                        <i class="fas fa-chart-line text-success"></i>
-                        <h3 id="profileScore">0%</h3>
-                        <p class="card-text text-muted">Profile Score</p>
-                        <small class="text-muted" id="profileTrend"></small>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Recent Activity -->
-        <div class="row">
-            <div class="col-md-6 mb-4">
-                <div class="card dashboard-card h-100">
-                    <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0"><i class="fas fa-file-alt me-2 text-primary"></i>Recent Applications</h5>
-                        <a href="/applications/" class="btn btn-sm btn-outline-primary">View All</a>
-                    </div>
-                    <div class="card-body p-0">
-                        <div id="recentApplications">
-                            <div class="text-center py-4">
-                                <div class="spinner-border text-primary" role="status">
-                                    <span class="visually-hidden">Loading applications...</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-6 mb-4">
-                <div class="card dashboard-card h-100">
-                    <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0"><i class="fas fa-bell me-2 text-warning"></i>Recent Alerts</h5>
-                        <a href="/alerts/" class="btn btn-sm btn-outline-warning">View All</a>
-                    </div>
-                    <div class="card-body p-0">
-                        <div id="recentAlerts">
-                            <div class="text-center py-4">
-                                <div class="spinner-border text-warning" role="status">
-                                    <span class="visually-hidden">Loading alerts...</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Quick Actions -->
-        <div class="row">
-            <div class="col-12">
-                <div class="card dashboard-card">
-                    <div class="card-header bg-transparent">
-                        <h5 class="mb-0"><i class="fas fa-bolt me-2 text-info"></i>Quick Actions</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-3 mb-3">
-                                <a href="/#job-listings" class="btn btn-outline-primary w-100 h-100 py-3">
-                                    <i class="fas fa-search fa-2x mb-2"></i>
-                                    <br>
-                                    <span>Browse Jobs</span>
-                                </a>
-                            </div>
-                            <div class="col-md-3 mb-3">
-                                <a href="/profile/" class="btn btn-outline-success w-100 h-100 py-3">
-                                    <i class="fas fa-user-edit fa-2x mb-2"></i>
-                                    <br>
-                                    <span>Update Profile</span>
-                                </a>
-                            </div>
-                            <div class="col-md-3 mb-3">
-                                <a href="/profile/documents/" class="btn btn-outline-info w-100 h-100 py-3">
-                                    <i class="fas fa-file-upload fa-2x mb-2"></i>
-                                    <br>
-                                    <span>Upload CV</span>
-                                </a>
-                            </div>
-                            <div class="col-md-3 mb-3">
-                                <a href="/preferences/" class="btn btn-outline-warning w-100 h-100 py-3">
-                                    <i class="fas fa-cog fa-2x mb-2"></i>
-                                    <br>
-                                    <span>Settings</span>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+          <li><span class="role-chip"><i class="fas fa-user me-1"></i>You</span></li>
         {% endif %}
-    </div>
-
-    <!-- Mobile Bottom Navbar -->
-    <div class="mobile-bottom-nav">
-        <a href="/"><i class="fas fa-home"></i>Home</a>
-        <a href="/dashboard" class="active"><i class="fas fa-tachometer-alt"></i>Dashboard</a>
-        <a href="/applications/"><i class="fas fa-file-alt"></i>Jobs</a>
-        <a href="/profile/"><i class="fas fa-user"></i>Profile</a>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        // ===== PROFILE PAGE NAVIGATION FUNCTIONS =====
-        function toggleProfileDropdown() {
-            document.getElementById("profileMenu").classList.toggle("show");
-        }
-
-        function toggleThreeDotMenu() {
-            document.getElementById("threeDotMenu").classList.toggle("show");
-        }
-
-        // Close dropdowns on click outside
-        document.addEventListener("click", function(e) {
-            const profileMenu = document.getElementById("profileMenu");
-            const profileAvatar = document.querySelector(".profile-avatar-small");
-            const threeDotMenu = document.getElementById("threeDotMenu");
-            const threeDotIcon = document.querySelector(".three-dot-menu i");
-
-            // Close profile dropdown
-            if (profileAvatar && profileMenu && !profileAvatar.contains(e.target) && !profileMenu.contains(e.target)) {
-                profileMenu.classList.remove("show");
-            }
-
-            // Close three-dot menu
-            if (threeDotIcon && threeDotMenu && !threeDotIcon.contains(e.target) && !threeDotMenu.contains(e.target)) {
-                threeDotMenu.classList.remove("show");
-            }
-        });
-
-        // ===== YOUR EXISTING DASHBOARD FUNCTIONS =====
-        document.addEventListener('DOMContentLoaded', function() {
-            {% if user.is_superuser %}
-                loadAdminDashboardData();
+        <li><a href="/messaging/" class="icon-btn" aria-label="Messages"><i class="fas fa-comment-dots"></i><span class="ping-badge" id="messageBadge">0</span></a></li>
+        <li><a href="{% url 'alerts_page' %}" class="icon-btn" aria-label="Alerts"><i class="fas fa-bell"></i><span class="ping-badge" id="notificationBadge">0</span></a></li>
+        <li class="rel">
+          <button class="avatar-btn" aria-label="Account menu" onclick="toggleDropdown('profileMenu')">{{ user.username|first|upper }}<span class="status-dot"></span></button>
+          <div class="dropdown-panel" id="profileMenu">
+            <a href="/profile/"><i class="fas fa-user"></i> Profile</a>
+            {% if user.is_superuser or user.user_type == 'admin' %}
+              <a href="/admin-portal/jobs/"><i class="fas fa-briefcase"></i> Jobs</a>
+              <a href="/admin-portal/applications/"><i class="fas fa-file-lines"></i> Applications</a>
+              <a href="/admin-portal/analytics/"><i class="fas fa-chart-column"></i> Analytics</a>
             {% else %}
-                loadUserDashboardData();
+              <a href="/applications/"><i class="fas fa-file-lines"></i> Applications</a>
             {% endif %}
-            
-            setInterval(function() {
-                {% if user.is_superuser %}
-                    loadAdminDashboardData();
-                {% else %}
-                    loadUserDashboardData();
-                {% endif %}
-            }, 30000);
-        });
+            <a href="{% url 'alerts_page' %}"><i class="fas fa-bell"></i> Alerts</a>
+            <a href="/preferences/"><i class="fas fa-gear"></i> Preferences</a>
+            <div class="dropdown-divider"></div>
+            <a href="/logout/"><i class="fas fa-arrow-right-from-bracket"></i> Log out</a>
+          </div>
+        </li>
+      {% else %}
+        <li><button class="auth-btn" onclick="location.href='/login/'">Sign in</button></li>
+      {% endif %}
+    </ul>
+  </div>
+</header>
 
-        function escapeHtml(unsafe) {
-            if (unsafe === null || unsafe === undefined) return '';
-            return unsafe
-                .toString()
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
-        }
+<div class="rail-overlay" id="railOverlay" onclick="closeRail()"></div>
 
-        function getCSRFToken() {
-            const name = 'csrftoken';
-            let cookieValue = null;
-            if (document.cookie && document.cookie !== '') {
-                const cookies = document.cookie.split(';');
-                for (let i = 0; i < cookies.length; i++) {
-                    const cookie = cookies[i].trim();
-                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                        break;
-                    }
-                }
-            }
-            return cookieValue;
-        }
-
-        function showError(message) {
-            const toast = document.createElement('div');
-            toast.className = 'position-fixed top-0 end-0 p-3';
-            toast.style.zIndex = '9999';
-            toast.innerHTML = `
-                <div class="toast show" role="alert">
-                    <div class="toast-header bg-danger text-white">
-                        <strong class="me-auto">Error</strong>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
-                    </div>
-                    <div class="toast-body">
-                        ${escapeHtml(message)}
-                    </div>
-                </div>
-            `;
-            document.body.appendChild(toast);
-            
-            setTimeout(() => {
-                if (toast.parentNode) {
-                    toast.parentNode.removeChild(toast);
-                }
-            }, 5000);
-        }
-
+<div class="shell">
+  <!-- ===== LEFT RAIL ===== -->
+  <div class="rail-left">
+    <button type="button" class="rail-toggle" aria-controls="railBody" aria-expanded="false" onclick="toggleRail()"><i class="fas fa-bars"></i> Menu</button>
+    <div class="rail-body" id="railBody" aria-label="Dashboard menu">
+      <div class="rail-mobile-head"><strong>Menu</strong><button type="button" class="rail-close" aria-label="Close menu" onclick="closeRail()"><i class="fas fa-xmark"></i></button></div>
+      <div class="card card-pad">
+        <div class="rail-title"><i class="fas fa-compass"></i>Navigate</div>
+        <a href="/dashboard" class="quick-btn active"><i class="fas fa-table-cells-large"></i>Dashboard</a>
+        <a href="/profile/" class="quick-btn"><i class="fas fa-user"></i>{% if user.is_superuser or user.user_type == 'admin' %}Profile{% else %}My profile{% endif %}</a>
         {% if user.is_superuser %}
-        async function loadAdminDashboardData() {
-            try {
-                await Promise.all([
-                    loadAdminStats(),
-                    loadRecentActivity(),
-                    loadQuickStats()
-                ]);
-            } catch (error) {
-                console.error('Error loading admin dashboard data:', error);
-                showError('Failed to load admin dashboard data. Please refresh the page.');
-            }
-        }
-
-        async function loadAdminStats() {
-            try {
-                const response = await fetch('/api/admin-stats/');
-                if (!response.ok) throw new Error('Failed to fetch admin stats');
-                const data = await response.json();
-                
-                if (data.success) {
-                    document.getElementById('totalUsers').textContent = data.stats.total_users || 0;
-                    document.getElementById('totalJobs').textContent = data.stats.total_jobs || 0;
-                    document.getElementById('totalApplications').textContent = data.stats.total_applications || 0;
-                    document.getElementById('totalCompanies').textContent = data.stats.total_companies || 0;
-                } else {
-                    throw new Error(data.error || 'Failed to load stats');
-                }
-            } catch (error) {
-                console.error('Error loading admin stats:', error);
-                document.getElementById('totalUsers').textContent = '0';
-                document.getElementById('totalJobs').textContent = '0';
-                document.getElementById('totalApplications').textContent = '0';
-                document.getElementById('totalCompanies').textContent = '0';
-            }
-        }
-
-        async function loadRecentActivity() {
-            try {
-                const response = await fetch('/api/admin-recent-activity/');
-                if (!response.ok) throw new Error('Failed to fetch recent activity');
-                const data = await response.json();
-                
-                const container = document.getElementById('recentActivity');
-                if (data.success && data.activity && data.activity.length > 0) {
-                    container.innerHTML = data.activity.map(activity => `
-                        <div class="recent-item admin-feature">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <div class="flex-grow-1">
-                                    <h6 class="mb-1">${escapeHtml(activity.action || 'System Activity')}</h6>
-                                    <p class="mb-1 text-muted small">${escapeHtml(activity.description || 'No description')}</p>
-                                    <small class="text-muted">
-                                        <i class="fas fa-clock me-1"></i>
-                                        ${new Date(activity.timestamp).toLocaleString()}
-                                    </small>
-                                </div>
-                                <div class="text-end">
-                                    <small class="text-muted">${escapeHtml(activity.user || 'System')}</small>
-                                </div>
-                            </div>
-                        </div>
-                    `).join('');
-                } else {
-                    container.innerHTML = `
-                        <div class="text-center py-4">
-                            <i class="fas fa-info-circle fa-2x text-muted mb-3"></i>
-                            <p class="text-muted">No recent activity</p>
-                        </div>
-                    `;
-                }
-            } catch (error) {
-                console.error('Error loading recent activity:', error);
-                document.getElementById('recentActivity').innerHTML = `
-                    <div class="text-center py-4">
-                        <i class="fas fa-exclamation-triangle fa-2x text-muted mb-3"></i>
-                        <p class="text-muted">Failed to load activity</p>
-                    </div>
-                `;
-            }
-        }
-
-        async function loadQuickStats() {
-            try {
-                const response = await fetch('/api/admin-quick-stats/');
-                if (!response.ok) throw new Error('Failed to fetch quick stats');
-                const data = await response.json();
-                
-                const container = document.getElementById('quickStats');
-                if (data.success && data.stats) {
-                    const stats = data.stats;
-                    container.innerHTML = `
-                        <div class="row text-center">
-                            <div class="col-6 mb-3">
-                                <div class="border rounded p-3">
-                                    <h4 class="text-primary">${stats.today_applications || 0}</h4>
-                                    <small class="text-muted">Today's Applications</small>
-                                </div>
-                            </div>
-                            <div class="col-6 mb-3">
-                                <div class="border rounded p-3">
-                                    <h4 class="text-success">${stats.week_applications || 0}</h4>
-                                    <small class="text-muted">This Week</small>
-                                </div>
-                            </div>
-                            <div class="col-6 mb-3">
-                                <div class="border rounded p-3">
-                                    <h4 class="text-warning">${stats.pending_jobs || 0}</h4>
-                                    <small class="text-muted">Pending Jobs</small>
-                                </div>
-                            </div>
-                            <div class="col-6 mb-3">
-                                <div class="border rounded p-3">
-                                    <h4 class="text-info">${stats.new_users || 0}</h4>
-                                    <small class="text-muted">New Users (7d)</small>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                } else {
-                    throw new Error(data.error || 'Failed to load quick stats');
-                }
-            } catch (error) {
-                console.error('Error loading quick stats:', error);
-                document.getElementById('quickStats').innerHTML = `
-                    <div class="text-center py-4">
-                        <i class="fas fa-exclamation-triangle fa-2x text-muted mb-3"></i>
-                        <p class="text-muted">Failed to load stats</p>
-                    </div>
-                `;
-            }
-        }
+          <a href="/admin-portal/jobs/" class="quick-btn"><i class="fas fa-briefcase"></i>Manage jobs</a>
+          <a href="/admin-portal/users/" class="quick-btn"><i class="fas fa-users"></i>Manage users</a>
+          <a href="/admin-portal/applications/" class="quick-btn"><i class="fas fa-file-lines"></i>Applications</a>
+          <a href="/admin-portal/analytics/" class="quick-btn"><i class="fas fa-chart-column"></i>Analytics</a>
+          <a href="/admin/" target="_blank" rel="noopener" class="quick-btn"><i class="fas fa-gear"></i>System admin</a>
+        {% elif user.user_type == 'admin' %}
+          <a href="/admin-portal/jobs/" class="quick-btn"><i class="fas fa-briefcase"></i>Jobs</a>
+          <a href="/admin-portal/applications/" class="quick-btn"><i class="fas fa-file-lines"></i>Applications</a>
+          <a href="/admin-portal/analytics/" class="quick-btn"><i class="fas fa-chart-column"></i>Analytics</a>
+          <a href="/properties/manage/" class="quick-btn"><i class="fas fa-house"></i>Properties</a>
+          <a href="/properties/bookings/" class="quick-btn"><i class="fas fa-calendar-check"></i>Bookings</a>
         {% else %}
-        async function loadUserDashboardData() {
-            try {
-                await Promise.all([
-                    loadApplicationsData(),
-                    loadAlertsData(),
-                    loadProfileData()
-                ]);
-            } catch (error) {
-                console.error('Error loading dashboard data:', error);
-                showError('Failed to load dashboard data. Please refresh the page.');
-            }
-        }
-
-        async function loadApplicationsData() {
-            try {
-                const response = await fetch('/api/applications/');
-                if (!response.ok) throw new Error('Failed to fetch applications');
-                const data = await response.json();
-                
-                if (data.success) {
-                    const applications = data.applications || [];
-                    document.getElementById('applicationsCount').textContent = applications.length;
-                    
-                    const trendText = applications.length > 0 ? 
-                        `${applications.length} active applications` : 
-                        'No applications yet';
-                    document.getElementById('applicationsTrend').textContent = trendText;
-                    
-                    displayRecentApplications(applications.slice(0, 5));
-                } else {
-                    throw new Error(data.error || 'Failed to load applications');
-                }
-            } catch (error) {
-                console.error('Error loading applications:', error);
-                document.getElementById('applicationsCount').textContent = '0';
-                document.getElementById('applicationsTrend').textContent = 'Error loading data';
-                document.getElementById('recentApplications').innerHTML = `
-                    <div class="text-center py-4">
-                        <i class="fas fa-exclamation-triangle fa-2x text-muted mb-3"></i>
-                        <p class="text-muted">Failed to load applications</p>
-                    </div>
-                `;
-            }
-        }
-
-        function displayRecentApplications(applications) {
-            const container = document.getElementById('recentApplications');
-            
-            if (applications.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-4">
-                        <i class="fas fa-file-alt fa-2x text-muted mb-3"></i>
-                        <p class="text-muted">No applications yet</p>
-                        <a href="/#job-listings" class="btn btn-sm btn-primary">Browse Jobs</a>
-                    </div>
-                `;
-                return;
-            }
-            
-            container.innerHTML = applications.map(app => {
-                const statusClass = `application-status status-${app.status || 'submitted'}`;
-                const statusText = (app.status || 'submitted').replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
-                
-                return `
-                    <div class="recent-item">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div class="flex-grow-1">
-                                <h6 class="mb-1">${escapeHtml(app.job_title || 'Unknown Job')}</h6>
-                                <p class="mb-1 text-muted small">${escapeHtml(app.company_name || 'Unknown Company')}</p>
-                                <small class="text-muted">
-                                    <i class="fas fa-clock me-1"></i>
-                                    ${new Date(app.applied_date).toLocaleDateString()}
-                                </small>
-                            </div>
-                            <div class="text-end">
-                                <span class="${statusClass}">${statusText}</span>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        async function loadAlertsData() {
-            try {
-                const response = await fetch('/api/alerts/');
-                if (!response.ok) throw new Error('Failed to fetch alerts');
-                const data = await response.json();
-                
-                if (data.success) {
-                    const alerts = data.alerts || [];
-                    const unreadAlerts = alerts.filter(alert => !alert.is_read);
-                    
-                    document.getElementById('alertsCount').textContent = unreadAlerts.length;
-                    
-                    const trendText = unreadAlerts.length > 0 ? 
-                        `${unreadAlerts.length} unread notifications` : 
-                        'All caught up!';
-                    document.getElementById('alertsTrend').textContent = trendText;
-                    
-                    displayRecentAlerts(alerts.slice(0, 5));
-                } else {
-                    throw new Error(data.error || 'Failed to load alerts');
-                }
-            } catch (error) {
-                console.error('Error loading alerts:', error);
-                document.getElementById('alertsCount').textContent = '0';
-                document.getElementById('alertsTrend').textContent = 'Error loading data';
-                document.getElementById('recentAlerts').innerHTML = `
-                    <div class="text-center py-4">
-                        <i class="fas fa-exclamation-triangle fa-2x text-muted mb-3"></i>
-                        <p class="text-muted">Failed to load alerts</p>
-                    </div>
-                `;
-            }
-        }
-
-        function displayRecentAlerts(alerts) {
-            const container = document.getElementById('recentAlerts');
-            
-            if (alerts.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-4">
-                        <i class="fas fa-bell-slash fa-2x text-muted mb-3"></i>
-                        <p class="text-muted">No alerts yet</p>
-                        <small class="text-muted">You'll see important notifications here</small>
-                    </div>
-                `;
-                return;
-            }
-            
-            container.innerHTML = alerts.map(alert => {
-                const readClass = alert.is_read ? '' : 'fw-bold';
-                const icon = alert.is_read ? 'fa-bell' : 'fa-bell text-warning';
-                
-                return `
-                    <div class="recent-item">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div class="flex-grow-1">
-                                <h6 class="mb-1 ${readClass}">
-                                    <i class="fas ${icon} me-2"></i>
-                                    ${escapeHtml(alert.title || 'Notification')}
-                                </h6>
-                                <p class="mb-1 text-muted small">${escapeHtml(alert.message || 'No message')}</p>
-                                <small class="text-muted">
-                                    <i class="fas fa-clock me-1"></i>
-                                    ${new Date(alert.created_at).toLocaleDateString()}
-                                </small>
-                            </div>
-                            ${!alert.is_read ? '<span class="badge bg-warning ms-2">New</span>' : ''}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        async function loadProfileData() {
-            try {
-                const response = await fetch('/api/profile/');
-                if (!response.ok) throw new Error('Failed to fetch profile');
-                const data = await response.json();
-                
-                if (data.success) {
-                    const profile = data.profile || {};
-                    const completeness = profile.profile_completeness || 0;
-                    
-                    document.getElementById('profileScore').textContent = `${completeness}%`;
-                    document.getElementById('profileCompletenessText').textContent = `${completeness}%`;
-                    document.getElementById('completenessBar').style.width = `${completeness}%`;
-                    
-                    const trendText = completeness >= 80 ? 
-                        'Great profile!' : 
-                        completeness >= 50 ? 
-                        'Good, but could be better' : 
-                        'Complete your profile for better matches';
-                    document.getElementById('profileTrend').textContent = trendText;
-                } else {
-                    throw new Error(data.error || 'Failed to load profile');
-                }
-            } catch (error) {
-                console.error('Error loading profile:', error);
-                document.getElementById('profileScore').textContent = '0%';
-                document.getElementById('profileCompletenessText').textContent = '0%';
-                document.getElementById('completenessBar').style.width = '0%';
-                document.getElementById('profileTrend').textContent = 'Error loading profile';
-            }
-        }
+          <a href="/applications/" class="quick-btn"><i class="fas fa-file-lines"></i>Applications</a>
+          <a href="/profile/skills/" class="quick-btn"><i class="fas fa-gears"></i>Skills</a>
+          <a href="/profile/education/" class="quick-btn"><i class="fas fa-graduation-cap"></i>Education</a>
+          <a href="/profile/employment/" class="quick-btn"><i class="fas fa-briefcase"></i>Employment</a>
+          <a href="/profile/documents/" class="quick-btn"><i class="fas fa-file-arrow-up"></i>Documents</a>
         {% endif %}
-    </script>
+      </div>
+    </div>
+  </div>
 
-  <script src="/static/hiring/js/notifications-global.js" defer></script>
+  <!-- ===== MAIN ===== -->
+  <main class="main">
+
+  {% if user.is_superuser %}
+    <!-- ================= SUPERUSER DASHBOARD ================= -->
+    <section class="dash-hero biz reveal">
+      <div class="hero-copy">
+        <p class="hero-eyebrow" id="heroDate">Admin dashboard</p>
+        <h1><span id="greeting">Welcome back</span>, {{ user.username }}</h1>
+        <p class="hero-sub">Keep an eye on users, jobs and applications across the whole portal.</p>
+        <div class="hero-cta">
+          <a href="/admin-portal/jobs/" class="hero-btn"><i class="fas fa-briefcase"></i>Manage jobs</a>
+          <a href="/admin-portal/applications/" class="hero-btn ghost"><i class="fas fa-file-lines"></i>Applications</a>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="sys-pill"><small>System status</small><strong><span class="pulse" id="systemPulse"></span><span id="systemStatus">All systems operational</span></strong></div>
+      </div>
+    </section>
+
+    <div class="stats-grid">
+      <div class="card stat reveal"><div class="stat-top"><div class="stat-ic tone-sky"><i class="fas fa-users"></i></div><span class="stat-tag">Users</span></div><div class="num" id="totalUsers">0</div><div class="lbl">Total users</div></div>
+      <div class="card stat reveal"><div class="stat-top"><div class="stat-ic tone-jade"><i class="fas fa-briefcase"></i></div><span class="stat-tag">Jobs</span></div><div class="num" id="totalJobs">0</div><div class="lbl">Active jobs</div></div>
+      <div class="card stat reveal"><div class="stat-top"><div class="stat-ic tone-gold"><i class="fas fa-file-lines"></i></div><span class="stat-tag">Apps</span></div><div class="num" id="totalApplications">0</div><div class="lbl">Total applications</div></div>
+      <div class="card stat reveal"><div class="stat-top"><div class="stat-ic tone-plum"><i class="fas fa-building"></i></div><span class="stat-tag">Orgs</span></div><div class="num" id="totalCompanies">0</div><div class="lbl">Companies</div></div>
+    </div>
+
+    <div class="card panel reveal" style="margin-bottom:16px;">
+      <div class="panel-head"><h3><i class="fas fa-bolt"></i>Admin quick actions</h3></div>
+      <div class="actions-grid">
+        <a href="/admin-portal/jobs/" class="action"><span class="ac-ic tone-jade"><i class="fas fa-briefcase"></i></span>Manage jobs</a>
+        <a href="/admin-portal/users/" class="action"><span class="ac-ic tone-sky"><i class="fas fa-users"></i></span>Manage users</a>
+        <a href="/admin-portal/applications/" class="action"><span class="ac-ic tone-gold"><i class="fas fa-file-lines"></i></span>View applications</a>
+        <a href="/admin-portal/analytics/" class="action"><span class="ac-ic tone-plum"><i class="fas fa-chart-column"></i></span>Analytics</a>
+        <a href="/admin/" target="_blank" rel="noopener" class="action"><span class="ac-ic tone-coral"><i class="fas fa-gear"></i></span>System admin</a>
+      </div>
+    </div>
+
+    <div class="panel-grid">
+      <div class="card panel reveal">
+        <div class="panel-head"><h3><i class="fas fa-clock-rotate-left"></i>Recent system activity</h3></div>
+        <div class="panel-body" id="recentActivity">
+          <div class="skel-row"><div class="skel a"></div><div class="col"><div class="skel b"></div><div class="skel c"></div></div></div>
+          <div class="skel-row"><div class="skel a"></div><div class="col"><div class="skel b"></div><div class="skel c"></div></div></div>
+          <div class="skel-row"><div class="skel a"></div><div class="col"><div class="skel b"></div><div class="skel c"></div></div></div>
+        </div>
+      </div>
+      <div class="card panel reveal">
+        <div class="panel-head"><h3><i class="fas fa-chart-simple"></i>Quick stats</h3></div>
+        <div class="panel-body" id="quickStats">
+          <div class="mini-stats"><div class="skel" style="height:72px;"></div><div class="skel" style="height:72px;"></div><div class="skel" style="height:72px;"></div><div class="skel" style="height:72px;"></div></div>
+        </div>
+      </div>
+    </div>
+
+  {% elif user.user_type == 'admin' %}
+    <!-- ================= BUSINESS DASHBOARD ================= -->
+    <section class="dash-hero biz reveal">
+      <div class="hero-copy">
+        <p class="hero-eyebrow" id="heroDate">Business dashboard</p>
+        <h1><span id="greeting">Welcome back</span>, {{ user.username }}</h1>
+        <p class="hero-sub">Manage your listings, applicants, ads and education content from one place.</p>
+        <div class="hero-cta">
+          <a href="/admin-portal/jobs/" class="hero-btn"><i class="fas fa-briefcase"></i>Manage jobs</a>
+          <a href="/profile/" class="hero-btn ghost"><i class="fas fa-building"></i>Business profile</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="stats-grid">
+      <div class="card stat reveal"><div class="stat-top"><div class="stat-ic tone-coral"><i class="fas fa-bell"></i></div><span class="stat-tag">Alerts</span></div><div class="num" id="alertsCount">0</div><div class="lbl">Unread alerts</div><div class="trend" id="alertsTrend"></div></div>
+      <div class="card stat reveal"><div class="stat-top"><div class="stat-ic tone-sky"><i class="fas fa-comment-dots"></i></div><span class="stat-tag">Inbox</span></div><div class="num" id="messagesCount">0</div><div class="lbl">Unread messages</div><div class="trend">Reply to applicants and neighbours</div></div>
+    </div>
+
+    <div class="card panel reveal" style="margin-bottom:16px;">
+      <div class="panel-head"><h3><i class="fas fa-bolt"></i>Quick actions</h3></div>
+      <div class="actions-grid">
+        <a href="/admin-portal/jobs/" class="action"><span class="ac-ic tone-jade"><i class="fas fa-briefcase"></i></span>Manage jobs</a>
+        <a href="/admin-portal/applications/" class="action"><span class="ac-ic tone-gold"><i class="fas fa-file-lines"></i></span>Applications</a>
+        <a href="/admin-portal/analytics/" class="action"><span class="ac-ic tone-plum"><i class="fas fa-chart-column"></i></span>Analytics</a>
+        <a href="/properties/manage/" class="action"><span class="ac-ic tone-sky"><i class="fas fa-house"></i></span>My properties</a>
+        <a href="/properties/add/" class="action"><span class="ac-ic tone-coral"><i class="fas fa-circle-plus"></i></span>Add property</a>
+        <a href="/properties/bookings/" class="action"><span class="ac-ic tone-jade"><i class="fas fa-calendar-check"></i></span>Bookings</a>
+      </div>
+    </div>
+
+    <div class="card panel reveal">
+      <div class="panel-head"><h3><i class="fas fa-bell"></i>Recent alerts</h3><a href="{% url 'alerts_page' %}" class="panel-link">View all</a></div>
+      <div class="panel-body" id="recentAlerts">
+        <div class="skel-row"><div class="skel a"></div><div class="col"><div class="skel b"></div><div class="skel c"></div></div></div>
+        <div class="skel-row"><div class="skel a"></div><div class="col"><div class="skel b"></div><div class="skel c"></div></div></div>
+      </div>
+    </div>
+
+  {% else %}
+    <!-- ================= APPLICANT DASHBOARD ================= -->
+    <section class="dash-hero reveal">
+      <div class="hero-copy">
+        <p class="hero-eyebrow" id="heroDate">Your job search</p>
+        <h1><span id="greeting">Welcome back</span>, {{ user.username }}</h1>
+        <p class="hero-sub" id="heroHint">Here's a quick overview of your applications, alerts and profile.</p>
+        <div class="hero-cta">
+          <a href="/#job-listings" class="hero-btn"><i class="fas fa-magnifying-glass"></i>Browse jobs</a>
+          <a href="/profile/" class="hero-btn ghost"><i class="fas fa-user-pen"></i>Update profile</a>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="ring" role="img" aria-label="Profile completeness">
+          <svg viewBox="0 0 80 80"><circle class="ring-bg" cx="40" cy="40" r="34"/><circle class="ring-fg" id="completenessRing" cx="40" cy="40" r="34" stroke-dasharray="213.63" stroke-dashoffset="213.63" transform="rotate(-90 40 40)"/></svg>
+          <div class="ring-val"><strong id="profileCompletenessText">0%</strong><span>profile</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="stats-grid">
+      <div class="card stat reveal"><div class="stat-top"><div class="stat-ic tone-sky"><i class="fas fa-file-lines"></i></div><span class="stat-tag">Jobs</span></div><div class="num" id="applicationsCount">0</div><div class="lbl">Total applications</div><div class="trend" id="applicationsTrend"></div></div>
+      <div class="card stat reveal"><div class="stat-top"><div class="stat-ic tone-gold"><i class="fas fa-bell"></i></div><span class="stat-tag">Alerts</span></div><div class="num" id="alertsCount">0</div><div class="lbl">Unread alerts</div><div class="trend" id="alertsTrend"></div></div>
+      <div class="card stat reveal"><div class="stat-top"><div class="stat-ic tone-jade"><i class="fas fa-chart-line"></i></div><span class="stat-tag">Profile</span></div><div class="num" id="profileScore" data-suffix="%">0%</div><div class="lbl">Profile score</div><div class="trend" id="profileTrend"></div><div class="mini-track"><div class="mini-fill" id="completenessBar"></div></div></div>
+    </div>
+
+    <div class="panel-grid">
+      <div class="card panel reveal">
+        <div class="panel-head"><h3><i class="fas fa-file-lines"></i>Recent applications</h3><a href="/applications/" class="panel-link">View all</a></div>
+        <div class="panel-body" id="recentApplications">
+          <div class="skel-row"><div class="skel a"></div><div class="col"><div class="skel b"></div><div class="skel c"></div></div></div>
+          <div class="skel-row"><div class="skel a"></div><div class="col"><div class="skel b"></div><div class="skel c"></div></div></div>
+          <div class="skel-row"><div class="skel a"></div><div class="col"><div class="skel b"></div><div class="skel c"></div></div></div>
+        </div>
+      </div>
+      <div class="card panel reveal">
+        <div class="panel-head"><h3><i class="fas fa-bell"></i>Recent alerts</h3><a href="{% url 'alerts_page' %}" class="panel-link">View all</a></div>
+        <div class="panel-body" id="recentAlerts">
+          <div class="skel-row"><div class="skel a"></div><div class="col"><div class="skel b"></div><div class="skel c"></div></div></div>
+          <div class="skel-row"><div class="skel a"></div><div class="col"><div class="skel b"></div><div class="skel c"></div></div></div>
+          <div class="skel-row"><div class="skel a"></div><div class="col"><div class="skel b"></div><div class="skel c"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card panel reveal">
+      <div class="panel-head"><h3><i class="fas fa-bolt"></i>Quick actions</h3></div>
+      <div class="actions-grid">
+        <a href="/#job-listings" class="action"><span class="ac-ic tone-sky"><i class="fas fa-magnifying-glass"></i></span>Browse jobs</a>
+        <a href="/profile/" class="action"><span class="ac-ic tone-jade"><i class="fas fa-user-pen"></i></span>Update profile</a>
+        <a href="/profile/documents/" class="action"><span class="ac-ic tone-gold"><i class="fas fa-file-arrow-up"></i></span>Upload CV</a>
+        <a href="/messaging/" class="action"><span class="ac-ic tone-plum"><i class="fas fa-comment-dots"></i></span>Messages</a>
+        <a href="/preferences/" class="action"><span class="ac-ic tone-coral"><i class="fas fa-gear"></i></span>Settings</a>
+      </div>
+    </div>
+  {% endif %}
+
+  </main>
+</div>
+
+<!-- ===== MOBILE BOTTOM NAV ===== -->
+<nav class="bottom-nav">
+  <a href="/" class="bn-item"><i class="fas fa-house"></i><span>Home</span></a>
+  <a href="/dashboard" class="bn-item active"><i class="fas fa-table-cells-large"></i><span>Dashboard</span></a>
+  {% if user.is_superuser or user.user_type == 'admin' %}
+  <a href="/admin-portal/jobs/" class="bn-item"><i class="fas fa-briefcase"></i><span>Jobs</span></a>
+  {% else %}
+  <a href="/applications/" class="bn-item"><i class="fas fa-file-lines"></i><span>Jobs</span></a>
+  {% endif %}
+  <a href="/profile/" class="bn-item"><i class="fas fa-user"></i><span>Profile</span></a>
+</nav>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script>
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+const DASH_MODE = document.body.dataset.dashMode || 'user';
+function escapeHtml(v){ if (v === null || v === undefined) return ''; return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
+function $(id){ return document.getElementById(id); }
+function setText(id, val){ const el = $(id); if (el) el.textContent = val; }
+function setNum(id, val){
+  const el = $(id); if (!el) return;
+  const to = Number(val) || 0, suffix = el.dataset.suffix || '';
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || el._v === to){ el.textContent = to + suffix; el._v = to; return; }
+  const from = el._v || 0, t0 = performance.now(), d = 650; el._v = to;
+  (function step(t){ const p = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(from + (to - from) * e) + suffix; if (p < 1) requestAnimationFrame(step); })(t0);
+}
+function timeAgo(s){
+  if (!s) return 'Recently';
+  const diff = Date.now() - new Date(s).getTime();
+  if (isNaN(diff)) return 'Recently';
+  if (diff < 60000) return 'Just now';
+  if (diff < 3600000) return Math.floor(diff/60000) + 'm ago';
+  if (diff < 86400000) return Math.floor(diff/3600000) + 'h ago';
+  if (diff < 604800000) return Math.floor(diff/86400000) + 'd ago';
+  return new Date(s).toLocaleDateString();
+}
+const TOAST_COLORS = { success:'#1F6F5C', error:'#D64545', info:'#2E8BC0', warning:'#C98A1D' };
+function showToast(message, type){
+  type = type || 'info';
+  const stack = $('toastStack'); if (!stack) return;
+  const el = document.createElement('div'); el.className = 'toast-item'; el.style.background = TOAST_COLORS[type] || TOAST_COLORS.info;
+  el.innerHTML = '<i class="fas fa-circle-info"></i><span>' + escapeHtml(message) + '</span><button aria-label="Dismiss" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>';
+  stack.appendChild(el); setTimeout(function(){ el.remove(); }, 5000);
+}
+let errorToastShown = false;
+function showError(message){ if (errorToastShown) return; errorToastShown = true; showToast(message, 'error'); setTimeout(function(){ errorToastShown = false; }, 30000); }
+
+function stateBlock(icon, title, text, linkHref, linkText){
+  return '<div class="empty"><i class="fas ' + icon + '"></i><h4>' + escapeHtml(title) + '</h4>' + (text ? '<p>' + escapeHtml(text) + '</p>' : '') + (linkHref ? '<a href="' + linkHref + '" class="btn-pill">' + escapeHtml(linkText) + '</a>' : '') + '</div>';
+}
+
+/* ============================================================
+   HEADER MENUS + LEFT RAIL
+   ============================================================ */
+function toggleDropdown(id){
+  const menu = $(id); if (!menu) return;
+  const open = !menu.classList.contains('show');
+  document.querySelectorAll('.dropdown-panel').forEach(function(m){ m.classList.remove('show'); });
+  if (open) menu.classList.add('show');
+}
+document.addEventListener('click', function(e){ if (!e.target.closest('.rel')) document.querySelectorAll('.dropdown-panel').forEach(function(m){ m.classList.remove('show'); }); });
+function setRail(open){
+  $('railBody').classList.toggle('open', open);
+  $('railOverlay').classList.toggle('active', open);
+  document.body.classList.toggle('rail-is-open', open);
+  const t = document.querySelector('.rail-toggle'); if (t) t.setAttribute('aria-expanded', String(open));
+}
+function toggleRail(){ setRail(!$('railBody').classList.contains('open')); }
+function closeRail(){ setRail(false); }
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ closeRail(); document.querySelectorAll('.dropdown-panel').forEach(function(m){ m.classList.remove('show'); }); } });
+
+/* ============================================================
+   HERO GREETING
+   ============================================================ */
+function setGreeting(){
+  const h = new Date().getHours();
+  setText('greeting', h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening');
+  const el = $('heroDate');
+  if (el){ const d = new Date().toLocaleDateString(undefined, { weekday:'long', day:'numeric', month:'long' }); el.textContent = d; }
+}
+
+/* ============================================================
+   HEADER BADGES
+   ============================================================ */
+function setBadge(id, n){ const b = $(id); if (!b) return; if (n > 0){ b.textContent = n > 99 ? '99+' : n; b.classList.add('show'); } else b.classList.remove('show'); }
+function loadMessageCount(){
+  return fetch('/api/conversations/unread-count/').then(function(r){ return r.ok ? r.json() : Promise.reject(); }).then(function(d){
+    const n = d && d.success ? (d.unread_count || 0) : 0; setBadge('messageBadge', n); setNum('messagesCount', n);
+  }).catch(function(){ setBadge('messageBadge', 0); });
+}
+
+/* ============================================================
+   ALERTS (applicant + business)
+   ============================================================ */
+function renderAlerts(alerts){
+  const c = $('recentAlerts'); if (!c) return;
+  if (!alerts.length){ c.innerHTML = stateBlock('fa-bell-slash', 'No alerts yet', "You'll see important notifications here."); return; }
+  c.innerHTML = alerts.map(function(a){
+    const unread = !a.is_read;
+    return '<div class="row-item">' + (unread ? '<span class="unread-dot"></span>' : '') +
+      '<div class="ri-ic ' + (unread ? 'tone-coral' : 'tone-sky') + '"><i class="fas fa-bell"></i></div>' +
+      '<div class="ri-main"><div class="ri-title ' + (unread ? 'unread' : '') + '">' + escapeHtml(a.title || 'Notification') + '</div>' +
+      '<div class="ri-sub">' + escapeHtml(a.message || 'No message') + '</div>' +
+      '<div class="ri-meta"><i class="far fa-clock"></i>' + timeAgo(a.created_at) + '</div></div>' +
+      (unread ? '<div class="ri-end"><span class="pill coral">New</span></div>' : '') + '</div>';
+  }).join('');
+}
+function loadAlertsData(){
+  return fetch('/api/alerts/').then(function(r){ if (!r.ok) throw new Error('alerts'); return r.json(); }).then(function(data){
+    if (!data.success) throw new Error(data.error || 'alerts');
+    const alerts = data.alerts || [], unread = alerts.filter(function(a){ return !a.is_read; }).length;
+    setNum('alertsCount', unread); setBadge('notificationBadge', unread);
+    setText('alertsTrend', unread > 0 ? unread + ' unread notification' + (unread === 1 ? '' : 's') : 'All caught up!');
+    renderAlerts(alerts.slice(0, 5));
+  }).catch(function(err){
+    console.error('Error loading alerts:', err);
+    setText('alertsCount', '0'); setText('alertsTrend', 'Error loading data');
+    const c = $('recentAlerts'); if (c) c.innerHTML = stateBlock('fa-triangle-exclamation', 'Failed to load alerts', 'Please refresh the page.');
+  });
+}
+
+/* ============================================================
+   APPLICANT
+   ============================================================ */
+const STATUS_PILL = { submitted:'blue', under_review:'amber', shortlisted:'green', interview:'purple', successful:'green', unsuccessful:'red' };
+function renderApplications(apps){
+  const c = $('recentApplications'); if (!c) return;
+  if (!apps.length){ c.innerHTML = stateBlock('fa-file-lines', 'No applications yet', 'Start applying to see your progress here.', '/#job-listings', 'Browse jobs'); return; }
+  c.innerHTML = apps.map(function(app){
+    const st = app.status || 'submitted', label = st.replace(/_/g, ' ').replace(/\b\w/g, function(l){ return l.toUpperCase(); });
+    return '<div class="row-item"><div class="ri-ic tone-sky"><i class="fas fa-briefcase"></i></div>' +
+      '<div class="ri-main"><div class="ri-title">' + escapeHtml(app.job_title || 'Unknown job') + '</div>' +
+      '<div class="ri-sub">' + escapeHtml(app.company_name || 'Unknown company') + '</div>' +
+      '<div class="ri-meta"><i class="far fa-clock"></i>' + new Date(app.applied_date).toLocaleDateString() + '</div></div>' +
+      '<div class="ri-end"><span class="pill ' + (STATUS_PILL[st] || 'blue') + '">' + escapeHtml(label) + '</span></div></div>';
+  }).join('');
+}
+function loadApplicationsData(){
+  return fetch('/api/applications/').then(function(r){ if (!r.ok) throw new Error('applications'); return r.json(); }).then(function(data){
+    if (!data.success) throw new Error(data.error || 'applications');
+    const apps = data.applications || [];
+    setNum('applicationsCount', apps.length);
+    setText('applicationsTrend', apps.length > 0 ? apps.length + ' active application' + (apps.length === 1 ? '' : 's') : 'No applications yet');
+    renderApplications(apps.slice(0, 5));
+  }).catch(function(err){
+    console.error('Error loading applications:', err);
+    setText('applicationsCount', '0'); setText('applicationsTrend', 'Error loading data');
+    const c = $('recentApplications'); if (c) c.innerHTML = stateBlock('fa-triangle-exclamation', 'Failed to load applications', 'Please refresh the page.');
+  });
+}
+function loadProfileData(){
+  return fetch('/api/profile/').then(function(r){ if (!r.ok) throw new Error('profile'); return r.json(); }).then(function(data){
+    if (!data.success) throw new Error(data.error || 'profile');
+    const p = data.profile || {}, c = Math.max(0, Math.min(100, p.profile_completeness || 0));
+    setNum('profileScore', c); setText('profileCompletenessText', c + '%');
+    const bar = $('completenessBar'); if (bar) bar.style.width = c + '%';
+    const ring = $('completenessRing'); if (ring) ring.style.strokeDashoffset = String(213.63 * (1 - c / 100));
+    const hint = c >= 80 ? 'Great profile!' : c >= 50 ? 'Good, but could be better' : 'Complete your profile for better matches';
+    setText('profileTrend', hint);
+  }).catch(function(err){
+    console.error('Error loading profile:', err);
+    setText('profileScore', '0%'); setText('profileCompletenessText', '0%'); setText('profileTrend', 'Error loading profile');
+  });
+}
+function loadUserDashboardData(){
+  return Promise.all([ loadApplicationsData(), loadAlertsData(), loadProfileData(), loadMessageCount() ]).catch(function(){ showError('Failed to load dashboard data. Please refresh the page.'); });
+}
+function loadBusinessDashboardData(){
+  return Promise.all([ loadAlertsData(), loadMessageCount() ]).catch(function(){ showError('Failed to load dashboard data. Please refresh the page.'); });
+}
+
+/* ============================================================
+   SUPERUSER
+   ============================================================ */
+function setSystem(ok){
+  const p = $('systemPulse'); if (p) p.classList.toggle('warn', !ok);
+  setText('systemStatus', ok ? 'All systems operational' : 'Some data unavailable');
+}
+function loadAdminStats(){
+  return fetch('/api/admin-stats/').then(function(r){ if (!r.ok) throw new Error('stats'); return r.json(); }).then(function(d){
+    if (!d.success) throw new Error(d.error || 'stats');
+    const s = d.stats || {};
+    setNum('totalUsers', s.total_users); setNum('totalJobs', s.total_jobs); setNum('totalApplications', s.total_applications); setNum('totalCompanies', s.total_companies);
+    setSystem(true);
+  }).catch(function(err){
+    console.error('Error loading admin stats:', err);
+    ['totalUsers','totalJobs','totalApplications','totalCompanies'].forEach(function(id){ setText(id, '0'); }); setSystem(false);
+  });
+}
+function loadRecentActivity(){
+  return fetch('/api/admin-recent-activity/').then(function(r){ if (!r.ok) throw new Error('activity'); return r.json(); }).then(function(d){
+    const c = $('recentActivity'); if (!c) return;
+    if (d.success && d.activity && d.activity.length){
+      c.innerHTML = d.activity.map(function(a){
+        return '<div class="row-item"><div class="ri-ic tone-plum"><i class="fas fa-bolt"></i></div>' +
+          '<div class="ri-main"><div class="ri-title">' + escapeHtml(a.action || 'System activity') + '</div>' +
+          '<div class="ri-sub">' + escapeHtml(a.description || 'No description') + '</div>' +
+          '<div class="ri-meta"><i class="far fa-clock"></i>' + timeAgo(a.timestamp) + '</div></div>' +
+          '<div class="ri-end"><small>' + escapeHtml(a.user || 'System') + '</small></div></div>';
+      }).join('');
+    } else c.innerHTML = stateBlock('fa-circle-info', 'No recent activity', '');
+  }).catch(function(err){
+    console.error('Error loading recent activity:', err);
+    const c = $('recentActivity'); if (c) c.innerHTML = stateBlock('fa-triangle-exclamation', 'Failed to load activity', 'Please refresh the page.');
+  });
+}
+function loadQuickStats(){
+  return fetch('/api/admin-quick-stats/').then(function(r){ if (!r.ok) throw new Error('quick'); return r.json(); }).then(function(d){
+    const c = $('quickStats'); if (!c) return;
+    if (d.success && d.stats){
+      const s = d.stats;
+      c.innerHTML = '<div class="mini-stats">' +
+        '<div class="mini"><div class="n">' + (s.today_applications || 0) + '</div><div class="l">Today\'s applications</div></div>' +
+        '<div class="mini sky"><div class="n">' + (s.week_applications || 0) + '</div><div class="l">This week</div></div>' +
+        '<div class="mini gold"><div class="n">' + (s.pending_jobs || 0) + '</div><div class="l">Pending jobs</div></div>' +
+        '<div class="mini plum"><div class="n">' + (s.new_users || 0) + '</div><div class="l">New users (7d)</div></div></div>';
+    } else throw new Error(d.error || 'quick');
+  }).catch(function(err){
+    console.error('Error loading quick stats:', err);
+    const c = $('quickStats'); if (c) c.innerHTML = stateBlock('fa-triangle-exclamation', 'Failed to load stats', '');
+  });
+}
+function loadAdminDashboardData(){
+  return Promise.all([ loadAdminStats(), loadRecentActivity(), loadQuickStats(), loadAlertsData(), loadMessageCount() ]).catch(function(){ showError('Failed to load admin dashboard data. Please refresh the page.'); });
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function loadDashboard(){
+  if (DASH_MODE === 'admin') return loadAdminDashboardData();
+  if (DASH_MODE === 'business') return loadBusinessDashboardData();
+  return loadUserDashboardData();
+}
+document.addEventListener('DOMContentLoaded', function(){
+  setGreeting();
+  loadDashboard();
+  setInterval(loadDashboard, 30000);
+});
+</script>
+
+<script src="/static/hiring/js/notifications-global.js" defer></script>
+
+<script id="og-dashboard-theme-sync">
+/* Keeps the saved Light / Dark / System choice in sync across pages. */
+document.addEventListener('click',function(event){
+  var button=event.target.closest('[data-og-theme]');
+  if(!button) return;
+  var value=button.getAttribute('data-og-theme');
+  if(value !== 'light' && value !== 'dark' && value !== 'system') return;
+  try { localStorage.setItem('og_home_appearance_choice',value); } catch(_) {}
+  var dark=value==='dark'||(value==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-og-theme',dark?'dark':'light');
+},true);
+(function(){
+  function apply(){try{var v=localStorage.getItem('og_home_appearance_choice');if(v==='dark'||v==='light'||v==='system'){var dark=v==='dark'||(v==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-og-theme',dark?'dark':'light');}}catch(e){}}
+  window.addEventListener('pageshow',apply);
+  window.addEventListener('storage',apply);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',apply);
+})();
+</script>
 </body>
 </html>

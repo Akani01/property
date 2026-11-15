@@ -1,104 +1,494 @@
-{% extends 'base.html' %}
 {% load static %}
-
-{% block title %}My bookings · OppoGlobe{% endblock %}
-{% block meta_description %}View your OppoGlobe property bookings, payment status and Yoco payments.{% endblock %}
-
-{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script id="og-unified-theme-boot">(function(){try{var p=localStorage.getItem('og_home_appearance_choice')||'light';var dark=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.setAttribute('data-og-theme',dark?'dark':'light');document.documentElement.setAttribute('data-theme',dark?'dark':'light');document.documentElement.style.colorScheme=dark?'dark':'light';}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1F6F5C">
+<meta name="description" content="View your OppoGlobe property bookings, payment status and Yoco payments.">
+<title>My bookings · OppoGlobe</title>
+<link rel="icon" type="image/png" sizes="192x192" href="{% static 'hiring/icons/icon-192.png' %}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bk-ink:#16241f;--bk-muted:#68736d;--bk-line:#e4e7e2;--bk-paper:#f5f7f5;--bk-card:#fff;--bk-jade:#1f6f5c;--bk-jade2:#154f41;--bk-jade-wash:#e7f1ec;--bk-gold:#e8a93b;--bk-gold-wash:#fbf0da;--bk-coral:#ff6b4a;--bk-red:#d64545;--bk-shadow:0 12px 34px rgba(22,36,31,.09)}
-.booking-page{min-height:100vh;background:var(--bk-paper);color:var(--bk-ink);padding:26px 16px 100px}.booking-shell{width:min(1180px,100%);margin:auto}.booking-head{display:flex;justify-content:space-between;gap:18px;align-items:end;margin-bottom:18px}.booking-eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.14em;font-weight:800;color:var(--bk-jade)}.booking-head h1{font-size:clamp(28px,4vw,46px);margin:3px 0 6px}.booking-head p{margin:0;color:var(--bk-muted);max-width:650px}.booking-home{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--bk-line);border-radius:999px;background:#fff;font-weight:700}.payment-banner{border-radius:18px;padding:13px 15px;margin:0 0 18px;font-weight:700;display:flex;align-items:center;gap:9px}.payment-banner.success{background:#e8f5ed;color:#17603a}.payment-banner.pending{background:var(--bk-gold-wash);color:#77530d}.payment-banner.warning{background:#fff3df;color:#7d5310}.payment-banner.error{background:#fdeaea;color:#8a2828}.booking-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}.summary-card{background:#fff;border:1px solid var(--bk-line);border-radius:18px;padding:15px}.summary-card strong{display:block;font-size:23px}.summary-card span{font-size:12px;color:var(--bk-muted)}.booking-list{display:grid;gap:14px}.booking-card{background:#fff;border:1px solid var(--bk-line);border-radius:22px;overflow:hidden;box-shadow:0 2px 10px rgba(22,36,31,.04)}.booking-card.highlight{border-color:var(--bk-jade);box-shadow:0 0 0 3px rgba(31,111,92,.09),var(--bk-shadow)}.booking-top{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:15px}.booking-img{height:130px;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,var(--bk-jade-wash),#d9e9e2);display:flex;align-items:center;justify-content:center;color:var(--bk-jade);font-size:34px}.booking-img img{width:100%;height:100%;object-fit:cover}.booking-copy{min-width:0}.booking-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.booking-copy h3{font-size:19px;margin:1px 0 4px}.booking-ref{font-family:monospace;font-size:10px;color:var(--bk-muted)}.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:#eef1ef;color:#52605a;white-space:nowrap}.pill.paid,.pill.confirmed,.pill.completed{background:#e8f5ed;color:#17603a}.pill.processing,.pill.pending{background:var(--bk-gold-wash);color:#77530d}.pill.failed,.pill.cancelled{background:#fdeaea;color:#8a2828}.booking-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}.meta-chip{padding:6px 9px;border:1px solid var(--bk-line);border-radius:10px;font-size:11px;color:#52605a}.booking-pay{border-top:1px solid var(--bk-line);padding:13px 15px;display:flex;justify-content:space-between;gap:12px;align-items:center;background:#fbfcfb}.amount strong{display:block;font-size:19px}.amount small{color:var(--bk-muted)}.booking-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.bk-btn{border:0;border-radius:999px;padding:10px 14px;font-weight:800;font-size:12px;cursor:pointer}.bk-btn.primary{background:var(--bk-jade);color:#fff}.bk-btn.primary:hover{background:var(--bk-jade2)}.bk-btn.gold{background:var(--bk-gold);color:#352506}.bk-btn.ghost{background:#fff;border:1px solid var(--bk-line);color:var(--bk-ink)}.bk-btn.danger{background:#fff;border:1px solid #f1caca;color:var(--bk-red)}.empty-bookings{text-align:center;padding:70px 20px;background:#fff;border:1px solid var(--bk-line);border-radius:22px}.empty-bookings i{font-size:36px;color:var(--bk-jade);margin-bottom:10px}.empty-bookings p{color:var(--bk-muted)}.pay-note{font-size:10.5px;color:var(--bk-muted);margin-top:4px}.spinner{width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-@media(max-width:700px){.booking-page{padding:14px 10px 95px}.booking-head{align-items:flex-start;flex-direction:column}.booking-summary{grid-template-columns:repeat(3,1fr);gap:7px}.summary-card{padding:11px}.summary-card strong{font-size:18px}.booking-top{grid-template-columns:92px minmax(0,1fr);gap:11px;padding:11px}.booking-img{height:96px}.booking-copy h3{font-size:15px}.booking-row{gap:6px}.booking-pay{align-items:flex-start;flex-direction:column}.booking-actions{justify-content:flex-start;width:100%}.bk-btn{flex:1;text-align:center}.meta-chip{font-size:10px;padding:5px 7px}}
-@media(max-width:430px){.booking-summary{grid-template-columns:1fr}.summary-card{display:flex;justify-content:space-between;align-items:center}.booking-top{grid-template-columns:1fr}.booking-img{height:170px}.booking-row{align-items:flex-start}.pill{font-size:9px}}
-</style>
+:root{
+  --ink:#16241F; --ink-soft:#5B6660; --ink-faint:#8B958F;
+  --paper:#F6F7F5; --surface:#FFFFFF; --line:#E4E7E2; --line-soft:#EEF0ED;
+  --jade:#1F6F5C; --jade-deep:#154F41; --jade-wash:#E7F1EC;
+  --coral:#FF6B4A; --gold:#E8A93B; --gold-wash:#FBF0DA;
+  --plum:#7A5AA3; --plum-wash:#F1EBF9;
+  --sky:#2E8BC0; --sky-wash:#E7F3FA;
+  --danger:#D64545; --success:#2C9A5B;
+  --plum-ink:#7A5AA3; --gold-ink:#9c7719;
+  --st-amber-bg:#fff3e0; --st-amber-fg:#b45f06;
+  --st-green-bg:#dcf3e5; --st-green-fg:#237a47;
+  --st-red-bg:#fbe1e1; --st-red-fg:#b93030;
+  --st-grey-bg:#eceeea; --st-grey-fg:#5B6660;
+  --radius-xs:8px; --radius-sm:12px; --radius-md:16px; --radius-lg:22px; --radius-pill:999px;
+  --shadow-sm:0 1px 3px rgba(22,36,31,.06), 0 1px 2px rgba(22,36,31,.04);
+  --shadow-md:0 8px 24px rgba(22,36,31,.08);
+  --shadow-lg:0 20px 48px rgba(22,36,31,.14);
+  --font-display:'Fraunces', Georgia, serif;
+  --font-body:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono:'JetBrains Mono', 'SF Mono', monospace;
+  --ease:cubic-bezier(.34,1.2,.4,1);
+  --header-h:64px; --bottom-nav-h:66px; --safe-b:env(safe-area-inset-bottom, 0px);
+}
+html[data-og-theme="dark"],html[data-theme="dark"]{
+  --paper:#101714;--surface:#19221e;--line:#34433b;--line-soft:#2a3730;
+  --ink:#edf4ef;--ink-soft:#bdc9c0;--ink-faint:#a0b2a6;
+  --jade-wash:#254438;--jade-deep:#8dd5b7;
+  --plum-wash:#352942;--gold-wash:#3c3321;--sky-wash:#1e3541;
+  --plum-ink:#c9aef0;--gold-ink:#f2c46e;
+  --st-amber-bg:#3c3321;--st-amber-fg:#f2c46e;
+  --st-green-bg:#1f3a2b;--st-green-fg:#86dba6;
+  --st-red-bg:#422525;--st-red-fg:#f5a3a3;
+  --st-grey-bg:#2a3730;--st-grey-fg:#bdc9c0;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.35);--shadow-md:0 8px 24px rgba(0,0,0,.4);--shadow-lg:0 20px 48px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth; -webkit-text-size-adjust:100%; overflow-x:hidden; width:100%;}
+body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-body); font-size:16px; line-height:1.5; padding-top:var(--header-h); min-height:100vh; overflow-x:hidden; width:100%;}
+a{color:inherit; text-decoration:none;}
+img{max-width:100%; display:block;}
+button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit;}
+:focus-visible{outline:2.5px solid var(--jade); outline-offset:2px; border-radius:6px;}
+h1,h2,h3{font-family:var(--font-display); margin:0; letter-spacing:-.01em;}
+.hidden{display:none !important;}
 
-<div class="booking-page">
-  <main class="booking-shell">
-    <div class="booking-head">
-      <div>
-        <div class="booking-eyebrow">Property stays & rentals</div>
-        <h1>My bookings</h1>
-        <p>Your reservations, payment method and payment status stay here after checkout.</p>
+/* HEADER */
+.header-area{position:fixed; inset:0 0 auto 0; height:var(--header-h); background:var(--surface); border-bottom:1px solid var(--line); z-index:3000; display:flex; align-items:center; overflow:visible;}
+.header-inner{width:100%; max-width:1400px; margin:0 auto; min-width:0; padding:0 clamp(10px,3vw,24px); display:flex; align-items:center; justify-content:space-between; gap:clamp(4px,1.5vw,10px); position:relative; z-index:3001;}
+.brand{display:flex; align-items:center; gap:9px; flex-shrink:0; min-width:0;}
+.brand-mark{width:34px; height:34px; border-radius:10px; flex-shrink:0; background:linear-gradient(135deg,#1F6F5C,#154F41); display:flex; align-items:center; justify-content:center; color:#fff; font-family:var(--font-display); font-weight:700; font-size:17px;}
+.brand-word{font-family:var(--font-display); font-weight:600; font-size:clamp(15px,4vw,20px); color:var(--ink); white-space:nowrap;}
+.nav-icons{display:flex; align-items:center; gap:clamp(1px,1vw,4px); list-style:none; margin:0; padding:0; flex-shrink:1; min-width:0; position:relative; z-index:3002;}
+.nav-icons > li{flex-shrink:0;}
+.icon-btn{position:relative; width:40px; height:40px; border-radius:var(--radius-pill); display:flex; align-items:center; justify-content:center; color:var(--ink-soft); font-size:17px; transition:background .15s, color .15s; flex-shrink:0;}
+.icon-btn:hover{background:var(--jade-wash); color:var(--jade-deep);}
+.ping-badge{position:absolute; top:2px; right:2px; min-width:16px; height:16px; padding:0 3px; background:var(--coral); color:#fff; border-radius:99px; border:2px solid var(--surface); font-size:9px; font-weight:700; display:none; align-items:center; justify-content:center; line-height:1;}
+.ping-badge.show{display:flex;}
+.role-chip{font-size:11px; font-weight:600; padding:4px 11px; border-radius:var(--radius-pill); background:var(--jade-wash); color:var(--jade-deep); white-space:nowrap; flex-shrink:0;}
+.role-chip.biz{background:var(--plum-wash); color:var(--plum-ink);}
+.avatar-btn{width:36px; height:36px; border-radius:50%; position:relative; background:linear-gradient(135deg,var(--coral),var(--gold)); color:#fff; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+.status-dot{position:absolute; bottom:-1px; right:-1px; width:10px; height:10px; border-radius:50%; background:var(--success); border:2px solid var(--surface);}
+.rel{position:relative; flex-shrink:0;}
+.dropdown-panel{position:absolute; top:calc(100% + 10px); right:0; width:220px; max-width:calc(100vw - 20px); background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-lg); padding:6px; opacity:0; visibility:hidden; transform:translateY(6px) scale(.98); transition:opacity .16s var(--ease), visibility .16s var(--ease), transform .16s var(--ease); transform-origin:top right; pointer-events:none; z-index:9999;}
+.dropdown-panel.show{opacity:1; visibility:visible; pointer-events:auto; transform:none;}
+.dropdown-panel a{display:flex; align-items:center; gap:10px; width:100%; padding:9px 10px; border-radius:var(--radius-sm); font-size:13.5px; color:var(--ink);}
+.dropdown-panel a:hover{background:var(--paper);}
+.dropdown-panel i{width:18px; color:var(--ink-faint); text-align:center;}
+.dropdown-divider{height:1px; background:var(--line-soft); margin:5px 6px;}
+.auth-btn{padding:8px 16px; border-radius:var(--radius-pill); font-weight:600; font-size:13px; border:1.5px solid var(--jade); color:var(--jade-deep);}
+@media (max-width:560px){ .header-inner{padding:0 8px;} .role-chip{display:none;} .icon-btn{width:34px; height:34px; font-size:14.5px;} .avatar-btn{width:30px; height:30px; font-size:12px;} .brand-word{font-size:15px;} }
+@media (max-width:420px){ .brand-word{display:none;} .nav-icons{gap:0;} .icon-btn{width:32px; height:32px; font-size:14px;} .dropdown-panel{width:min(220px,calc(100vw - 16px));} }
+
+/* PAGE */
+.page{max-width:1200px; margin:0 auto; padding:16px clamp(10px,2.5vw,24px) calc(var(--bottom-nav-h) + 28px + var(--safe-b));}
+@media (min-width:960px){ .page{padding-bottom:36px;} }
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-sm); min-width:0;}
+.card-pad{padding:18px;}
+.card-title{font-family:var(--font-display); font-weight:600; font-size:16.5px; margin-bottom:12px; display:flex; align-items:center; gap:9px;}
+.card-title i{color:var(--coral); font-size:14px;}
+
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 18px; border-radius:var(--radius-pill); font-weight:700; font-size:12.5px; transition:transform .15s, background .15s, border-color .15s, color .15s, opacity .15s; min-height:40px; text-align:center; white-space:nowrap;}
+.btn:active{transform:scale(.98);}
+.btn:disabled{opacity:.65; cursor:not-allowed;}
+.btn-primary{background:var(--jade); color:#fff;}
+.btn-primary:hover{background:var(--jade-deep); color:#fff;}
+html[data-og-theme="dark"] .btn-primary:hover{background:#2a8a73;}
+.btn-gold{background:var(--gold); color:#352506;}
+.btn-gold:hover{filter:brightness(1.06);}
+.btn-soft{background:var(--paper); color:var(--ink); border:1px solid var(--line);}
+.btn-soft:hover{border-color:var(--jade); color:var(--jade-deep);}
+.btn-danger{background:var(--surface); color:var(--danger); border:1px solid var(--st-red-bg);}
+.btn-danger:hover{background:var(--danger); color:#fff; border-color:var(--danger);}
+.btn-white{background:#fff; color:#154F41;}
+.btn-white:hover{opacity:.92; color:#154F41;}
+
+.page-hero{background:linear-gradient(135deg,var(--jade),#154F41); color:#fff; border-radius:var(--radius-md); padding:24px clamp(16px,4vw,32px); margin-bottom:16px; display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; box-shadow:var(--shadow-md);}
+.page-hero .eyebrow{font-size:11px; text-transform:uppercase; letter-spacing:.14em; font-weight:800; opacity:.8;}
+.page-hero h1{font-size:clamp(24px,4vw,34px); font-weight:600; margin:3px 0 4px;}
+.page-hero p{margin:0; font-size:13px; opacity:.88; max-width:560px;}
+
+.payment-banner{border-radius:var(--radius-sm); padding:13px 15px; margin-bottom:16px; font-weight:600; font-size:13.5px; display:flex; align-items:flex-start; gap:10px;}
+.payment-banner i{margin-top:3px;}
+.payment-banner.success{background:var(--st-green-bg); color:var(--st-green-fg);}
+.payment-banner.pending{background:var(--gold-wash); color:var(--gold-ink);}
+.payment-banner.warning{background:var(--st-amber-bg); color:var(--st-amber-fg);}
+.payment-banner.error{background:var(--st-red-bg); color:var(--st-red-fg);}
+
+.summary{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:16px;}
+.stat-item{padding:14px 12px; background:var(--surface); border:1px solid var(--line); border-left:3px solid var(--jade); border-radius:var(--radius-sm); box-shadow:var(--shadow-sm);}
+.stat-item.gold{border-left-color:var(--gold);} .stat-item.sky{border-left-color:var(--sky);}
+.stat-number{font-family:var(--font-mono); font-size:24px; font-weight:700; line-height:1;}
+.stat-label{font-size:11.5px; color:var(--ink-faint); margin-top:6px; font-weight:600;}
+@media (max-width:430px){ .summary{grid-template-columns:1fr;} .stat-item{display:flex; justify-content:space-between; align-items:center;} .stat-label{margin:0;} }
+
+.chip-row{display:flex; gap:8px; overflow-x:auto; padding:2px 2px 10px; margin-bottom:6px; scrollbar-width:none; -webkit-overflow-scrolling:touch;}
+.chip-row::-webkit-scrollbar{display:none;}
+.filter-chip{flex:0 0 auto; padding:8px 15px; border-radius:var(--radius-pill); background:var(--surface); border:1px solid var(--line); font-size:12.5px; font-weight:600; color:var(--ink-soft); white-space:nowrap; transition:background .15s,color .15s,border-color .15s;}
+.filter-chip:hover{border-color:var(--jade); color:var(--jade-deep);}
+.filter-chip.active{background:var(--jade); border-color:var(--jade); color:#fff;}
+
+.booking-grid{display:grid; grid-template-columns:minmax(0,1fr); gap:14px;}
+@media (min-width:960px){ .booking-layout{display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:20px; align-items:start;} .side-col{position:sticky; top:calc(var(--header-h) + 16px);} }
+.side-col .card + .card{margin-top:16px;}
+@media (max-width:959px){ .side-col{margin-top:16px;} .side-col .card + .card{margin-top:12px;} }
+.booking-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-lg); overflow:hidden; box-shadow:var(--shadow-sm); min-width:0;}
+.booking-card.highlight{border-color:var(--jade); box-shadow:0 0 0 3px rgba(31,111,92,.15), var(--shadow-md);}
+.booking-top{display:grid; grid-template-columns:150px minmax(0,1fr); gap:16px; padding:15px;}
+.booking-img{height:130px; border-radius:var(--radius-md); overflow:hidden; background:var(--jade-wash); display:flex; align-items:center; justify-content:center; color:var(--jade-deep); font-size:32px;}
+.booking-img img{width:100%; height:100%; object-fit:cover;}
+.booking-copy{min-width:0;}
+.booking-row{display:flex; justify-content:space-between; gap:12px; align-items:flex-start;}
+.booking-ref{font-family:var(--font-mono); font-size:10.5px; color:var(--ink-faint);}
+.booking-copy h3{font-size:19px; font-weight:600; margin:2px 0 0; overflow-wrap:anywhere;}
+.pill{display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:99px; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; background:var(--st-grey-bg); color:var(--st-grey-fg); white-space:nowrap;}
+.pill.paid,.pill.confirmed,.pill.completed,.pill.checked_in{background:var(--st-green-bg); color:var(--st-green-fg);}
+.pill.processing,.pill.pending,.pill.unpaid{background:var(--gold-wash); color:var(--gold-ink);}
+.pill.failed,.pill.cancelled,.pill.refunded{background:var(--st-red-bg); color:var(--st-red-fg);}
+.booking-meta{display:flex; flex-wrap:wrap; gap:7px; margin-top:12px;}
+.meta-chip{display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border:1px solid var(--line); border-radius:10px; font-size:11.5px; color:var(--ink-soft); background:var(--paper);}
+.meta-chip i{color:var(--jade);}
+.booking-pay{border-top:1px solid var(--line); padding:13px 15px; display:flex; justify-content:space-between; gap:12px; align-items:center; background:var(--paper);}
+.amount strong{display:block; font-family:var(--font-mono); font-size:19px;}
+.amount small{color:var(--ink-faint); font-size:12px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:3px;}
+.pay-note{font-size:11px; color:var(--ink-faint); margin-top:5px;}
+.booking-actions{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;}
+
+.empty-state{text-align:center; padding:56px 20px; background:var(--surface); border:1px dashed var(--line); border-radius:var(--radius-lg);}
+.empty-state i{font-size:34px; color:var(--jade); opacity:.45; margin-bottom:10px;}
+.empty-state h3{font-size:20px; margin-bottom:4px;}
+.empty-state p{color:var(--ink-faint); font-size:13px; margin:0 auto 16px; max-width:380px;}
+.spinner{width:13px; height:13px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; display:inline-block; animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+@media (max-width:700px){
+  .booking-top{grid-template-columns:96px minmax(0,1fr); gap:12px; padding:12px;}
+  .booking-img{height:100px;}
+  .booking-copy h3{font-size:16px;}
+  .booking-pay{flex-direction:column; align-items:stretch;}
+  .booking-actions{justify-content:stretch;}
+  .booking-actions .btn{flex:1;}
+}
+@media (max-width:430px){ .booking-top{grid-template-columns:1fr;} .booking-img{height:170px;} }
+
+/* Appearance card */
+.og-appearance-settings p{font-size:12px; color:var(--ink-soft); margin:0 0 12px;}
+.og-appearance-options{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;}
+.og-appearance-options button{min-height:42px; border:1px solid var(--line); border-radius:12px; background:var(--paper); color:var(--ink); font-size:13px; font-weight:700;}
+.og-appearance-options button:hover{border-color:var(--jade);}
+.og-appearance-options button[aria-pressed="true"]{background:var(--jade); border-color:var(--jade); color:#fff;}
+.help-link{display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:var(--radius-sm); background:var(--paper); font-size:13px; font-weight:600; margin-top:8px;}
+.help-link i{color:var(--jade); width:18px; text-align:center;}
+.help-link:hover{background:var(--jade-wash); color:var(--jade-deep);}
+
+/* Toast */
+.toast-container{position:fixed; top:calc(var(--header-h) + 8px); right:12px; z-index:11000; display:flex; flex-direction:column; gap:6px; max-width:calc(100vw - 24px);}
+.toast-item{min-width:220px; max-width:340px; padding:11px 13px; border-radius:var(--radius-sm); box-shadow:var(--shadow-lg); color:#fff; font-size:12.5px; display:flex; align-items:center; gap:9px; animation:slidein .2s var(--ease);}
+.toast-item.success{background:#1F6F5C;} .toast-item.error{background:#D64545;} .toast-item.info{background:#2E8BC0;} .toast-item.warning{background:#C98A1D;}
+.toast-item .close-toast{margin-left:auto; color:rgba(255,255,255,.85); font-size:16px;}
+@keyframes slidein{from{transform:translateX(30px); opacity:0;} to{transform:none; opacity:1;}}
+
+/* Bottom nav */
+.bottom-nav{position:fixed; left:10px; right:10px; bottom:calc(8px + var(--safe-b)); height:var(--bottom-nav-h); z-index:1400; background:var(--surface); border:1px solid var(--line); border-radius:22px; box-shadow:0 6px 22px rgba(0,0,0,.14); display:grid; grid-auto-flow:column; grid-auto-columns:1fr; align-items:center; isolation:isolate; overflow:hidden;}
+@media (min-width:960px){ .bottom-nav{display:none;} }
+.bn-item{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; color:var(--ink-faint); font-size:9.5px; height:100%; font-weight:600; min-width:0; border-radius:14px; padding:6px 2px; transition:background .15s,color .15s; -webkit-tap-highlight-color:transparent;}
+.bn-item i{font-size:18px;}
+.bn-item:hover,.bn-item:focus-visible,.bn-item.active{background:var(--jade-wash); color:var(--jade-deep);}
+@media (prefers-reduced-motion:reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+</style>
+</head>
+<body data-user-logged-in="{% if user.is_authenticated %}true{% else %}false{% endif %}"
+data-user-id="{% if user.is_authenticated %}{{ user.id }}{% else %}0{% endif %}">
+
+<header class="header-area">
+  <div class="header-inner">
+    <a href="/" class="brand"><span class="brand-mark">O</span><span class="brand-word">OppoGlobe</span></a>
+    <ul class="nav-icons">
+      <li><a href="/" class="icon-btn" aria-label="Home"><i class="fas fa-house"></i></a></li>
+      {% if user.is_authenticated %}
+        {% if user.user_type == 'admin' or user.is_superuser %}
+          <li><span class="role-chip biz"><i class="fas fa-building"></i> Business</span></li>
+        {% else %}
+          <li><span class="role-chip"><i class="fas fa-user"></i> You</span></li>
+        {% endif %}
+        <li><a href="/messaging/" class="icon-btn" aria-label="Messages"><i class="fas fa-comment-dots"></i><span class="ping-badge" id="messageBadge">0</span></a></li>
+        <li><a href="{% url 'alerts_page' %}" class="icon-btn" aria-label="Alerts"><i class="fas fa-bell"></i><span class="ping-badge" id="notificationBadge">0</span></a></li>
+        <li class="rel">
+          <button class="avatar-btn" aria-label="Account menu" onclick="toggleDropdown('profileMenu')">{{ user.username|first|upper }}<span class="status-dot"></span></button>
+          <div class="dropdown-panel" id="profileMenu">
+            {% if user.user_type == 'admin' or user.is_superuser %}
+              <a href="/admin-portal/"><i class="fas fa-table-cells-large"></i> Dashboard</a>
+              <a href="/properties/manage/"><i class="fas fa-house"></i> Properties</a>
+              <a href="/properties/add/"><i class="fas fa-circle-plus"></i> Add property</a>
+              <a href="/properties/bookings/"><i class="fas fa-calendar-check"></i> Bookings</a>
+              <a href="/properties/analytics/"><i class="fas fa-chart-column"></i> Analytics</a>
+              <a href="/property-map/"><i class="fas fa-map"></i> Map view</a>
+            {% else %}
+              <a href="/profile/"><i class="fas fa-user"></i> Profile</a>
+              <a href="/properties/search/"><i class="fas fa-house"></i> Properties</a>
+              <a href="/bookings/"><i class="fas fa-calendar-check"></i> My bookings</a>
+              <a href="/property-map/"><i class="fas fa-map"></i> Map view</a>
+              <a href="{% url 'alerts_page' %}"><i class="fas fa-bell"></i> Alerts</a>
+              <a href="/preferences/"><i class="fas fa-gear"></i> Preferences</a>
+            {% endif %}
+            <div class="dropdown-divider"></div>
+            <a href="/logout/"><i class="fas fa-arrow-right-from-bracket"></i> Log out</a>
+          </div>
+        </li>
+      {% else %}
+        <li><a href="/login/" class="auth-btn">Sign in</a></li>
+      {% endif %}
+    </ul>
+  </div>
+</header>
+
+<main class="page">
+
+  <section class="page-hero">
+    <div>
+      <div class="eyebrow">Property stays &amp; rentals</div>
+      <h1>My bookings</h1>
+      <p>Your reservations, payment method and payment status stay here after checkout.</p>
+    </div>
+    <a href="/properties/search/" class="btn btn-white"><i class="fas fa-compass"></i> Explore properties</a>
+  </section>
+
+  {% if payment_message %}
+  <div class="payment-banner {{ payment_message_type|default:'pending' }}" role="status">
+    {% if payment_message_type == 'success' %}<i class="fas fa-circle-check"></i>
+    {% elif payment_message_type == 'error' %}<i class="fas fa-circle-xmark"></i>
+    {% else %}<i class="fas fa-circle-info"></i>{% endif %}
+    <span>{{ payment_message }}</span>
+  </div>
+  {% endif %}
+
+  <section class="summary" aria-label="Booking summary">
+    <div class="stat-item"><div class="stat-number">{{ bookings|length }}</div><div class="stat-label">Total bookings</div></div>
+    <div class="stat-item sky"><div class="stat-number" id="paidCount">—</div><div class="stat-label">Paid bookings</div></div>
+    <div class="stat-item gold"><div class="stat-number" id="activeCount">—</div><div class="stat-label">Active bookings</div></div>
+  </section>
+
+  <div class="booking-layout">
+    <div>
+      {% if bookings %}
+      <nav class="chip-row" aria-label="Filter bookings" id="filterRow">
+        <button type="button" class="filter-chip active" data-filter="all">All</button>
+        <button type="button" class="filter-chip" data-filter="active">Active</button>
+        <button type="button" class="filter-chip" data-filter="unpaid">Awaiting payment</button>
+        <button type="button" class="filter-chip" data-filter="paid">Paid</button>
+        <button type="button" class="filter-chip" data-filter="cancelled">Cancelled</button>
+      </nav>
+      {% endif %}
+
+      <section class="booking-grid" id="bookingList">
+        {% for booking in bookings %}
+        <article class="booking-card {% if selected_booking and selected_booking.id == booking.id %}highlight{% endif %}" data-status="{{ booking.status }}" data-payment="{{ booking.payment_status }}" id="booking-{{ booking.id }}">
+          <div class="booking-top">
+            <div class="booking-img">
+              {% if booking.property.main_image %}<img src="{{ booking.property.main_image.url }}" alt="{{ booking.property.title }}" loading="lazy">{% else %}<i class="fas fa-building"></i>{% endif %}
+            </div>
+            <div class="booking-copy">
+              <div class="booking-row">
+                <div style="min-width:0;">
+                  <div class="booking-ref">{{ booking.booking_reference }}</div>
+                  <h3>{{ booking.property.title }}</h3>
+                </div>
+                <span class="pill {{ booking.status }}">{{ booking.get_status_display }}</span>
+              </div>
+              <div class="booking-meta">
+                <span class="meta-chip"><i class="far fa-calendar"></i> {{ booking.check_in|date:"d M Y" }} → {{ booking.check_out|date:"d M Y" }}</span>
+                <span class="meta-chip"><i class="fas fa-user-group"></i> {{ booking.number_of_guests }} guest{{ booking.number_of_guests|pluralize }}</span>
+                <span class="meta-chip"><i class="fas fa-clock"></i> {{ booking.duration_days }} day{{ booking.duration_days|pluralize }}</span>
+                <span class="meta-chip"><i class="fas fa-wallet"></i> {{ booking.payment_method|default:"Not selected"|title }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="booking-pay">
+            <div class="amount">
+              <strong>{{ booking.currency }} {{ booking.total_amount|floatformat:2 }}</strong>
+              <small>Payment: <span class="pill {{ booking.payment_status }}">{{ booking.get_payment_status_display }}</span></small>
+              {% if booking.payment_method == 'card' %}<div class="pay-note"><i class="fas fa-lock"></i> Card checkout is handled securely by Yoco.</div>{% endif %}
+            </div>
+            <div class="booking-actions">
+              <a class="btn btn-soft" href="/properties/{{ booking.property.id }}/"><i class="fas fa-house"></i> Property</a>
+              {% if booking.payment_status != 'paid' and booking.status != 'cancelled' and booking.payment_method == 'card' %}
+              <button class="btn btn-gold" type="button" onclick="retryYoco('{{ booking.id }}', this)"><i class="fas fa-credit-card"></i> Pay with Yoco</button>
+              {% endif %}
+              {% if booking.status == 'pending' or booking.status == 'confirmed' %}
+              <button class="btn btn-danger" type="button" onclick="cancelBooking('{{ booking.id }}', this)"><i class="fas fa-xmark"></i> Cancel</button>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+        {% empty %}
+        <div class="empty-state">
+          <i class="fas fa-calendar-check"></i>
+          <h3>No property bookings yet</h3>
+          <p>When you reserve a stay or rental, its booking and payment history will appear here.</p>
+          <a class="btn btn-primary" href="/properties/search/">Explore properties</a>
+        </div>
+        {% endfor %}
+      </section>
+
+      <div class="empty-state hidden" id="filterEmpty">
+        <i class="fas fa-filter"></i>
+        <h3>Nothing in this filter</h3>
+        <p>Try another filter to see your other bookings.</p>
       </div>
-      <a href="/" class="booking-home"><i class="fas fa-compass"></i> Explore properties</a>
     </div>
 
-    {% if payment_message %}
-      <div class="payment-banner {{ payment_message_type|default:'pending' }}">
-        {% if payment_message_type == 'success' %}<i class="fas fa-circle-check"></i>
-        {% elif payment_message_type == 'error' %}<i class="fas fa-circle-xmark"></i>
-        {% else %}<i class="fas fa-circle-info"></i>{% endif %}
-        {{ payment_message }}
+    <aside class="side-col">
+      <div class="card card-pad">
+        <div class="card-title"><i class="fas fa-life-ring"></i> Need help?</div>
+        <a class="help-link" href="/help/"><i class="fas fa-circle-question"></i> Payments &amp; bookings guide</a>
+        <a class="help-link" href="/contact/"><i class="fas fa-envelope"></i> Contact support</a>
       </div>
-    {% endif %}
+    </aside>
+  </div>
+</main>
 
-    <section class="booking-summary">
-      <div class="summary-card"><strong>{{ bookings|length }}</strong><span>Total bookings</span></div>
-      <div class="summary-card"><strong id="paidCount">—</strong><span>Paid bookings</span></div>
-      <div class="summary-card"><strong id="activeCount">—</strong><span>Active bookings</span></div>
-    </section>
+<nav class="bottom-nav" aria-label="Mobile navigation">
+  {% if user.user_type == 'admin' or user.is_superuser %}
+  <a href="/admin-portal/" class="bn-item"><i class="fas fa-table-cells-large"></i><span>Dashboard</span></a>
+  <a href="/properties/manage/" class="bn-item"><i class="fas fa-house"></i><span>Properties</span></a>
+  <a href="/properties/add/" class="bn-item"><i class="fas fa-plus"></i><span>Add</span></a>
+  <a href="/properties/bookings/" class="bn-item"><i class="fas fa-calendar-check"></i><span>Bookings</span></a>
+  <a href="/profile/" class="bn-item"><i class="fas fa-user"></i><span>Profile</span></a>
+  {% else %}
+  <a href="/" class="bn-item"><i class="fas fa-house"></i><span>Home</span></a>
+  <a href="/properties/search/" class="bn-item"><i class="fas fa-building"></i><span>Properties</span></a>
+  <a href="/bookings/" class="bn-item active"><i class="fas fa-calendar-check"></i><span>Bookings</span></a>
+  <a href="/profile/" class="bn-item"><i class="fas fa-user"></i><span>Profile</span></a>
+  {% endif %}
+</nav>
 
-    <section class="booking-list" id="bookingList">
-      {% for booking in bookings %}
-      <article class="booking-card {% if selected_booking and selected_booking.id == booking.id %}highlight{% endif %}" data-status="{{ booking.status }}" data-payment="{{ booking.payment_status }}" id="booking-{{ booking.id }}">
-        <div class="booking-top">
-          <div class="booking-img">
-            {% if booking.property.main_image %}<img src="{{ booking.property.main_image.url }}" alt="{{ booking.property.title }}">{% else %}<i class="fas fa-building"></i>{% endif %}
-          </div>
-          <div class="booking-copy">
-            <div class="booking-row">
-              <div>
-                <div class="booking-ref">{{ booking.booking_reference }}</div>
-                <h3>{{ booking.property.title }}</h3>
-              </div>
-              <span class="pill {{ booking.status }}">{{ booking.get_status_display }}</span>
-            </div>
-            <div class="booking-meta">
-              <span class="meta-chip"><i class="far fa-calendar"></i> {{ booking.check_in|date:"d M Y" }} → {{ booking.check_out|date:"d M Y" }}</span>
-              <span class="meta-chip"><i class="fas fa-user-group"></i> {{ booking.number_of_guests }} guest{{ booking.number_of_guests|pluralize }}</span>
-              <span class="meta-chip"><i class="fas fa-clock"></i> {{ booking.duration_days }} day{{ booking.duration_days|pluralize }}</span>
-              <span class="meta-chip"><i class="fas fa-wallet"></i> {{ booking.payment_method|default:"Not selected"|title }}</span>
-            </div>
-          </div>
-        </div>
-        <div class="booking-pay">
-          <div class="amount">
-            <strong>{{ booking.currency }} {{ booking.total_amount|floatformat:2 }}</strong>
-            <small>Payment: <span class="pill {{ booking.payment_status }}">{{ booking.get_payment_status_display }}</span></small>
-            {% if booking.payment_method == 'card' %}<div class="pay-note"><i class="fas fa-lock"></i> Card checkout is handled securely by Yoco.</div>{% endif %}
-          </div>
-          <div class="booking-actions">
-            <a class="bk-btn ghost" href="/properties/{{ booking.property.id }}/"><i class="fas fa-house"></i> Property</a>
-            {% if booking.payment_status != 'paid' and booking.status != 'cancelled' and booking.payment_method == 'card' %}
-              <button class="bk-btn gold" type="button" onclick="retryYoco('{{ booking.id }}', this)"><i class="fas fa-credit-card"></i> Pay with Yoco</button>
-            {% endif %}
-            {% if booking.status == 'pending' or booking.status == 'confirmed' %}
-              <button class="bk-btn danger" type="button" onclick="cancelBooking('{{ booking.id }}', this)"><i class="fas fa-xmark"></i> Cancel</button>
-            {% endif %}
-          </div>
-        </div>
-      </article>
-      {% empty %}
-      <div class="empty-bookings">
-        <i class="fas fa-calendar-check"></i>
-        <h3>No property bookings yet</h3>
-        <p>When you reserve a stay or rental, its booking and payment history will appear here.</p>
-        <a class="bk-btn primary" href="/">Explore properties</a>
-      </div>
-      {% endfor %}
-    </section>
-  </main>
-</div>
+<div class="toast-container" id="toastContainer"></div>
 
 <script>
-function getCookie(name){const row=document.cookie.split('; ').find(v=>v.startsWith(name+'='));return row?decodeURIComponent(row.split('=')[1]):'';}
-function refreshCounts(){const cards=[...document.querySelectorAll('.booking-card')];document.getElementById('paidCount').textContent=cards.filter(x=>x.dataset.payment==='paid').length;document.getElementById('activeCount').textContent=cards.filter(x=>['pending','confirmed','checked_in'].includes(x.dataset.status)).length;}
+function toggleDropdown(id){
+  var el=document.getElementById(id); if(!el) return;
+  var open=!el.classList.contains('show');
+  document.querySelectorAll('.dropdown-panel.show').forEach(function(d){d.classList.remove('show');});
+  if(open) el.classList.add('show');
+}
+document.addEventListener('click',function(e){ if(!e.target.closest('.rel')) document.querySelectorAll('.dropdown-panel.show').forEach(function(d){d.classList.remove('show');}); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') document.querySelectorAll('.dropdown-panel.show').forEach(function(d){d.classList.remove('show');}); });
+
+function showToast(message,type){
+  type=type||'success';
+  var c=document.getElementById('toastContainer'), t=document.createElement('div');
+  t.className='toast-item '+type;
+  var icons={success:'fa-check-circle',error:'fa-exclamation-circle',info:'fa-info-circle',warning:'fa-exclamation-triangle'};
+  var i=document.createElement('i'); i.className='fas '+(icons[type]||icons.info);
+  var s=document.createElement('span'); s.textContent=message;
+  var x=document.createElement('button'); x.className='close-toast'; x.innerHTML='&times;'; x.onclick=function(){t.remove();};
+  t.append(i,s,x); c.appendChild(t); setTimeout(function(){t.remove();},5000);
+}
+function getCookie(name){var row=document.cookie.split('; ').find(function(v){return v.indexOf(name+'=')===0;});return row?decodeURIComponent(row.split('=')[1]):'';}
+
+function loadMessageCount(){
+  var b=document.getElementById('messageBadge'); if(!b) return;
+  fetch('/api/conversations/unread-count/').then(function(r){return r.ok?r.json():Promise.reject();}).then(function(d){
+    if(d&&d.success&&d.unread_count>0){b.textContent=d.unread_count>99?'99+':d.unread_count;b.classList.add('show');} else b.classList.remove('show');
+  }).catch(function(){b.classList.remove('show');});
+}
+function loadNotificationCount(){
+  var b=document.getElementById('notificationBadge'); if(!b) return;
+  fetch('/api/alerts/',{headers:{'Accept':'application/json'},credentials:'same-origin'}).then(function(r){return r.ok?r.json():Promise.reject();}).then(function(data){
+    var alerts=Array.isArray(data)?data:((data&&(data.alerts||data.results||data.data))||[]);
+    var unread=Array.isArray(alerts)?alerts.filter(function(a){var v=a&&(a.is_read!==undefined?a.is_read:(a.read!==undefined?a.read:a.read_status));return v===false||v===0||v==='false'||v==='unread';}).length:0;
+    if(unread>0){b.textContent=unread>99?'99+':unread;b.classList.add('show');} else b.classList.remove('show');
+  }).catch(function(){b.classList.remove('show');});
+}
+if(document.body.dataset.userLoggedIn==='true'){
+  document.addEventListener('DOMContentLoaded',function(){
+    loadMessageCount(); loadNotificationCount();
+    setInterval(function(){loadMessageCount();loadNotificationCount();},60000);
+  });
+}
+
+var ACTIVE_STATUSES=['pending','confirmed','checked_in'];
+function cards(){return Array.prototype.slice.call(document.querySelectorAll('.booking-card'));}
+function refreshCounts(){
+  var c=cards();
+  document.getElementById('paidCount').textContent=c.filter(function(x){return x.dataset.payment==='paid';}).length;
+  document.getElementById('activeCount').textContent=c.filter(function(x){return ACTIVE_STATUSES.indexOf(x.dataset.status)>-1;}).length;
+}
 refreshCounts();
 
-async function retryYoco(id, btn){const old=btn.innerHTML;btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Opening Yoco…';try{const r=await fetch(`/api/bookings/${encodeURIComponent(id)}/retry-payment/`,{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':getCookie('csrftoken'),'Accept':'application/json'}});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||'Could not start Yoco checkout.');if(!d.redirect_url)throw new Error('Yoco did not return a checkout page.');window.location.href=d.redirect_url;}catch(e){alert(e.message||'Could not start Yoco checkout.');btn.disabled=false;btn.innerHTML=old;}}
+function matchesFilter(card,f){
+  if(f==='all') return true;
+  if(f==='active') return ACTIVE_STATUSES.indexOf(card.dataset.status)>-1;
+  if(f==='unpaid') return card.dataset.payment!=='paid' && card.dataset.status!=='cancelled';
+  if(f==='paid') return card.dataset.payment==='paid';
+  if(f==='cancelled') return card.dataset.status==='cancelled';
+  return true;
+}
+(function(){
+  var row=document.getElementById('filterRow'); if(!row) return;
+  row.addEventListener('click',function(e){
+    var chip=e.target.closest('.filter-chip'); if(!chip) return;
+    row.querySelectorAll('.filter-chip').forEach(function(c){c.classList.remove('active');});
+    chip.classList.add('active');
+    var shown=0;
+    cards().forEach(function(card){var ok=matchesFilter(card,chip.dataset.filter);card.classList.toggle('hidden',!ok);if(ok)shown++;});
+    document.getElementById('filterEmpty').classList.toggle('hidden',shown>0);
+  });
+})();
 
-async function cancelBooking(id, btn){if(!confirm('Cancel this booking?'))return;const old=btn.innerHTML;btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Cancelling…';try{const r=await fetch(`/api/bookings/${encodeURIComponent(id)}/cancel/`,{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':getCookie('csrftoken'),'Accept':'application/json'}});const d=await r.json();if(!r.ok||d.success===false)throw new Error(d.error||d.message||'Could not cancel booking.');location.reload();}catch(e){alert(e.message||'Could not cancel booking.');btn.disabled=false;btn.innerHTML=old;}}
+async function retryYoco(id,btn){
+  var old=btn.innerHTML; btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Opening Yoco…';
+  try{
+    var r=await fetch('/api/bookings/'+encodeURIComponent(id)+'/retry-payment/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':getCookie('csrftoken'),'Accept':'application/json'}});
+    var d=await r.json();
+    if(!r.ok||!d.success) throw new Error(d.error||'Could not start Yoco checkout.');
+    if(!d.redirect_url) throw new Error('Yoco did not return a checkout page.');
+    window.location.href=d.redirect_url;
+  }catch(e){ showToast(e.message||'Could not start Yoco checkout.','error'); btn.disabled=false; btn.innerHTML=old; }
+}
+async function cancelBooking(id,btn){
+  if(!confirm('Cancel this booking?')) return;
+  var old=btn.innerHTML; btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Cancelling…';
+  try{
+    var r=await fetch('/api/bookings/'+encodeURIComponent(id)+'/cancel/',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':getCookie('csrftoken'),'Accept':'application/json'}});
+    var d=await r.json();
+    if(!r.ok||d.success===false) throw new Error(d.error||d.message||'Could not cancel booking.');
+    location.reload();
+  }catch(e){ showToast(e.message||'Could not cancel booking.','error'); btn.disabled=false; btn.innerHTML=old; }
+}
 
-const highlighted=document.querySelector('.booking-card.highlight');if(highlighted)setTimeout(()=>highlighted.scrollIntoView({behavior:'smooth',block:'center'}),250);
+var highlighted=document.querySelector('.booking-card.highlight');
+if(highlighted) setTimeout(function(){highlighted.scrollIntoView({behavior:'smooth',block:'center'});},250);
 </script>
-{% endblock %}
+
+<script src="/static/hiring/js/notifications-global.js" defer></script>
+
+<script id="og-unified-theme-runtime">(function(){
+var KEY='og_home_appearance_choice';
+var mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
+function choice(){try{return localStorage.getItem(KEY)||'light'}catch(e){return 'light'}}
+function sync(){var v=choice();document.querySelectorAll('.og-appearance-options button[data-og-theme]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-og-theme')===v));});}
+function apply(){
+  var p=choice(),dark=p==='dark'||(p==='system'&&mq&&mq.matches),v=dark?'dark':'light',r=document.documentElement;
+  r.setAttribute('data-og-theme',v); r.setAttribute('data-theme',v); r.style.colorScheme=v; sync();
+}
+document.addEventListener('click',function(e){
+  var btn=e.target.closest('.og-appearance-options button[data-og-theme]'); if(!btn) return;
+  var value=btn.getAttribute('data-og-theme');
+  if(value!=='light'&&value!=='dark'&&value!=='system') return;
+  try{localStorage.setItem(KEY,value);}catch(_){}
+  apply(); window.dispatchEvent(new CustomEvent('og:themechange',{detail:{theme:value}}));
+});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
+window.addEventListener('pageshow',apply);
+window.addEventListener('storage',function(e){if(e.key===KEY)apply();});
+if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply);}
+})();</script>
+</body>
+</html>

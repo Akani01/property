@@ -309,6 +309,7 @@ INSTALLED_APPS = [
     'core',
 
     'education',
+    'school_sites.apps.SchoolSitesConfig',
 
     'notifications',
 
@@ -324,7 +325,7 @@ INSTALLED_APPS = [
 
     'corsheaders',
 
-
+    'pricecheck',
 
     # Utilities
 

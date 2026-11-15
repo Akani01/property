@@ -47,11 +47,13 @@ urlpatterns = [
     path(".well-known/assetlinks.json", assetlinks),
     path("", include("oppo_seo.urls")),
     path('admin/', admin.site.urls),
+    path('schools/', include('school_sites.urls')),
     path('', include('hiring.urls')),
     path(".well-known/assetlinks.json", assetlinks, name="assetlinks"),
     path('carwash/', include('carwash.urls')),
     path('', include('pwa.urls')),
     path('', include('realestate.urls')),
+    path('pricecheck/', include('pricecheck.urls')),
     path('api/', include('realestate.urls')),
     path('', include('core.urls')),
 

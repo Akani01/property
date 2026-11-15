@@ -1,12 +1,84 @@
-<!doctype html>
-<html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{% load static %}<!doctype html>
+<html lang="en-ZA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F6F5C">
 <title>{{ title }}</title><meta name="description" content="{{ description }}"><link rel="canonical" href="{{ canonical }}">
 <meta property="og:title" content="{{ title }}"><meta property="og:description" content="{{ description }}"><meta property="og:url" content="{{ canonical }}"><meta property="og:type" content="{% block og_type %}website{% endblock %}">
 <meta name="google-adsense-account" content="ca-pub-5924073395226525">
+<link rel="icon" type="image/png" sizes="192x192" href="{% static 'hiring/icons/icon-192.png' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+{# Same early theme read as Profile #}
+<script id="og-early-theme">(function(){try{var v=localStorage.getItem('og_home_appearance_choice')||'light';var dark=v==='dark'||(v==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-og-theme',dark?'dark':'light');}catch(e){}})();</script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f7f5;color:#16241f;font:17px/1.8 system-ui,sans-serif}a{color:#165a48;text-underline-offset:3px}a:focus-visible,button:focus-visible{outline:3px solid #bd561a;outline-offset:4px}header,main,footer{max-width:880px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid #dbe2dd}h1{font:600 clamp(28px,5vw,42px)/1.2 Georgia,serif;letter-spacing:-.02em}h2{font:600 25px/1.35 Georgia,serif;margin-top:36px}h3{font:600 22px/1.35 Georgia,serif}p{margin:16px 0}.lead{font-size:20px;color:#4e6257}.meta{font-size:14px;color:#56685c}.guide-card{background:white;border:1px solid #dde5df;border-radius:18px;padding:22px;margin:18px 0}.sources{font-size:15px}nav a,footer a{display:inline-block;margin:4px 16px 4px 0}footer{border-top:1px solid #dbe2dd;padding-bottom:140px}button{font:inherit;padding:8px 16px;cursor:pointer;border-radius:10px;border:1px solid #b7c6bc;background:#fff;color:#16241f}.skip{position:absolute;top:-80px;left:12px;background:white;padding:12px}.skip:focus{top:8px}
-</style>{% block extra_head %}{% endblock %}</head><body><a class="skip" href="#content">Skip to content</a>
-<header><a href="/">OppoGlobe</a><nav aria-label="Main"><a href="{% url 'oppo_seo:guides' %}">Education guides</a><a href="{{ contact_url }}">Contact</a></nav></header>
+:root{
+  --ink:#16241F;--ink-soft:#5B6660;--ink-faint:#8B958F;--paper:#F6F7F5;--surface:#FFFFFF;--line:#E4E7E2;--line-soft:#EEF0ED;
+  --jade:#1F6F5C;--jade-deep:#154F41;--jade-wash:#E7F1EC;--coral:#FF6B4A;--gold-wash:#FBF0DA;
+  --radius-sm:12px;--radius-md:16px;--radius-pill:999px;--shadow-sm:0 1px 3px rgba(22,36,31,.06),0 1px 2px rgba(22,36,31,.04);
+  --font-display:'Fraunces',Georgia,serif;--font-body:'Inter',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--header-h:64px;
+}
+html[data-og-theme="dark"]{
+  --paper:#101714;--surface:#19221e;--line:#34433b;--line-soft:#2a3730;
+  --ink:#edf4ef;--ink-soft:#bdc9c0;--ink-faint:#a0b2a6;--jade-wash:#254438;--jade-deep:#8dd5b7;--gold-wash:#3c3321;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.8 var(--font-body);overflow-x:hidden}
+a{color:var(--jade-deep);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--jade);outline-offset:3px;border-radius:6px}
+img{max-width:100%;height:auto}
+.skip{position:absolute;top:-80px;left:12px;background:var(--surface);color:var(--ink);padding:12px;border-radius:var(--radius-sm);z-index:5000}.skip:focus{top:8px}
+
+/* Header (solid, like Profile) */
+.og-header{position:sticky;top:0;z-index:3000;height:var(--header-h);background:var(--surface);border-bottom:1px solid var(--line)}
+.og-header-inner{max-width:1100px;height:100%;margin:0 auto;padding:0 clamp(14px,3vw,24px);display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink)}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--jade),var(--jade-deep));display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-display);font-weight:700;font-size:17px}
+html[data-og-theme="dark"] .brand-mark{color:#fff;background:linear-gradient(135deg,#2a8a73,#1d5e4e)}
+.brand-word{font-family:var(--font-display);font-weight:600;font-size:20px}
+.og-header nav{display:flex;gap:4px;flex-wrap:wrap}
+.og-header nav a{font-size:13px;font-weight:600;color:var(--ink-soft);text-decoration:none;padding:8px 13px;border-radius:var(--radius-pill)}
+.og-header nav a:hover,.og-header nav a[aria-current="page"]{background:var(--jade-wash);color:var(--jade-deep)}
+
+/* Reading column */
+main{max-width:880px;margin:0 auto;padding:clamp(20px,4vw,36px) clamp(14px,3vw,24px)}
+h1{font:600 clamp(28px,5vw,42px)/1.2 var(--font-display);letter-spacing:-.02em;margin:0 0 12px}
+h2{font:600 25px/1.35 var(--font-display);margin:36px 0 0}
+h3{font:600 22px/1.35 var(--font-display);margin:24px 0 0}
+p{margin:16px 0}
+.lead{font-size:20px;color:var(--ink-soft)}
+.meta{font-size:14px;color:var(--ink-soft)}
+.guide-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);padding:22px;margin:18px 0}
+.sources{font-size:15px}
+table{display:block;max-width:100%;overflow-x:auto}
+
+/* Footer */
+footer{border-top:1px solid var(--line);background:var(--surface)}
+.og-footer-inner{max-width:880px;margin:0 auto;padding:24px clamp(14px,3vw,24px) 140px}
+footer nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}
+footer nav a{font-size:14px;color:var(--ink-soft);text-decoration:none}footer nav a:hover{color:var(--jade-deep);text-decoration:underline}
+button{font:inherit;font-size:14px;padding:8px 16px;cursor:pointer;border-radius:var(--radius-pill);border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+button:hover{border-color:var(--jade);color:var(--jade-deep)}
+@media(max-width:560px){.brand-word{font-size:18px}.og-header nav a{padding:8px 10px;font-size:12.5px}h2{font-size:22px}.lead{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="/static/oppoglobe/appearance.js"></script><link rel="stylesheet" href="/static/oppoglobe/appearance.css">
+{% block extra_head %}{% endblock %}</head>
+<body><a class="skip" href="#content">Skip to content</a>
+<header class="og-header"><div class="og-header-inner"><a href="/" class="brand" aria-label="OppoGlobe home"><span class="brand-mark">O</span><span class="brand-word">OppoGlobe</span></a>
+<nav aria-label="Main"><a href="{% url 'oppo_seo:guides' %}">Education guides</a><a href="{{ contact_url }}">Contact</a></nav></div></header>
 <main id="content">{% block content %}{% endblock %}</main>
-<footer><nav aria-label="Footer"><a href="/">Home</a><a href="{% url 'oppo_seo:editorial' %}">About these guides</a><a href="{{ privacy_url }}">Privacy policy</a><a href="{% url 'oppo_seo:cookies' %}">Cookies</a><button type="button" onclick="window.ogOpenCookiePreferences()">Cookie preferences</button></nav><p class="meta">Independent practical guidance. Confirm application rules and decisions with the official provider.</p></footer>
-{% include 'oppo_seo/consent.html' %}</body></html>
+<footer><div class="og-footer-inner"><nav aria-label="Footer"><a href="/">Home</a><a href="{% url 'oppo_seo:editorial' %}">About these guides</a><a href="{{ privacy_url }}">Privacy policy</a><a href="{% url 'oppo_seo:cookies' %}">Cookies</a><button type="button" onclick="window.ogOpenCookiePreferences()">Cookie preferences</button></nav>
+<p class="meta">Independent practical guidance. Confirm application rules and decisions with the official provider.</p></div></footer>
+{% include 'oppo_seo/consent.html' %}
+<script>
+(function(){
+  var KEY='og_home_appearance_choice',mq=matchMedia('(prefers-color-scheme: dark)');
+  function apply(){var v='light';try{v=localStorage.getItem(KEY)||'light'}catch(e){}
+    document.documentElement.setAttribute('data-og-theme',(v==='dark'||(v==='system'&&mq.matches))?'dark':'light')}
+  window.addEventListener('storage',function(e){if(e.key===KEY)apply()});
+  window.addEventListener('pageshow',apply);
+  if(mq.addEventListener)mq.addEventListener('change',apply);
+})();
+</script>
+</body></html>

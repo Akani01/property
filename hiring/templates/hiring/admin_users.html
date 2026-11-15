@@ -1,1581 +1,932 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin - Users Management - Hiring Platform</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        .header-area {
-            background-color: #fff;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 999;
-        }
-        .main-nav {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 15px 0;
-        }
-        .logo img {
-            max-height: 40px;
-        }
+<script id="og-unified-theme-boot">(function(){try{var p=localStorage.getItem('og_home_appearance_choice')||'light';var dark=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.setAttribute('data-og-theme',dark?'dark':'light');document.documentElement.setAttribute('data-theme',dark?'dark':'light');document.documentElement.style.colorScheme=dark?'dark':'light';}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Admin - Users Management - OppoGlobe</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS — same system as home / profile / dashboard
+   ============================================================ */
+:root{
+  --ink:#16241F; --ink-soft:#5B6660; --ink-faint:#8B958F;
+  --paper:#F6F7F5; --surface:#FFFFFF; --line:#E4E7E2; --line-soft:#EEF0ED;
+  --jade:#1F6F5C; --jade-deep:#154F41; --jade-wash:#E7F1EC;
+  --coral:#FF6B4A; --coral-deep:#E24E2F; --coral-wash:#FFEAE3;
+  --gold:#E8A93B; --gold-wash:#FBF0DA;
+  --plum:#7A5AA3; --plum-wash:#F1EBF9;
+  --sky:#2E8BC0; --sky-wash:#E7F3FA;
+  --danger:#D64545; --success:#2C9A5B;
+  --coral-ink:#E24E2F; --plum-ink:#7A5AA3; --sky-ink:#2E8BC0; --gold-ink:#9c7719;
+  --st-blue-bg:#e3f2fd;   --st-blue-fg:#1976d2;
+  --st-amber-bg:#fff3e0;  --st-amber-fg:#b45f06;
+  --st-green-bg:#dcf3e5;  --st-green-fg:#237a47;
+  --st-purple-bg:#f3e5f5; --st-purple-fg:#7b1fa2;
+  --st-red-bg:#fbe1e1;    --st-red-fg:#b93030;
+  --st-grey-bg:#eceeea;   --st-grey-fg:#5B6660;
+  --radius-xs:8px; --radius-sm:12px; --radius-md:16px; --radius-lg:22px; --radius-pill:999px;
+  --shadow-sm:0 1px 3px rgba(22,36,31,.06), 0 1px 2px rgba(22,36,31,.04);
+  --shadow-md:0 8px 24px rgba(22,36,31,.08);
+  --shadow-lg:0 20px 48px rgba(22,36,31,.14);
+  --font-display:'Fraunces', Georgia, serif;
+  --font-body:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono:'JetBrains Mono', 'SF Mono', monospace;
+  --ease:cubic-bezier(.34,1.2,.4,1);
+  --header-h:64px; --bottom-nav-h:66px; --safe-b:env(safe-area-inset-bottom, 0px);
+}
+html[data-og-theme="dark"],html[data-theme="dark"],body[data-theme="dark"],body[data-og-theme="dark"],html.dark,body.dark,html.theme-dark,body.theme-dark{
+  --paper:#101714;--surface:#19221e;--line:#34433b;--line-soft:#2a3730;
+  --ink:#edf4ef;--ink-soft:#bdc9c0;--ink-faint:#a0b2a6;
+  --jade-wash:#254438;--jade-deep:#8dd5b7;
+  --plum-wash:#352942;--gold-wash:#3c3321;--sky-wash:#1e3541;--coral-wash:#42281f;
+  --coral-ink:#ff9a80;--plum-ink:#c9aef0;--sky-ink:#77c3ea;--gold-ink:#f2c46e;
+  --st-blue-bg:#1e3541;--st-blue-fg:#8fd0f2;
+  --st-amber-bg:#3c3321;--st-amber-fg:#f2c46e;
+  --st-green-bg:#1f3a2b;--st-green-fg:#86dba6;
+  --st-purple-bg:#352942;--st-purple-fg:#cfb3f2;
+  --st-red-bg:#422525;--st-red-fg:#f5a3a3;
+  --st-grey-bg:#2a3730;--st-grey-fg:#bdc9c0;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.35);--shadow-md:0 8px 24px rgba(0,0,0,.4);--shadow-lg:0 20px 48px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth; -webkit-text-size-adjust:100%; overflow-x:hidden; width:100%;}
+body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-body); font-size:16px; line-height:1.5; padding-top:var(--header-h); min-height:100vh; overflow-x:hidden; width:100%;}
+a{color:inherit; text-decoration:none;}
+img{max-width:100%; display:block;}
+button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit;}
+:focus-visible{outline:2.5px solid var(--jade); outline-offset:2px; border-radius:6px;}
+h1,h2,h3,h4,h5,h6{font-family:var(--font-display); margin:0; letter-spacing:-.01em;}
+.hidden{display:none !important;}
 
-        /* Top Right Navigation */
-        .nav-icons {
-            display: flex;
-            list-style: none;
-            gap: 20px;
-            align-items: center;
-            margin: 0;
-            padding: 0;
-        }
+/* ============================================================
+   HEADER
+   ============================================================ */
+.header-area{position:fixed; inset:0 0 auto 0; height:var(--header-h); background:var(--surface); border-bottom:1px solid var(--line); z-index:3000; display:flex; align-items:center;}
+.header-inner{width:100%; max-width:1400px; margin:0 auto; min-width:0; padding:0 clamp(10px,3vw,24px); display:flex; align-items:center; justify-content:space-between; gap:clamp(4px,1.5vw,10px); position:relative;}
+.brand{display:flex; align-items:center; gap:9px; flex-shrink:0; min-width:0;}
+.brand-mark{width:34px; height:34px; border-radius:10px; flex-shrink:0; background:linear-gradient(135deg,#1F6F5C,#154F41); display:flex; align-items:center; justify-content:center; color:#fff; font-family:var(--font-display); font-weight:700; font-size:17px;}
+.brand-word{font-family:var(--font-display); font-weight:600; font-size:clamp(15px,4vw,20px); color:var(--ink); white-space:nowrap;}
+.nav-icons{display:flex; align-items:center; gap:clamp(1px,1vw,4px); list-style:none; margin:0; padding:0; min-width:0;}
+.nav-icons > li{flex-shrink:0;}
+.icon-btn{position:relative; width:40px; height:40px; border-radius:var(--radius-pill); display:flex; align-items:center; justify-content:center; color:var(--ink-soft); font-size:17px; transition:background .15s, color .15s;}
+.icon-btn:hover,.icon-btn.is-current{background:var(--jade-wash); color:var(--jade-deep);}
+.role-chip{font-size:11px; font-weight:600; padding:4px 11px; border-radius:var(--radius-pill); background:var(--plum-wash); color:var(--plum-ink); white-space:nowrap;}
+.avatar-btn{width:36px; height:36px; border-radius:50%; position:relative; background:linear-gradient(135deg,var(--coral),var(--gold)); color:#fff; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center;}
+.status-dot{position:absolute; bottom:-1px; right:-1px; width:10px; height:10px; border-radius:50%; background:var(--success); border:2px solid var(--surface);}
+.rel{position:relative; flex-shrink:0;}
+.dropdown-panel{position:absolute; top:calc(100% + 10px); right:0; width:220px; max-width:calc(100vw - 20px); background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-lg); padding:6px; opacity:0; visibility:hidden; transform:translateY(6px) scale(.98); transition:opacity .16s var(--ease), visibility .16s var(--ease), transform .16s var(--ease); transform-origin:top right; pointer-events:none; z-index:9999;}
+.dropdown-panel.show{opacity:1; visibility:visible; pointer-events:auto; transform:none;}
+.dropdown-panel a{display:flex; align-items:center; gap:10px; width:100%; padding:9px 10px; border-radius:var(--radius-sm); font-size:13.5px; color:var(--ink);}
+.dropdown-panel a:hover{background:var(--paper);}
+.dropdown-panel i{width:18px; color:var(--ink-faint); text-align:center;}
+.dropdown-divider{height:1px; background:var(--line-soft); margin:5px 6px;}
+@media (max-width:560px){ .header-inner{padding:0 8px;} .role-chip{display:none;} .icon-btn{width:34px; height:34px; font-size:14.5px;} .avatar-btn{width:30px; height:30px; font-size:12px;} }
+@media (max-width:420px){ .brand-word{display:none;} .nav-icons{gap:0;} .dropdown-panel{width:min(220px,calc(100vw - 16px));} }
 
-        .nav-icons a {
-            font-size: 20px;
-            color: #555;
-            transition: 0.2s;
-            text-decoration: none;
-        }
+/* ============================================================
+   LAYOUT + RAIL
+   ============================================================ */
+.shell{max-width:1320px; margin:0 auto; padding:16px clamp(10px,2.5vw,20px) calc(var(--bottom-nav-h) + 28px); display:grid; grid-template-columns:minmax(0,1fr); gap:16px;}
+@media (min-width:960px){ .shell{grid-template-columns:220px minmax(0,1fr); padding-bottom:28px;} }
+.rail-left,.main{min-width:0;}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-sm); min-width:0;}
+.card-pad{padding:18px;}
+.rail-toggle{display:flex; align-items:center; gap:8px; width:100%; padding:11px 14px; margin-bottom:10px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-sm); font-weight:600; font-size:13.5px; box-shadow:var(--shadow-sm);}
+.rail-toggle i{color:var(--coral);}
+@media (min-width:960px){ .rail-toggle{display:none;} .rail-left .rail-body{position:sticky; top:calc(var(--header-h) + 16px);} }
+.rail-overlay{position:fixed; inset:0; background:rgba(8,14,11,.55); z-index:3500; display:none;}
+.rail-overlay.active{display:block;}
+.rail-mobile-head{display:none;}
+.rail-title{font-family:var(--font-display); font-weight:600; font-size:15px; margin-bottom:10px; display:flex; align-items:center; gap:8px;}
+.rail-title i{color:var(--coral); font-size:13px;}
+.quick-btn{display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border-radius:var(--radius-sm); color:var(--ink-soft); font-weight:500; font-size:13.5px; text-align:left; transition:background .15s, color .15s, transform .15s; margin-bottom:3px;}
+.quick-btn:hover{background:var(--jade-wash); color:var(--jade-deep); transform:translateX(2px);}
+.quick-btn i{width:18px; text-align:center; color:var(--jade-deep);}
+.quick-btn.active{background:var(--jade); color:#fff; font-weight:600;}
+.quick-btn.active i{color:#fff;}
+@media (max-width:959px){
+  .rail-body{position:fixed; top:0; left:0; width:min(280px,84vw); max-width:calc(100vw - 40px); height:100dvh; z-index:3501; background:var(--surface); padding:12px 14px 16px; overflow-y:auto; transform:translateX(-110%); transition:transform .24s ease; box-shadow:6px 0 40px rgba(0,0,0,.2);}
+  .rail-body.open{transform:none;}
+  .rail-mobile-head{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px;}
+  .rail-close{width:42px; height:42px; display:grid; place-items:center; border:1px solid var(--line); border-radius:12px; background:var(--paper); font-size:18px;}
+  body.rail-is-open{overflow:hidden;}
+}
 
-        .nav-icons a:hover {
-            color: #ff589e;
-            transform: translateY(-2px);
-        }
+/* ============================================================
+   HERO + STATS
+   ============================================================ */
+.dash-hero{position:relative; overflow:hidden; isolation:isolate; border-radius:var(--radius-lg); padding:clamp(20px,4vw,30px); color:#fff; background:linear-gradient(135deg,#7A5AA3 0%,#4f3573 100%); box-shadow:var(--shadow-md); margin-bottom:16px; display:flex; flex-wrap:wrap; gap:18px 28px; align-items:center; justify-content:space-between;}
+.dash-hero::before,.dash-hero::after{content:''; position:absolute; border-radius:50%; background:rgba(255,255,255,.07); z-index:-1;}
+.dash-hero::before{width:260px; height:260px; right:-70px; top:-110px;}
+.dash-hero::after{width:170px; height:170px; right:90px; bottom:-100px; background:rgba(255,255,255,.05);}
+.hero-copy{min-width:0; flex:1 1 280px;}
+.hero-eyebrow{font-size:11px; letter-spacing:.09em; text-transform:uppercase; font-weight:700; opacity:.78; margin:0 0 6px;}
+.dash-hero h1{font-size:clamp(22px,4.2vw,32px); font-weight:600; line-height:1.15; display:flex; align-items:center; gap:12px;}
+.hero-sub{font-size:13.5px; opacity:.88; margin:8px 0 0; max-width:52ch;}
+.sys-pill{background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28); border-radius:var(--radius-md); padding:12px 16px; min-width:170px;}
+.sys-pill small{display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:.07em; opacity:.8; margin-bottom:4px; font-weight:700;}
+.sys-pill strong{display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600;}
+.pulse{width:9px; height:9px; border-radius:50%; background:#5be39b; box-shadow:0 0 0 0 rgba(91,227,155,.6); animation:pulse 2s infinite; flex-shrink:0;}
+.pulse.warn{background:#ffc857;} .pulse.err{background:#ff8a8a;}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(91,227,155,0);} 100%{box-shadow:0 0 0 0 rgba(91,227,155,0);}}
+@media (max-width:560px){ .sys-pill{width:100%;} }
 
-        /* Profile Dropdown */
-        .profile-dropdown {
-            position: relative;
-        }
+.stats-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)); gap:12px; margin-bottom:16px;}
+.stat{padding:16px; transition:transform .18s var(--ease), box-shadow .18s var(--ease), border-color .18s;}
+.stat:hover{transform:translateY(-3px); box-shadow:var(--shadow-md); border-color:var(--jade);}
+.stat-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+.stat-ic{width:40px; height:40px; border-radius:12px; display:grid; place-items:center; font-size:16px;}
+.stat-tag{font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-faint);}
+.stat .num{font-family:var(--font-mono); font-size:clamp(25px,3.4vw,31px); font-weight:700; line-height:1;}
+.stat .lbl{font-size:13px; color:var(--ink-soft); margin-top:7px; font-weight:600;}
+.tone-jade{background:var(--jade-wash); color:var(--jade-deep);}
+.tone-gold{background:var(--gold-wash); color:var(--gold-ink);}
+.tone-plum{background:var(--plum-wash); color:var(--plum-ink);}
+.tone-sky{background:var(--sky-wash); color:var(--sky-ink);}
+.tone-coral{background:var(--coral-wash); color:var(--coral-ink);}
 
-        .profile-avatar-small {
-            width: 35px;
-            height: 35px;
-            background: linear-gradient(135deg, #ff589e 0%, #ff136f 100%);
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-weight: bold;
-            cursor: pointer;
-        }
+/* ============================================================
+   FILTERS
+   ============================================================ */
+.filter-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:14px; align-items:end;}
+.field{display:flex; flex-direction:column; gap:6px; min-width:0;}
+.field.wide{grid-column:1/-1;}
+.field label{font-size:11px; font-weight:700; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.05em;}
+.field input,.field select,.field textarea{width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:var(--radius-xs); font-size:13.5px; background:var(--paper); font-family:inherit; color:var(--ink); min-height:42px;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none; border-color:var(--jade); background:var(--surface);}
+.search-wrap{position:relative;}
+.search-wrap i{position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--ink-faint); font-size:13px; pointer-events:none;}
+.search-wrap input{padding-left:36px;}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:9px 16px; border-radius:var(--radius-sm); font-weight:700; font-size:12.5px; min-height:42px; transition:transform .15s, background .15s, border-color .15s, color .15s; border:1px solid transparent;}
+.btn:active{transform:scale(.98);}
+.btn-primary{background:var(--jade); color:#fff;}
+.btn-primary:hover{background:var(--jade-deep); color:#fff;}
+html[data-og-theme="dark"] .btn-primary:hover{background:#2a8a73;}
+.btn-soft{background:var(--paper); color:var(--ink); border-color:var(--line);}
+.btn-soft:hover{border-color:var(--jade); color:var(--jade-deep);}
+.btn-danger{background:var(--danger); color:#fff;}
+.btn-danger:hover{filter:brightness(1.1);}
+.btn:disabled{opacity:.55; pointer-events:none;}
 
-        .profile-menu {
-            position: absolute;
-            top: 50px;
-            right: 0;
-            width: 220px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
-            padding: 10px 0;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(10px);
-            transition: all 0.25s ease;
-            z-index: 1000;
-        }
+/* ============================================================
+   USERS TABLE → CARDS ON MOBILE
+   ============================================================ */
+.table-card{overflow:hidden; margin-top:16px;}
+.table-wrap{overflow-x:auto;}
+.utable{width:100%; border-collapse:separate; border-spacing:0; font-size:13.5px;}
+.utable th{text-align:left; padding:13px 16px; font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; font-weight:700; color:var(--ink-faint); background:var(--paper); border-bottom:1px solid var(--line); white-space:nowrap;}
+.utable td{padding:14px 16px; border-bottom:1px solid var(--line-soft); vertical-align:middle;}
+.utable tbody tr{transition:background .15s;}
+.utable tbody tr:hover{background:var(--paper);}
+.utable tbody tr:last-child td{border-bottom:none;}
+.user-cell{display:flex; align-items:center; gap:12px; min-width:200px;}
+.user-avatar{width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,var(--coral),var(--gold)); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:15px; flex-shrink:0;}
+.user-name{font-weight:700; overflow-wrap:anywhere;}
+.user-sub{font-size:12px; color:var(--ink-faint); overflow-wrap:anywhere;}
+.small-date b{display:block; font-weight:500; color:var(--ink-soft);}
+.small-date small{color:var(--ink-faint); font-size:11px;}
+.muted{color:var(--ink-faint); font-size:12.5px;}
+.pill{display:inline-block; font-size:10px; font-weight:700; padding:3px 10px; border-radius:99px; white-space:nowrap; text-transform:uppercase; letter-spacing:.03em;}
+.pill.blue{background:var(--st-blue-bg); color:var(--st-blue-fg);}
+.pill.amber{background:var(--st-amber-bg); color:var(--st-amber-fg);}
+.pill.green{background:var(--st-green-bg); color:var(--st-green-fg);}
+.pill.purple{background:var(--st-purple-bg); color:var(--st-purple-fg);}
+.pill.red{background:var(--st-red-bg); color:var(--st-red-fg);}
+.pill.grey{background:var(--st-grey-bg); color:var(--st-grey-fg);}
+.meter{display:flex; align-items:center; gap:9px;}
+.meter-track{width:90px; height:7px; border-radius:99px; background:var(--line-soft); overflow:hidden; flex-shrink:0;}
+.meter-fill{height:100%; border-radius:99px; transition:width .4s ease;}
+.meter-fill.high{background:var(--success);} .meter-fill.medium{background:var(--gold);} .meter-fill.low{background:var(--danger);}
+.meter small{font-family:var(--font-mono); font-size:11.5px; color:var(--ink-soft);}
+.row-actions{display:flex; gap:6px; flex-wrap:wrap;}
+.act{display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:99px; font-size:11.5px; font-weight:700; border:1px solid transparent; transition:transform .15s, filter .15s;}
+.act:hover{transform:translateY(-1px); filter:brightness(1.06);}
+.act.view{background:var(--sky-wash); color:var(--sky-ink);}
+.act.edit{background:var(--jade-wash); color:var(--jade-deep);}
+.act.del{background:var(--st-red-bg); color:var(--st-red-fg);}
 
-        .profile-menu.show {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0px);
-        }
+@media (max-width:900px){
+  .table-wrap{overflow:visible;}
+  .utable,.utable tbody,.utable tr,.utable td{display:block; width:100%;}
+  .utable thead{display:none;}
+  .utable tbody{padding:10px; display:grid; gap:10px;}
+  .utable tbody tr{border:1px solid var(--line); border-radius:var(--radius-md); background:var(--surface); padding:6px 14px; box-shadow:var(--shadow-sm);}
+  .utable tbody tr:hover{background:var(--surface);}
+  .utable td{display:flex; justify-content:space-between; align-items:center; gap:14px; padding:10px 0; border-bottom:1px solid var(--line-soft); text-align:right;}
+  .utable td:last-child{border-bottom:none;}
+  .utable td::before{content:attr(data-label); font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-faint); text-align:left; flex-shrink:0;}
+  .utable td.cell-user{display:block; text-align:left; padding:12px 0;}
+  .utable td.cell-user::before{display:none;}
+  .user-cell{min-width:0;}
+  .utable td.cell-actions{display:block; text-align:left;}
+  .utable td.cell-actions::before{display:none;}
+  .row-actions .act{flex:1; justify-content:center; padding:9px 12px; min-height:40px;}
+}
 
-        .profile-menu a {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 20px;
-            color: #444;
-            text-decoration: none;
-            transition: 0.2s;
-        }
+.state{display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:44px 20px; color:var(--ink-faint);}
+.state i{font-size:2.2rem; color:var(--jade); opacity:.35; margin-bottom:10px;}
+.state h4{font-size:15px; color:var(--ink); font-weight:600;}
+.state p{font-size:12.5px; margin:4px 0 0;}
+.skel{border-radius:8px; background:linear-gradient(90deg,var(--line-soft) 25%,var(--line) 50%,var(--line-soft) 75%); background-size:200% 100%; animation:shimmer 1.3s linear infinite;}
+@keyframes shimmer{to{background-position:-200% 0;}}
+.skel-row{display:flex; gap:12px; padding:16px; border-bottom:1px solid var(--line-soft); align-items:center;}
+.skel-row .a{width:40px; height:40px; border-radius:50%; flex-shrink:0;}
+.skel-row .col{flex:1;} .skel-row .b{height:12px; width:45%; margin-bottom:8px;} .skel-row .c{height:10px; width:30%;}
 
-        .profile-menu a:hover {
-            background: #f5f7fa;
-            color: #ff589e;
-        }
+.pager{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:14px 16px; border-top:1px solid var(--line);}
+.pager .pages{display:flex; gap:5px; flex-wrap:wrap; align-items:center;}
+.pg{min-width:36px; height:36px; padding:0 10px; border-radius:var(--radius-xs); border:1px solid var(--line); background:var(--surface); font-size:12.5px; font-weight:700; color:var(--ink-soft);}
+.pg:hover:not(:disabled){border-color:var(--jade); color:var(--jade-deep);}
+.pg.active{background:var(--jade); border-color:var(--jade); color:#fff;}
+.pg:disabled{opacity:.45; cursor:not-allowed;}
+.pager .info{font-size:12px; color:var(--ink-faint);}
+@media (max-width:560px){ .pager{justify-content:center;} .pager .pages .pg.num{display:none;} .pager .pages .pg.num.active{display:inline-flex; align-items:center; justify-content:center;} }
 
-        .profile-divider {
-            height: 1px;
-            background: #eee;
-            margin: 8px 0;
-        }
+/* ============================================================
+   MODALS — form is a flex column; body scrolls, footer pinned
+   ============================================================ */
+.modal-veil{position:fixed; inset:0; background:rgba(8,14,11,.55); display:none; align-items:center; justify-content:center; z-index:4000; padding:16px;}
+.modal-veil.show{display:flex;}
+.modal-box{background:var(--surface); border-radius:var(--radius-lg); width:100%; max-width:520px; max-height:90vh; max-height:90dvh; display:flex; flex-direction:column; box-shadow:var(--shadow-lg); overflow:hidden;}
+.modal-box.xl{max-width:900px;}
+.modal-box form{display:flex; flex-direction:column; flex:1; min-height:0;}
+.modal-box-head{padding:16px 20px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:12px; flex-shrink:0;}
+.modal-box-head h5{font-size:17px; font-weight:600; margin:0; overflow-wrap:anywhere;}
+.x-close{width:36px; height:36px; border-radius:50%; background:var(--paper); color:var(--ink-faint); font-size:18px; line-height:1; flex-shrink:0; border:1px solid var(--line);}
+.modal-box-body{flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:20px; background:var(--paper);}
+.modal-box-foot{padding:12px 20px calc(12px + var(--safe-b)); border-top:1px solid var(--line); background:var(--surface); display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; flex-shrink:0;}
+.form-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 16px;}
+.form-grid .field label{text-transform:none; letter-spacing:0; font-size:11.5px; color:var(--ink-soft);}
+.form-grid .field input,.form-grid .field select{background:var(--surface);}
+@media (max-width:640px){ .modal-veil{padding:8px;} .modal-box{max-height:94vh; max-height:94dvh; border-radius:var(--radius-md);} .modal-box.xl{max-width:100%;} .form-grid{grid-template-columns:1fr;} .field.wide{grid-column:auto;} .modal-box-body{padding:15px;} .modal-box-foot .btn{flex:1;} }
 
-        /* Three Dot Menu Styles */
-        .three-dot-menu {
-            position: relative;
-            display: inline-block;
-        }
+.tabs{display:flex; gap:4px; overflow-x:auto; padding:0 14px; border-bottom:1px solid var(--line); background:var(--surface); flex-shrink:0; scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab-btn{padding:13px 16px; font-size:13px; font-weight:600; color:var(--ink-faint); border-bottom:3px solid transparent; white-space:nowrap; transition:color .15s, border-color .15s;}
+.tab-btn:hover{color:var(--jade-deep);}
+.tab-btn.active{color:var(--jade-deep); border-bottom-color:var(--jade);}
+.tab-pane{display:none;} .tab-pane.active{display:block;}
 
-        .three-dot-menu i {
-            font-size: 20px;
-            color: #555;
-            cursor: pointer;
-            padding: 8px;
-            border-radius: 50%;
-            transition: all 0.3s ease;
-        }
+.info-cols{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px;}
+@media (max-width:760px){ .info-cols{grid-template-columns:1fr;} }
+.sub-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); overflow:hidden; margin-bottom:14px;}
+.sub-card:last-child{margin-bottom:0;}
+.sub-head{padding:12px 16px; font-family:var(--font-display); font-weight:600; font-size:14.5px; border-bottom:1px solid var(--line-soft); display:flex; align-items:center; gap:9px;}
+.sub-head i{color:var(--coral); font-size:13px;}
+.sub-body{padding:6px 16px 10px;}
+.kv-row{display:grid; grid-template-columns:minmax(100px,140px) minmax(0,1fr); gap:4px 12px; padding:10px 0; border-bottom:1px solid var(--line-soft); font-size:13px;}
+.kv-row:last-child{border-bottom:none;}
+.kv-row .k{color:var(--ink-faint); font-weight:600; font-size:12px;}
+.kv-row .v{overflow-wrap:anywhere;}
+@media (max-width:420px){ .kv-row{grid-template-columns:1fr;} }
+.mini-tiles{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; padding:14px 16px;}
+@media (max-width:520px){ .mini-tiles{grid-template-columns:repeat(2,1fr);} }
+.mini-tile{text-align:center; background:var(--paper); border-radius:var(--radius-sm); padding:12px 6px; border-left:3px solid var(--jade);}
+.mini-tile.sky{border-left-color:var(--sky);} .mini-tile.gold{border-left-color:var(--gold);} .mini-tile.plum{border-left-color:var(--plum);}
+.mini-tile b{display:block; font-family:var(--font-mono); font-size:21px;}
+.mini-tile small{font-size:11px; color:var(--ink-faint);}
+.list-row{border-left:3px solid var(--jade); background:var(--surface); border:1px solid var(--line); border-left-width:3px; border-radius:var(--radius-sm); padding:13px 15px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;}
+.list-row.docs{border-left-color:var(--success);} .list-row.apps{border-left-color:var(--gold);} .list-row.skills{border-left-color:var(--coral);} .list-row.edu{border-left-color:var(--plum);}
+.list-row .t{font-weight:700; font-size:13.5px; overflow-wrap:anywhere;}
+.list-row .s{font-size:12.5px; color:var(--ink-soft); margin-top:2px; overflow-wrap:anywhere;}
+.list-row .m{font-size:11.5px; color:var(--ink-faint); margin-top:4px;}
+.alert-err{display:flex; align-items:center; gap:10px; padding:13px 15px; border-radius:var(--radius-sm); background:var(--st-red-bg); color:var(--st-red-fg); font-size:13px; font-weight:600;}
+.warn-box{display:flex; gap:12px; align-items:flex-start; padding:14px; border-radius:var(--radius-sm); background:var(--st-red-bg); color:var(--st-red-fg); font-size:13px; line-height:1.55; margin-top:12px;}
+.warn-box i{margin-top:3px;}
 
-        .three-dot-menu i:hover {
-            background-color: rgba(255, 88, 158, 0.1);
-            color: #ff589e;
-        }
-
-        .three-dot-menu .menu-content {
-            position: absolute;
-            top: 45px;
-            right: 0;
-            width: 200px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
-            padding: 10px 0;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(10px);
-            transition: all 0.25s ease;
-            z-index: 1000;
-        }
-
-        .three-dot-menu .menu-content.show {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0px);
-        }
-
-        .three-dot-menu .menu-content a {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 20px;
-            color: #444;
-            text-decoration: none;
-            transition: all 0.2s ease;
-            font-size: 14px;
-        }
-
-        .three-dot-menu .menu-content a:hover {
-            background: rgba(255, 88, 158, 0.1);
-            color: #ff589e;
-        }
-
-        .three-dot-menu .menu-content a.active {
-            background: rgba(255, 88, 158, 0.1);
-            color: #ff589e;
-            font-weight: 500;
-        }
-
-        .three-dot-menu .menu-content a i {
-            font-size: 16px;
-            width: 20px;
-            text-align: center;
-        }
-        
-        body {
-            padding-top: 80px;
-            background-color: #f8f9fa;
-        }
-        
-        .admin-header {
-            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-            color: white;
-            padding: 40px 0;
-            border-radius: 10px;
-            margin-bottom: 30px;
-        }
-        .admin-card {
-            border: none;
-            border-radius: 15px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            margin-bottom: 25px;
-        }
-        .admin-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
-        }
-        .stat-card {
-            text-align: center;
-            padding: 30px 20px;
-        }
-        .stat-card i {
-            font-size: 2.5rem;
-            margin-bottom: 15px;
-        }
-        .stat-card h3 {
-            font-size: 2rem;
-            font-weight: bold;
-            margin: 10px 0;
-        }
-        
-        .btn-admin {
-            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 20px;
-            transition: all 0.3s;
-        }
-        .btn-admin:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(44, 62, 80, 0.3);
-            color: white;
-        }
-        
-        .growth-indicator {
-            font-size: 0.875rem;
-            margin-top: 5px;
-        }
-        .growth-positive {
-            color: #28a745;
-        }
-        .growth-negative {
-            color: #dc3545;
-        }
-
-        .spinner-border-sm {
-            width: 1rem;
-            height: 1rem;
-        }
-
-        .toast-container {
-            z-index: 9999;
-        }
-
-        /* User Management Styles */
-        .users-table {
-            background: white;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        .table th {
-            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-            color: white;
-            border: none;
-            padding: 15px 20px;
-            font-weight: 600;
-        }
-        .table td {
-            padding: 15px 20px;
-            vertical-align: middle;
-            border-color: #f0f0f0;
-        }
-        .table tbody tr:hover {
-            background-color: #f8f9fa;
-        }
-
-        .user-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #ff589e 0%, #ff136f 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: bold;
-            font-size: 1.1rem;
-        }
-
-        .filter-section {
-            background: white;
-            border-radius: 10px;
-            padding: 25px;
-            margin-bottom: 25px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-
-        .form-control, .form-select {
-            border-radius: 8px;
-            border: 1px solid #e0e0e0;
-            padding: 10px 15px;
-        }
-        .form-control:focus, .form-select:focus {
-            border-color: #ff589e;
-            box-shadow: 0 0 0 0.2rem rgba(255, 88, 158, 0.25);
-        }
-
-        .btn-action {
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-size: 0.875rem;
-            margin: 0 2px;
-        }
-        .btn-view {
-            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
-            color: white;
-            border: none;
-        }
-        .btn-edit {
-            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-            color: white;
-            border: none;
-        }
-        .btn-delete {
-            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
-            color: white;
-            border: none;
-        }
-        .btn-action:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
-            color: white;
-        }
-
-        .loading-state {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 60px 20px;
-            color: #6c757d;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-            color: #6c757d;
-        }
-        .empty-state i {
-            font-size: 4rem;
-            margin-bottom: 20px;
-            opacity: 0.5;
-        }
-
-        .pagination-container {
-            background: white;
-            padding: 20px;
-            border-top: 1px solid #e0e0e0;
-        }
-
-        /* User Type Badges */
-        .user-type-badge {
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            text-transform: capitalize;
-        }
-        .user-type-admin { background-color: #ffebee; color: #c62828; }
-        .user-type-applicant { background-color: #e8f5e8; color: #2e7d32; }
-
-        /* Profile Completeness */
-        .profile-completeness {
-            width: 100px;
-            height: 8px;
-            background-color: #e9ecef;
-            border-radius: 4px;
-            overflow: hidden;
-        }
-        .completeness-bar {
-            height: 100%;
-            border-radius: 4px;
-            transition: width 0.3s ease;
-        }
-        .completeness-high { background-color: #28a745; }
-        .completeness-medium { background-color: #ffc107; }
-        .completeness-low { background-color: #dc3545; }
-
-        /* Modal Styles */
-        .modal-header {
-            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-            color: white;
-            border-bottom: none;
-            border-radius: 10px 10px 0 0;
-        }
-        .modal-content {
-            border: none;
-            border-radius: 10px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-        }
-        .btn-close-white {
-            filter: invert(1);
-        }
-
-        /* Tab Styles */
-        .nav-tabs .nav-link {
-            border: none;
-            color: #6c757d;
-            font-weight: 500;
-            padding: 12px 20px;
-        }
-        .nav-tabs .nav-link.active {
-            background: none;
-            border: none;
-            border-bottom: 3px solid #007bff;
-            color: #007bff;
-        }
-        .nav-tabs .nav-link:hover {
-            border: none;
-            border-bottom: 3px solid #dee2e6;
-            color: #007bff;
-        }
-
-        .tab-content {
-            padding: 20px 0;
-        }
-
-        .document-item, .application-item, .skill-item, .education-item {
-            border-left: 4px solid #007bff;
-            padding: 15px;
-            margin-bottom: 15px;
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-
-        .document-item { border-left-color: #28a745; }
-        .application-item { border-left-color: #ffc107; }
-        .skill-item { border-left-color: #dc3545; }
-        .education-item { border-left-color: #6f42c1; }
-
-        @media (max-width: 991px) {
-            .table-responsive {
-                font-size: 0.875rem;
-            }
-        }
-    </style>
+/* ============================================================
+   TOAST / BOTTOM NAV / THEME BUTTON
+   ============================================================ */
+.toast-stack{position:fixed; top:calc(var(--header-h) + 8px); right:12px; z-index:11000; display:flex; flex-direction:column; gap:6px; max-width:calc(100vw - 24px);}
+.toast-item{min-width:230px; max-width:350px; padding:11px 13px; border-radius:var(--radius-sm); box-shadow:var(--shadow-lg); color:#fff; font-size:12.5px; display:flex; align-items:flex-start; gap:10px; animation:slidein .2s var(--ease);}
+.toast-item.success{background:#1F6F5C;} .toast-item.error{background:#D64545;} .toast-item.info{background:#2E8BC0;}
+.toast-item b{display:block; font-size:12.5px;}
+.toast-item button{margin-left:auto; color:rgba(255,255,255,.85); font-size:16px;}
+@keyframes slidein{from{transform:translateX(30px); opacity:0;} to{transform:none; opacity:1;}}
+.bottom-nav{position:fixed; left:10px; right:10px; bottom:calc(8px + var(--safe-b)); height:var(--bottom-nav-h); z-index:1400; background:var(--surface); border:1px solid var(--line); border-radius:22px; box-shadow:0 6px 22px rgba(0,0,0,.14); display:grid; grid-template-columns:repeat(4,1fr); align-items:center; isolation:isolate; overflow:hidden;}
+@media (min-width:960px){ .bottom-nav{display:none;} }
+.bn-item{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; color:var(--ink-faint); font-size:9.5px; height:100%; font-weight:600; min-width:0; border-radius:14px; padding:6px 2px; transition:background .15s,color .15s;}
+.bn-item i{font-size:18px;}
+.bn-item:hover,.bn-item.active{background:var(--jade-wash); color:var(--jade-deep);}
+.og-global-theme-toggle{position:fixed; right:16px; bottom:16px; z-index:9000; display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:50%; border:1px solid var(--line); background:var(--surface); color:var(--ink); box-shadow:var(--shadow-sm); cursor:pointer; font:600 18px/1 system-ui; opacity:.92;}
+.og-global-theme-toggle:hover,.og-global-theme-toggle:focus-visible{opacity:1; outline:2px solid var(--jade); outline-offset:2px;}
+@media (max-width:959px){ .og-global-theme-toggle{right:12px; bottom:calc(var(--bottom-nav-h) + 20px + var(--safe-b)); width:36px; height:36px; font-size:16px;} }
+@media (prefers-reduced-motion:reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+</style>
 </head>
 <body>
-    {% load api_utils %}
-    {% api_js_functions %}
-    <!-- Navigation -->
-    <header class="header-area">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <nav class="main-nav">
-                        <a href="/" class="logo">
-                            <img src="/static/images/logo.png" alt="JobPortal" style="max-height: 40px;">
-                        </a>
+{% load api_utils %}
+{% api_js_functions %}
 
-                        <!-- Top Right Icons -->
-                        <ul class="nav-icons">
-                            <li>
-                                <a href="/" title="Home">
-                                    <i class="fas fa-home"></i>
-                                </a>
-                            </li>
-
-                            <li>
-                                <a href="/#job-listings" title="Browse Jobs">
-                                    <i class="fas fa-search"></i>
-                                </a>
-                            </li>
-
-                            {% if user.is_authenticated %}
-                            <li>
-                                <a href="/dashboard" title="Dashboard">
-                                    <i class="fas fa-th-large"></i>
-                                </a>
-                            </li>
-
-                            <!-- Profile Dropdown Icon -->
-                            <li class="profile-dropdown">
-                                <div class="profile-avatar-small" onclick="toggleProfileDropdown()">
-                                    {{ user.username|first|upper }}
-                                </div>
-
-                                <div class="profile-menu" id="profileMenu">
-                                    <a href="/profile/"><i class="fas fa-user"></i> Profile</a>
-                                    <a href="/applications/"><i class="fas fa-file-alt"></i> Applications</a>
-                                    <div class="profile-divider"></div>
-
-                                    <a href="/api/alerts/"><i class="fas fa-bell"></i> Alerts</a>
-                                    <a href="/preferences/"><i class="fas fa-cog"></i> Preferences</a>
-
-                                    <div class="profile-divider"></div>
-
-                                    <a href="/logout/"><i class="fas fa-sign-out-alt"></i> Logout</a>
-                                </div>
-                            </li>
-                            <li>
-                              <a href="/messaging/">
-                                <i class="fas fa-comment-dots"></i>
-                              </a>
-                            </li>  
-                            <li>
-                                <div class="three-dot-menu">
-                                    <i class="fas fa-ellipsis-v" onclick="toggleThreeDotMenu()"></i>
-                                    <div class="menu-content" id="threeDotMenu">
-                                        <a href="/profile/skills/"><i class="fas fa-cogs"></i> Skills</a>
-                                        <a href="/profile/employment/"><i class="fas fa-briefcase"></i> Employment</a>
-                                        <a href="/profile/education/"><i class="fas fa-graduation-cap"></i> Education</a>
-                                        <a href="/profile/documents/"><i class="fas fa-file-upload"></i> Documents</a>
-                                    </div>
-                                </div>
-                            </li>
-
-                            {% else %}
-                            <li>
-                                <a href="#" onclick="showLogin()" title="Login">
-                                    <i class="fas fa-sign-in-alt"></i>
-                                </a>
-                            </li>
-
-                            <li>
-                                <a href="#" onclick="showSignup()" title="Sign Up">
-                                    <i class="fas fa-user-plus"></i>
-                                </a>
-                            </li>
-                            {% endif %}
-                        </ul>
-                    </nav>
-                </div>
-            </div>
+<!-- ===== HEADER ===== -->
+<header class="header-area">
+  <div class="header-inner">
+    <a href="/" class="brand"><span class="brand-mark">O</span><span class="brand-word">OppoGlobe</span></a>
+    <ul class="nav-icons">
+      <li><a href="/" class="icon-btn" aria-label="Home"><i class="fas fa-house"></i></a></li>
+      <li><a href="/#job-listings" class="icon-btn" aria-label="Browse jobs"><i class="fas fa-magnifying-glass"></i></a></li>
+      {% if user.is_authenticated %}
+      <li><a href="/dashboard" class="icon-btn" aria-label="Dashboard"><i class="fas fa-table-cells-large"></i></a></li>
+      <li><span class="role-chip"><i class="fas fa-shield-halved"></i> Admin</span></li>
+      <li><a href="/messaging/" class="icon-btn" aria-label="Messages"><i class="fas fa-comment-dots"></i></a></li>
+      <li class="rel">
+        <button class="avatar-btn" aria-label="Account menu" onclick="toggleDropdown('profileMenu')">{{ user.username|first|upper }}<span class="status-dot"></span></button>
+        <div class="dropdown-panel" id="profileMenu">
+          <a href="/profile/"><i class="fas fa-user"></i> Profile</a>
+          <a href="/admin-portal/jobs/"><i class="fas fa-briefcase"></i> Jobs</a>
+          <a href="/admin-portal/applications/"><i class="fas fa-file-lines"></i> Applications</a>
+          <a href="/admin-portal/analytics/"><i class="fas fa-chart-column"></i> Analytics</a>
+          <a href="/api/alerts/"><i class="fas fa-bell"></i> Alerts</a>
+          <a href="/preferences/"><i class="fas fa-gear"></i> Preferences</a>
+          <div class="dropdown-divider"></div>
+          <a href="/logout/"><i class="fas fa-arrow-right-from-bracket"></i> Log out</a>
         </div>
-    </header>
+      </li>
+      {% else %}
+      <li><a href="/login/" class="icon-btn" aria-label="Login"><i class="fas fa-right-to-bracket"></i></a></li>
+      <li><a href="/signup/" class="icon-btn" aria-label="Sign up"><i class="fas fa-user-plus"></i></a></li>
+      {% endif %}
+    </ul>
+  </div>
+</header>
 
-    <div class="container mt-4">
-        <!-- Admin Header -->
-        <div class="admin-header">
-            <div class="row align-items-center">
-                <div class="col-md-8">
-                    <h1 class="display-5 mb-2"><i class="fas fa-users me-3"></i>Users Management</h1>
-                    <p class="lead mb-0">Manage all users, profiles, and applicant data in your hiring platform</p>
-                </div>
-                <div class="col-md-4 text-end">
-                    <div class="bg-white text-dark rounded p-3 d-inline-block">
-                        <small class="text-muted d-block">Users Status</small>
-                        <div class="d-flex align-items-center">
-                            <i class="fas fa-circle text-success me-2"></i>
-                            <strong id="usersStatus">Loading...</strong>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+<div class="rail-overlay" id="railOverlay" onclick="closeRail()"></div>
 
-        <!-- Stats Overview -->
-        <div class="row mb-4">
-            <div class="col-md-3 mb-3">
-                <div class="card admin-card stat-card border-primary">
-                    <div class="card-body">
-                        <i class="fas fa-users text-primary"></i>
-                        <h3 id="total-users">0</h3>
-                        <p class="card-text text-muted">Total Users</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 mb-3">
-                <div class="card admin-card stat-card border-success">
-                    <div class="card-body">
-                        <i class="fas fa-user-check text-success"></i>
-                        <h3 id="total-applicants">0</h3>
-                        <p class="card-text text-muted">Applicants</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 mb-3">
-                <div class="card admin-card stat-card border-warning">
-                    <div class="card-body">
-                        <i class="fas fa-crown text-warning"></i>
-                        <h3 id="total-admins">0</h3>
-                        <p class="card-text text-muted">Admins</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 mb-3">
-                <div class="card admin-card stat-card border-info">
-                    <div class="card-body">
-                        <i class="fas fa-chart-line text-info"></i>
-                        <h3 id="active-today">0</h3>
-                        <p class="card-text text-muted">Active Today</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+<div class="shell">
+  <!-- ===== LEFT RAIL ===== -->
+  <div class="rail-left">
+    <button type="button" class="rail-toggle" aria-controls="railBody" aria-expanded="false" onclick="toggleRail()"><i class="fas fa-bars"></i> Admin menu</button>
+    <div class="rail-body" id="railBody" aria-label="Admin menu">
+      <div class="rail-mobile-head"><strong>Admin menu</strong><button type="button" class="rail-close" aria-label="Close menu" onclick="closeRail()"><i class="fas fa-xmark"></i></button></div>
+      <div class="card card-pad">
+        <div class="rail-title"><i class="fas fa-compass"></i>Administration</div>
+        <a href="/dashboard" class="quick-btn"><i class="fas fa-table-cells-large"></i>Dashboard</a>
+        <a href="/admin-portal/users/" class="quick-btn active"><i class="fas fa-users"></i>Users</a>
+        <a href="/admin-portal/jobs/" class="quick-btn"><i class="fas fa-briefcase"></i>Jobs</a>
+        <a href="/admin-portal/applications/" class="quick-btn"><i class="fas fa-file-lines"></i>Applications</a>
+        <a href="/admin-portal/analytics/" class="quick-btn"><i class="fas fa-chart-column"></i>Analytics</a>
+        <a href="/admin/" target="_blank" rel="noopener" class="quick-btn"><i class="fas fa-gear"></i>System admin</a>
+      </div>
+    </div>
+  </div>
 
-        <!-- Filters and Search -->
-        <div class="filter-section">
-            <div class="row g-3">
-                <div class="col-md-3">
-                    <label class="form-label">User Type</label>
-                    <select id="type-filter" class="form-select">
-                        <option value="all">All Types</option>
-                        <option value="applicant">Applicants</option>
-                        <option value="admin">Admins</option>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Profile Status</label>
-                    <select id="profile-filter" class="form-select">
-                        <option value="all">All Profiles</option>
-                        <option value="complete">Complete (>80%)</option>
-                        <option value="partial">Partial (50-80%)</option>
-                        <option value="incomplete">Incomplete (<50%)</option>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Registration Date</label>
-                    <input type="date" id="date-filter" class="form-control">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Search</label>
-                    <div class="input-group">
-                        <span class="input-group-text"><i class="fas fa-search"></i></span>
-                        <input type="text" id="search-input" class="form-control" placeholder="Search users...">
-                    </div>
-                </div>
-            </div>
-        </div>
+  <!-- ===== MAIN ===== -->
+  <main class="main">
 
-        <!-- Users Table -->
-        <div class="users-table">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead>
-                        <tr>
-                            <th>User</th>
-                            <th>Profile</th>
-                            <th>Type</th>
-                            <th>Profile Complete</th>
-                            <th>Registration</th>
-                            <th>Last Login</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="users-table-body">
-                        <!-- Users will be loaded here dynamically -->
-                    </tbody>
-                </table>
-            </div>
+    <section class="dash-hero">
+      <div class="hero-copy">
+        <p class="hero-eyebrow">Admin portal</p>
+        <h1><i class="fas fa-users"></i> Users management</h1>
+        <p class="hero-sub">Manage all users, profiles and applicant data on your platform.</p>
+      </div>
+      <div class="sys-pill"><small>Users status</small><strong><span class="pulse warn" id="usersPulse"></span><span id="usersStatus">Loading...</span></strong></div>
+    </section>
 
-            <!-- Loading State -->
-            <div id="loading-state" class="loading-state">
-                <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status">
-                    <span class="visually-hidden">Loading users...</span>
-                </div>
-                <p class="text-muted">Loading users...</p>
-            </div>
-
-            <!-- Empty State -->
-            <div id="empty-state" class="empty-state d-none">
-                <i class="fas fa-users"></i>
-                <h4 class="text-muted">No users found</h4>
-                <p class="text-muted">There are no users matching your current filters.</p>
-            </div>
-
-            <!-- Pagination -->
-            <div id="pagination" class="pagination-container d-none">
-                <!-- Pagination will be loaded here -->
-            </div>
-        </div>
+    <div class="stats-grid">
+      <div class="card stat"><div class="stat-top"><div class="stat-ic tone-sky"><i class="fas fa-users"></i></div><span class="stat-tag">All</span></div><div class="num" id="total-users">0</div><div class="lbl">Total users</div></div>
+      <div class="card stat"><div class="stat-top"><div class="stat-ic tone-jade"><i class="fas fa-user-check"></i></div><span class="stat-tag">Seekers</span></div><div class="num" id="total-applicants">0</div><div class="lbl">Applicants</div></div>
+      <div class="card stat"><div class="stat-top"><div class="stat-ic tone-gold"><i class="fas fa-crown"></i></div><span class="stat-tag">Staff</span></div><div class="num" id="total-admins">0</div><div class="lbl">Admins</div></div>
+      <div class="card stat"><div class="stat-top"><div class="stat-ic tone-plum"><i class="fas fa-chart-line"></i></div><span class="stat-tag">Today</span></div><div class="num" id="active-today">0</div><div class="lbl">Active today</div></div>
     </div>
 
-    <!-- User Details Modal -->
-    <div class="modal fade" id="userDetailsModal" tabindex="-1">
-        <div class="modal-dialog modal-xl">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="userDetailsModalTitle">User Details</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <!-- Navigation Tabs -->
-                    <ul class="nav nav-tabs" id="userDetailsTabs">
-                        <li class="nav-item">
-                            <a class="nav-link active" data-bs-toggle="tab" href="#userInfoTab">User Info</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" data-bs-toggle="tab" href="#documentsTab">Documents</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" data-bs-toggle="tab" href="#applicationsTab">Applications</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" data-bs-toggle="tab" href="#skillsTab">Skills</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" data-bs-toggle="tab" href="#educationTab">Education</a>
-                        </li>
-                    </ul>
-
-                    <!-- Tab Content -->
-                    <div class="tab-content" id="userDetailsTabContent">
-                        <!-- User Info Tab -->
-                        <div class="tab-pane fade show active" id="userInfoTab">
-                            <div id="user-info-content" class="mt-3">
-                                <!-- Basic user info will be loaded here -->
-                            </div>
-                        </div>
-
-                        <!-- Documents Tab -->
-                        <div class="tab-pane fade" id="documentsTab">
-                            <div id="documents-content" class="mt-3">
-                                <div class="text-center py-4">
-                                    <div class="spinner-border text-primary" role="status">
-                                        <span class="visually-hidden">Loading documents...</span>
-                                    </div>
-                                    <p class="text-muted mt-2">Loading documents...</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Applications Tab -->
-                        <div class="tab-pane fade" id="applicationsTab">
-                            <div id="applications-content" class="mt-3">
-                                <div class="text-center py-4">
-                                    <div class="spinner-border text-primary" role="status">
-                                        <span class="visually-hidden">Loading applications...</span>
-                                    </div>
-                                    <p class="text-muted mt-2">Loading applications...</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Skills Tab -->
-                        <div class="tab-pane fade" id="skillsTab">
-                            <div id="skills-content" class="mt-3">
-                                <div class="text-center py-4">
-                                    <div class="spinner-border text-primary" role="status">
-                                        <span class="visually-hidden">Loading skills...</span>
-                                    </div>
-                                    <p class="text-muted mt-2">Loading skills...</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Education Tab -->
-                        <div class="tab-pane fade" id="educationTab">
-                            <div id="education-content" class="mt-3">
-                                <div class="text-center py-4">
-                                    <div class="spinner-border text-primary" role="status">
-                                        <span class="visually-hidden">Loading education...</span>
-                                    </div>
-                                    <p class="text-muted mt-2">Loading education...</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <!-- Filters -->
+    <div class="card card-pad">
+      <div class="filter-grid">
+        <div class="field"><label for="type-filter">User type</label>
+          <select id="type-filter"><option value="all">All types</option><option value="applicant">Applicants</option><option value="admin">Admins</option></select>
         </div>
+        <div class="field"><label for="profile-filter">Profile status</label>
+          <select id="profile-filter"><option value="all">All profiles</option><option value="complete">Complete (&gt;80%)</option><option value="partial">Partial (50-80%)</option><option value="incomplete">Incomplete (&lt;50%)</option></select>
+        </div>
+        <div class="field"><label for="date-filter">Registration date</label><input type="date" id="date-filter"></div>
+        <div class="field"><label for="search-input">Search</label><div class="search-wrap"><i class="fas fa-magnifying-glass"></i><input type="text" id="search-input" placeholder="Search users..."></div></div>
+        <div class="field"><button type="button" class="btn btn-soft" id="clear-filters"><i class="fas fa-rotate-left"></i> Clear filters</button></div>
+      </div>
     </div>
 
-    <!-- Edit User Modal -->
-    <div class="modal fade" id="editUserModal" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Edit User</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="edit-user-form">
-                        <div class="mb-3">
-                            <label class="form-label">Username</label>
-                            <input type="text" id="edit-username" class="form-control" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Email</label>
-                            <input type="email" id="edit-email" class="form-control" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">First Name</label>
-                            <input type="text" id="edit-first-name" class="form-control">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Last Name</label>
-                            <input type="text" id="edit-last-name" class="form-control">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">User Type</label>
-                            <select id="edit-user-type" class="form-select">
-                                <option value="applicant">Applicant</option>
-                                <option value="admin">Admin</option>
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Mobile Phone</label>
-                            <input type="text" id="edit-mobile-phone" class="form-control">
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" id="save-user-changes" class="btn btn-success">
-                        <i class="fas fa-save me-2"></i>Save Changes
-                    </button>
-                </div>
-            </div>
-        </div>
+    <!-- Users table -->
+    <div class="card table-card">
+      <div class="table-wrap">
+        <table class="utable">
+          <thead>
+            <tr><th>User</th><th>Profile</th><th>Type</th><th>Profile complete</th><th>Registration</th><th>Last login</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="users-table-body"></tbody>
+        </table>
+      </div>
+
+      <div id="loading-state">
+        <div class="skel-row"><div class="skel a"></div><div class="col"><div class="skel b"></div><div class="skel c"></div></div></div>
+        <div class="skel-row"><div class="skel a"></div><div class="col"><div class="skel b"></div><div class="skel c"></div></div></div>
+        <div class="skel-row"><div class="skel a"></div><div class="col"><div class="skel b"></div><div class="skel c"></div></div></div>
+      </div>
+      <div id="empty-state" class="state hidden"><i class="fas fa-users"></i><h4>No users found</h4><p>There are no users matching your current filters.</p></div>
+      <div id="pagination" class="pager hidden"></div>
     </div>
+  </main>
+</div>
 
-    <!-- Delete Confirmation Modal -->
-    <div class="modal fade" id="deleteUserModal" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Confirm Deletion</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <p>Are you sure you want to delete this user? This action cannot be undone.</p>
-                    <p class="text-danger"><strong>Warning:</strong> This will permanently delete the user account and all associated data.</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" id="confirm-delete-user" class="btn btn-danger">
-                        <i class="fas fa-trash me-2"></i>Delete User
-                    </button>
-                </div>
-            </div>
-        </div>
+<!-- ===== MOBILE BOTTOM NAV ===== -->
+<nav class="bottom-nav">
+  <a href="/" class="bn-item"><i class="fas fa-house"></i><span>Home</span></a>
+  <a href="/dashboard" class="bn-item"><i class="fas fa-table-cells-large"></i><span>Dashboard</span></a>
+  <a href="/admin-portal/users/" class="bn-item active"><i class="fas fa-users"></i><span>Users</span></a>
+  <a href="/profile/" class="bn-item"><i class="fas fa-user"></i><span>Profile</span></a>
+</nav>
+
+<div class="toast-stack" id="toastContainer"></div>
+
+<!-- ===== USER DETAILS MODAL ===== -->
+<div class="modal-veil" id="userDetailsModal">
+  <div class="modal-box xl" role="dialog" aria-modal="true" aria-labelledby="userDetailsModalTitle">
+    <div class="modal-box-head"><h5 id="userDetailsModalTitle">User details</h5><button type="button" class="x-close" data-close="userDetailsModal" aria-label="Close">&times;</button></div>
+    <div class="tabs" id="userDetailsTabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="userInfoTab">User info</button>
+      <button type="button" class="tab-btn" data-tab="documentsTab">Documents</button>
+      <button type="button" class="tab-btn" data-tab="applicationsTab">Applications</button>
+      <button type="button" class="tab-btn" data-tab="skillsTab">Skills</button>
+      <button type="button" class="tab-btn" data-tab="educationTab">Education</button>
     </div>
+    <div class="modal-box-body">
+      <div class="tab-pane active" id="userInfoTab"><div id="user-info-content"></div></div>
+      <div class="tab-pane" id="documentsTab"><div id="documents-content"></div></div>
+      <div class="tab-pane" id="applicationsTab"><div id="applications-content"></div></div>
+      <div class="tab-pane" id="skillsTab"><div id="skills-content"></div></div>
+      <div class="tab-pane" id="educationTab"><div id="education-content"></div></div>
+    </div>
+  </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        let currentUserId = null;
-        let currentPage = 1;
-        const usersPerPage = 10;
+<!-- ===== EDIT USER MODAL ===== -->
+<div class="modal-veil" id="editUserModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="editUserTitle">
+    <div class="modal-box-head"><h5 id="editUserTitle">Edit user</h5><button type="button" class="x-close" data-close="editUserModal" aria-label="Close">&times;</button></div>
+    <form id="edit-user-form">
+      <div class="modal-box-body">
+        <div class="form-grid">
+          <div class="field wide"><label for="edit-username">Username</label><input type="text" id="edit-username" required></div>
+          <div class="field wide"><label for="edit-email">Email</label><input type="email" id="edit-email" required></div>
+          <div class="field"><label for="edit-first-name">First name</label><input type="text" id="edit-first-name"></div>
+          <div class="field"><label for="edit-last-name">Last name</label><input type="text" id="edit-last-name"></div>
+          <div class="field"><label for="edit-user-type">User type</label><select id="edit-user-type"><option value="applicant">Applicant</option><option value="admin">Admin</option></select></div>
+          <div class="field"><label for="edit-mobile-phone">Mobile phone</label><input type="text" id="edit-mobile-phone"></div>
+        </div>
+      </div>
+      <div class="modal-box-foot">
+        <button type="button" class="btn btn-soft" data-close="editUserModal">Cancel</button>
+        <button type="submit" id="save-user-changes" class="btn btn-primary"><i class="fas fa-floppy-disk"></i> Save changes</button>
+      </div>
+    </form>
+  </div>
+</div>
 
-        // Navigation functions
-        function toggleProfileDropdown() {
-            document.getElementById("profileMenu").classList.toggle("show");
-        }
+<!-- ===== DELETE CONFIRMATION MODAL ===== -->
+<div class="modal-veil" id="deleteUserModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="deleteUserTitle">
+    <div class="modal-box-head"><h5 id="deleteUserTitle">Confirm deletion</h5><button type="button" class="x-close" data-close="deleteUserModal" aria-label="Close">&times;</button></div>
+    <div class="modal-box-body">
+      <p style="margin:0;font-size:14px;">Are you sure you want to delete <strong id="delete-username">this user</strong>? This action cannot be undone.</p>
+      <div class="warn-box"><i class="fas fa-triangle-exclamation"></i><div><strong>Warning:</strong> this will permanently delete the user account and all associated data.</div></div>
+    </div>
+    <div class="modal-box-foot">
+      <button type="button" class="btn btn-soft" data-close="deleteUserModal">Cancel</button>
+      <button type="button" id="confirm-delete-user" class="btn btn-danger"><i class="fas fa-trash"></i> Delete user</button>
+    </div>
+  </div>
+</div>
 
-        function toggleThreeDotMenu() {
-            document.getElementById("threeDotMenu").classList.toggle("show");
-        }
+<script>
+let currentUserId = null;
+let currentPage = 1;
+const usersPerPage = 10;
+const ADMIN_ID = '{{ user.id }}';
 
-        // Close dropdowns on click outside
-        document.addEventListener("click", function(e) {
-            const profileMenu = document.getElementById("profileMenu");
-            const profileAvatar = document.querySelector(".profile-avatar-small");
-            const threeDotMenu = document.getElementById("threeDotMenu");
-            const threeDotIcon = document.querySelector(".three-dot-menu i");
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+function $(id){ return document.getElementById(id); }
+function escapeHtml(v){ if (v === null || v === undefined) return ''; return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
+function fmtDate(s){ if (!s) return '—'; const d = new Date(s); return isNaN(d) ? '—' : d.toLocaleDateString(); }
+function fmtDateTime(s){ if (!s) return '—'; const d = new Date(s); return isNaN(d) ? '—' : d.toLocaleString(); }
+function getCSRFToken(){
+  const m = document.cookie.split(';').map(c => c.trim()).find(c => c.startsWith('csrftoken='));
+  return m ? decodeURIComponent(m.substring('csrftoken='.length)) : null;
+}
+function debounce(fn, wait){ let t; return function(...a){ clearTimeout(t); t = setTimeout(() => fn.apply(this, a), wait); }; }
+function pct(v){ const n = Number(v); return isNaN(n) ? 0 : Math.max(0, Math.min(100, n)); }
+function getCompletenessClass(p){ return p >= 80 ? 'high' : p >= 50 ? 'medium' : 'low'; }
+function getStatusPill(s){ return { submitted:'blue', under_review:'amber', shortlisted:'green', interview:'purple', successful:'green', unsuccessful:'red' }[s] || 'grey'; }
+function typePill(t){ return t === 'admin' ? 'purple' : t === 'applicant' ? 'green' : 'grey'; }
 
-            // Close profile dropdown
-            if (profileAvatar && profileMenu && !profileAvatar.contains(e.target) && !profileMenu.contains(e.target)) {
-                profileMenu.classList.remove("show");
-            }
+function showToast(title, message, type){
+  type = type || 'info';
+  const c = $('toastContainer');
+  const el = document.createElement('div'); el.className = 'toast-item ' + type;
+  const icon = document.createElement('i'); icon.className = 'fas ' + (type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info');
+  const box = document.createElement('div'); const b = document.createElement('b'); b.textContent = title; box.appendChild(b); box.appendChild(document.createTextNode(message));
+  const x = document.createElement('button'); x.innerHTML = '&times;'; x.setAttribute('aria-label','Dismiss'); x.onclick = () => el.remove();
+  el.append(icon, box, x); c.appendChild(el); setTimeout(() => el.remove(), 5000);
+}
+function showError(message){ showToast('Error', message, 'error'); }
 
-            // Close three-dot menu
-            if (threeDotIcon && threeDotMenu && !threeDotIcon.contains(e.target) && !threeDotMenu.contains(e.target)) {
-                threeDotMenu.classList.remove("show");
-            }
-        });
+/* ---- Menus, rail, modals ---- */
+function toggleDropdown(id){
+  const m = $(id); if (!m) return;
+  const open = !m.classList.contains('show');
+  document.querySelectorAll('.dropdown-panel').forEach(x => x.classList.remove('show'));
+  if (open) m.classList.add('show');
+}
+document.addEventListener('click', e => { if (!e.target.closest('.rel')) document.querySelectorAll('.dropdown-panel').forEach(x => x.classList.remove('show')); });
+function setRail(open){
+  $('railBody').classList.toggle('open', open);
+  $('railOverlay').classList.toggle('active', open);
+  document.body.classList.toggle('rail-is-open', open);
+  const t = document.querySelector('.rail-toggle'); if (t) t.setAttribute('aria-expanded', String(open));
+}
+function toggleRail(){ setRail(!$('railBody').classList.contains('open')); }
+function closeRail(){ setRail(false); }
 
-        // Load users when page loads
-        document.addEventListener('DOMContentLoaded', function() {
-            loadUsers();
-            setupEventListeners();
-        });
+function openModal(id){ $(id).classList.add('show'); document.body.style.overflow = 'hidden'; }
+function closeModal(id){ $(id).classList.remove('show'); if (!document.querySelector('.modal-veil.show')) document.body.style.overflow = ''; }
+document.querySelectorAll('.modal-veil').forEach(v => v.addEventListener('click', e => { if (e.target === v) closeModal(v.id); }));
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){ document.querySelectorAll('.modal-veil.show').forEach(v => closeModal(v.id)); closeRail(); document.querySelectorAll('.dropdown-panel').forEach(x => x.classList.remove('show')); }
+});
 
-        function setupEventListeners() {
-            // Filter event listeners
-            document.getElementById('type-filter').addEventListener('change', loadUsers);
-            document.getElementById('profile-filter').addEventListener('change', loadUsers);
-            document.getElementById('date-filter').addEventListener('change', loadUsers);
-            document.getElementById('search-input').addEventListener('input', debounce(loadUsers, 300));
+/* ============================================================
+   LOAD + RENDER USERS
+   ============================================================ */
+let loadSeq = 0;
+function setStatus(text, level){
+  $('usersStatus').textContent = text;
+  const p = $('usersPulse'); p.className = 'pulse' + (level === 'err' ? ' err' : level === 'warn' ? ' warn' : '');
+}
 
-            // Modal event listeners
-            document.getElementById('save-user-changes').addEventListener('click', updateUser);
-            document.getElementById('confirm-delete-user').addEventListener('click', deleteUser);
+async function loadUsers(silent){
+  const seq = ++loadSeq;
+  if (!silent) showLoadingState();
 
-            // Tab change listeners
-            document.getElementById('userDetailsTabs').addEventListener('shown.bs.tab', function (e) {
-                const targetTab = e.target.getAttribute('href');
-                if (currentUserId) {
-                    switch(targetTab) {
-                        case '#documentsTab':
-                            loadUserDocuments(currentUserId);
-                            break;
-                        case '#applicationsTab':
-                            loadUserApplications(currentUserId);
-                            break;
-                        case '#skillsTab':
-                            loadUserSkills(currentUserId);
-                            break;
-                        case '#educationTab':
-                            loadUserEducation(currentUserId);
-                            break;
-                    }
-                }
-            });
-        }
+  const typeFilter = $('type-filter').value;
+  const profileFilter = $('profile-filter').value;
+  const dateFilter = $('date-filter').value;
+  const searchQuery = $('search-input').value;
 
-        function debounce(func, wait) {
-            let timeout;
-            return function executedFunction(...args) {
-                const later = () => {
-                    clearTimeout(timeout);
-                    func(...args);
-                };
-                clearTimeout(timeout);
-                timeout = setTimeout(later, wait);
-            };
-        }
+  try {
+    const response = await fetch('/api/admin/users/list/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() },
+      body: JSON.stringify({
+        user_type: typeFilter !== 'all' ? typeFilter : null,
+        profile_status: profileFilter !== 'all' ? profileFilter : null,
+        date: dateFilter || null,
+        search: searchQuery || null,
+        page: currentPage,
+        page_size: usersPerPage
+      })
+    });
+    const data = await response.json();
+    if (seq !== loadSeq) return; // a newer request superseded this one
 
-        async function loadUsers() {
-            showLoadingState();
-            
-            const typeFilter = document.getElementById('type-filter').value;
-            const profileFilter = document.getElementById('profile-filter').value;
-            const dateFilter = document.getElementById('date-filter').value;
-            const searchQuery = document.getElementById('search-input').value;
+    if (data.success){
+      displayUsers(data.users);
+      updateStats(data.stats || {});
+      updatePagination(data.total_pages || 1);
+      setStatus('Users loaded', 'ok');
+    } else {
+      $('loading-state').classList.add('hidden');
+      if (!silent) showError('Failed to load users');
+      setStatus('Error loading', 'err');
+    }
+  } catch (err){
+    if (seq !== loadSeq) return;
+    console.error('Error loading users:', err);
+    $('loading-state').classList.add('hidden');
+    if (!silent) showError('Error loading users');
+    setStatus('Connection error', 'err');
+  }
+}
 
-            try {
-                const response = await fetch('/api/admin/users/list/', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': getCSRFToken()
-                    },
-                    body: JSON.stringify({
-                        user_type: typeFilter !== 'all' ? typeFilter : null,
-                        profile_status: profileFilter !== 'all' ? profileFilter : null,
-                        date: dateFilter || null,
-                        search: searchQuery || null,
-                        page: currentPage,
-                        page_size: usersPerPage
-                    })
-                });
+function showLoadingState(){
+  $('loading-state').classList.remove('hidden');
+  $('empty-state').classList.add('hidden');
+  $('users-table-body').innerHTML = '';
+  $('pagination').classList.add('hidden');
+}
 
-                const data = await response.json();
+function displayUsers(users){
+  const tbody = $('users-table-body');
+  $('loading-state').classList.add('hidden');
+  if (!users || users.length === 0){
+    tbody.innerHTML = ''; $('empty-state').classList.remove('hidden'); return;
+  }
+  $('empty-state').classList.add('hidden');
 
-                if (data.success) {
-                    displayUsers(data.users);
-                    updateStats(data.stats);
-                    updatePagination(data.total_pages);
-                    document.getElementById('usersStatus').textContent = 'Users Loaded';
-                } else {
-                    showError('Failed to load users');
-                    document.getElementById('usersStatus').textContent = 'Error Loading';
-                }
-            } catch (error) {
-                console.error('Error loading users:', error);
-                showError('Error loading users');
-                document.getElementById('usersStatus').textContent = 'Connection Error';
-            }
-        }
+  tbody.innerHTML = users.map(u => {
+    const comp = u.profile_completeness !== null && u.profile_completeness !== undefined ? pct(u.profile_completeness) : null;
+    const uname = String(u.username || '?');
+    const isSelf = String(u.id) === ADMIN_ID;
+    return `
+    <tr>
+      <td class="cell-user" data-label="User">
+        <div class="user-cell">
+          <div class="user-avatar">${escapeHtml(uname.charAt(0).toUpperCase())}</div>
+          <div style="min-width:0;">
+            <div class="user-name">${escapeHtml(uname)}</div>
+            <div class="user-sub">${escapeHtml(u.email)}</div>
+            ${u.full_name ? `<div class="user-sub">${escapeHtml(u.full_name)}</div>` : ''}
+          </div>
+        </div>
+      </td>
+      <td data-label="Profile">${u.has_profile ? '<span class="pill green">Profile created</span>' : '<span class="pill grey">No profile</span>'}</td>
+      <td data-label="Type"><span class="pill ${typePill(u.user_type)}">${escapeHtml(u.user_type)}</span></td>
+      <td data-label="Complete">
+        ${comp !== null ? `<div class="meter"><div class="meter-track"><div class="meter-fill ${getCompletenessClass(comp)}" style="width:${comp}%"></div></div><small>${comp}%</small></div>` : '<span class="muted">N/A</span>'}
+      </td>
+      <td data-label="Registered"><div class="small-date"><b>${fmtDate(u.date_joined)}</b><small>${u.date_joined ? new Date(u.date_joined).toLocaleTimeString() : ''}</small></div></td>
+      <td data-label="Last login">${u.last_login ? `<div class="small-date"><b>${fmtDate(u.last_login)}</b><small>${new Date(u.last_login).toLocaleTimeString()}</small></div>` : '<span class="muted">Never</span>'}</td>
+      <td class="cell-actions" data-label="Actions">
+        <div class="row-actions">
+          <button type="button" class="act view" data-act="view" data-id="${escapeHtml(u.id)}"><i class="fas fa-eye"></i> View</button>
+          <button type="button" class="act edit" data-act="edit" data-id="${escapeHtml(u.id)}"><i class="fas fa-pen-to-square"></i> Edit</button>
+          ${isSelf ? '' : `<button type="button" class="act del" data-act="delete" data-id="${escapeHtml(u.id)}" data-username="${escapeHtml(uname)}"><i class="fas fa-trash"></i> Delete</button>`}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
 
-        function displayUsers(users) {
-            const tbody = document.getElementById('users-table-body');
-            const emptyState = document.getElementById('empty-state');
-            const loadingState = document.getElementById('loading-state');
+$('users-table-body').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.dataset.id;
+  if (b.dataset.act === 'view') viewUserDetails(id);
+  else if (b.dataset.act === 'edit') openEditUserModal(id);
+  else if (b.dataset.act === 'delete') openDeleteUserModal(id, b.dataset.username);
+});
 
-            loadingState.classList.add('d-none');
+function updateStats(stats){
+  $('total-users').textContent = stats.total || 0;
+  $('total-applicants').textContent = stats.applicants || 0;
+  $('total-admins').textContent = stats.admins || 0;
+  $('active-today').textContent = stats.active_today || 0;
+}
 
-            if (users.length === 0) {
-                tbody.innerHTML = '';
-                emptyState.classList.remove('d-none');
-                return;
-            }
+function updatePagination(totalPages){
+  const el = $('pagination');
+  if (totalPages <= 1){ el.classList.add('hidden'); el.innerHTML = ''; return; }
+  el.classList.remove('hidden');
+  if (currentPage > totalPages) currentPage = totalPages;
 
-            emptyState.classList.add('d-none');
+  const nums = [];
+  const start = Math.max(1, currentPage - 2), end = Math.min(totalPages, currentPage + 2);
+  if (start > 1){ nums.push(1); if (start > 2) nums.push('…'); }
+  for (let p = start; p <= end; p++) nums.push(p);
+  if (end < totalPages){ if (end < totalPages - 1) nums.push('…'); nums.push(totalPages); }
 
-            tbody.innerHTML = users.map(user => `
-                <tr>
-                    <td>
-                        <div class="d-flex align-items-center">
-                            <div class="user-avatar me-3">
-                                ${user.username.charAt(0).toUpperCase()}
-                            </div>
-                            <div>
-                                <div class="fw-bold">${escapeHtml(user.username)}</div>
-                                <small class="text-muted">${escapeHtml(user.email)}</small>
-                                ${user.full_name ? `<div class="small">${escapeHtml(user.full_name)}</div>` : ''}
-                            </div>
-                        </div>
-                    </td>
-                    <td>
-                        ${user.has_profile ? 
-                            `<span class="badge bg-success">Profile Created</span>` : 
-                            `<span class="badge bg-secondary">No Profile</span>`
-                        }
-                    </td>
-                    <td>
-                        <span class="user-type-badge user-type-${user.user_type}">
-                            ${user.user_type}
-                        </span>
-                    </td>
-                    <td>
-                        ${user.profile_completeness !== null ? `
-                            <div class="d-flex align-items-center">
-                                <div class="profile-completeness me-2">
-                                    <div class="completeness-bar ${getCompletenessClass(user.profile_completeness)}" 
-                                         style="width: ${user.profile_completeness}%"></div>
-                                </div>
-                                <small>${user.profile_completeness}%</small>
-                            </div>
-                        ` : '<small class="text-muted">N/A</small>'}
-                    </td>
-                    <td>
-                        <div class="text-muted">${new Date(user.date_joined).toLocaleDateString()}</div>
-                        <small class="text-muted">${new Date(user.date_joined).toLocaleTimeString()}</small>
-                    </td>
-                    <td>
-                        ${user.last_login ? `
-                            <div class="text-muted">${new Date(user.last_login).toLocaleDateString()}</div>
-                            <small class="text-muted">${new Date(user.last_login).toLocaleTimeString()}</small>
-                        ` : '<span class="text-muted">Never</span>'}
-                    </td>
-                    <td>
-                        <button onclick="viewUserDetails('${user.id}')" class="btn btn-action btn-view">
-                            <i class="fas fa-eye me-1"></i>View
-                        </button>
-                        <button onclick="openEditUserModal('${user.id}')" class="btn btn-action btn-edit">
-                            <i class="fas fa-edit me-1"></i>Edit
-                        </button>
-                        ${user.id !== '{{ user.id }}' ? `
-                            <button onclick="openDeleteUserModal('${user.id}', '${user.username}')" class="btn btn-action btn-delete">
-                                <i class="fas fa-trash me-1"></i>Delete
-                            </button>
-                        ` : ''}
-                    </td>
-                </tr>
-            `).join('');
-        }
+  el.innerHTML = `
+    <button type="button" class="pg" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}><i class="fas fa-chevron-left"></i> Prev</button>
+    <div class="pages">
+      <span class="info">Page ${currentPage} of ${totalPages}</span>
+      ${nums.map(n => n === '…' ? '<span class="info">…</span>' : `<button type="button" class="pg num ${n === currentPage ? 'active' : ''}" data-page="${n}">${n}</button>`).join('')}
+    </div>
+    <button type="button" class="pg" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>Next <i class="fas fa-chevron-right"></i></button>`;
+}
+$('pagination').addEventListener('click', e => {
+  const b = e.target.closest('[data-page]'); if (!b || b.disabled) return;
+  currentPage = Number(b.dataset.page); loadUsers();
+  window.scrollTo({ top: document.querySelector('.table-card').offsetTop - 90, behavior: 'smooth' });
+});
 
-        function getCompletenessClass(percentage) {
-            if (percentage >= 80) return 'completeness-high';
-            if (percentage >= 50) return 'completeness-medium';
-            return 'completeness-low';
-        }
+/* ============================================================
+   USER DETAILS
+   ============================================================ */
+function loadingBlock(text){ return `<div class="state"><span class="skel" style="width:46px;height:46px;border-radius:50%;margin-bottom:12px;"></span><p>${escapeHtml(text)}</p></div>`; }
+function emptyBlock(icon, title, text){ return `<div class="state"><i class="fas ${icon}"></i><h4>${escapeHtml(title)}</h4><p>${escapeHtml(text)}</p></div>`; }
+function errorBlock(text){ return `<div class="alert-err"><i class="fas fa-triangle-exclamation"></i>${escapeHtml(text)}</div>`; }
 
-        function updateStats(stats) {
-            document.getElementById('total-users').textContent = stats.total || 0;
-            document.getElementById('total-applicants').textContent = stats.applicants || 0;
-            document.getElementById('total-admins').textContent = stats.admins || 0;
-            document.getElementById('active-today').textContent = stats.active_today || 0;
-        }
+function switchTab(tabId){
+  document.querySelectorAll('#userDetailsTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  document.querySelectorAll('.modal-box-body .tab-pane').forEach(p => p.classList.toggle('active', p.id === tabId));
+  const body = document.querySelector('#userDetailsModal .modal-box-body'); if (body) body.scrollTop = 0;
+  if (!currentUserId) return;
+  if (tabId === 'documentsTab') loadUserDocuments(currentUserId);
+  else if (tabId === 'applicationsTab') loadUserApplications(currentUserId);
+  else if (tabId === 'skillsTab') loadUserSkills(currentUserId);
+  else if (tabId === 'educationTab') loadUserEducation(currentUserId);
+}
+$('userDetailsTabs').addEventListener('click', e => { const b = e.target.closest('.tab-btn'); if (b) switchTab(b.dataset.tab); });
 
-        async function viewUserDetails(userId) {
-            currentUserId = userId;
-            try {
-                const response = await fetch(`/api/admin/users/${userId}/`);
-                const data = await response.json();
+async function viewUserDetails(userId){
+  currentUserId = userId;
+  try {
+    const response = await fetch(`/api/admin/users/${userId}/`);
+    const data = await response.json();
+    if (data.success){
+      displayUserInfo(data.user);
+      ['documents','applications','skills','education'].forEach(k => { $(k + '-content').innerHTML = loadingBlock('Loading ' + k + '...'); });
+      switchTab('userInfoTab');
+      openModal('userDetailsModal');
+    } else showError('Failed to load user details');
+  } catch (err){
+    console.error('Error loading user details:', err);
+    showError('Error loading user details');
+  }
+}
 
-                if (data.success) {
-                    displayUserInfo(data.user);
-                    const modal = new bootstrap.Modal(document.getElementById('userDetailsModal'));
-                    modal.show();
-                    
-                    // Load the first tab data immediately
-                    loadUserDocuments(userId);
-                } else {
-                    showError('Failed to load user details');
-                }
-            } catch (error) {
-                console.error('Error loading user details:', error);
-                showError('Error loading user details');
-            }
-        }
+function displayUserInfo(user){
+  $('userDetailsModalTitle').textContent = 'User details - ' + (user.username || '');
+  const comp = pct(user.profile_completeness);
+  $('user-info-content').innerHTML = `
+    <div class="info-cols">
+      <div class="sub-card">
+        <div class="sub-head"><i class="fas fa-user"></i>Basic information</div>
+        <div class="sub-body">
+          <div class="kv-row"><span class="k">Username</span><span class="v">${escapeHtml(user.username)}</span></div>
+          <div class="kv-row"><span class="k">Email</span><span class="v">${escapeHtml(user.email)}</span></div>
+          <div class="kv-row"><span class="k">Full name</span><span class="v">${escapeHtml(user.full_name) || 'Not provided'}</span></div>
+          <div class="kv-row"><span class="k">User type</span><span class="v"><span class="pill ${typePill(user.user_type)}">${escapeHtml(user.user_type)}</span></span></div>
+          <div class="kv-row"><span class="k">Mobile phone</span><span class="v">${escapeHtml(user.mobile_phone) || 'Not provided'}</span></div>
+          <div class="kv-row"><span class="k">Registration</span><span class="v">${fmtDateTime(user.date_joined)}</span></div>
+          <div class="kv-row"><span class="k">Last login</span><span class="v">${user.last_login ? fmtDateTime(user.last_login) : 'Never'}</span></div>
+        </div>
+      </div>
+      <div class="sub-card">
+        <div class="sub-head"><i class="fas fa-id-card"></i>Profile information</div>
+        <div class="sub-body">
+          ${user.has_profile ? `
+            <div class="kv-row"><span class="k">Profile status</span><span class="v"><span class="pill green">Created</span></span></div>
+            <div class="kv-row"><span class="k">Completeness</span><span class="v"><div class="meter"><div class="meter-track" style="width:120px;"><div class="meter-fill ${getCompletenessClass(comp)}" style="width:${comp}%"></div></div><small>${comp}%</small></div></span></div>
+            ${user.profile_title ? `<div class="kv-row"><span class="k">Title</span><span class="v">${escapeHtml(user.profile_title)}</span></div>` : ''}
+            ${user.preferred_job_title ? `<div class="kv-row"><span class="k">Preferred job</span><span class="v">${escapeHtml(user.preferred_job_title)}</span></div>` : ''}
+            ${user.location ? `<div class="kv-row"><span class="k">Location</span><span class="v">${escapeHtml(user.location)}</span></div>` : ''}
+            <div class="kv-row"><span class="k">Profile created</span><span class="v">${fmtDate(user.profile_created)}</span></div>
+            <div class="kv-row"><span class="k">Last updated</span><span class="v">${fmtDate(user.profile_updated)}</span></div>
+          ` : `<p class="muted" style="padding:14px 0;margin:0;">No profile created yet</p>`}
+        </div>
+      </div>
+    </div>
+    ${user.has_profile ? `
+    <div class="sub-card" style="margin-top:14px;">
+      <div class="sub-head"><i class="fas fa-chart-simple"></i>Activity summary</div>
+      <div class="mini-tiles">
+        <div class="mini-tile sky"><b>${user.applications_count || 0}</b><small>Applications</small></div>
+        <div class="mini-tile"><b>${user.skills_count || 0}</b><small>Skills</small></div>
+        <div class="mini-tile gold"><b>${user.documents_count || 0}</b><small>Documents</small></div>
+        <div class="mini-tile plum"><b>${user.alerts_count || 0}</b><small>Alerts</small></div>
+      </div>
+    </div>` : ''}`;
+}
 
-        function displayUserInfo(user) {
-            const content = document.getElementById('user-info-content');
-            document.getElementById('userDetailsModalTitle').textContent = `User Details - ${user.username}`;
-            
-            content.innerHTML = `
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="card mb-3">
-                            <div class="card-header bg-primary text-white">
-                                <h6 class="mb-0"><i class="fas fa-user me-2"></i>Basic Information</h6>
-                            </div>
-                            <div class="card-body">
-                                <p><strong>Username:</strong> ${escapeHtml(user.username)}</p>
-                                <p><strong>Email:</strong> ${escapeHtml(user.email)}</p>
-                                <p><strong>Full Name:</strong> ${user.full_name || 'Not provided'}</p>
-                                <p><strong>User Type:</strong> 
-                                    <span class="user-type-badge user-type-${user.user_type}">
-                                        ${user.user_type}
-                                    </span>
-                                </p>
-                                <p><strong>Mobile Phone:</strong> ${user.mobile_phone || 'Not provided'}</p>
-                                <p><strong>Registration:</strong> ${new Date(user.date_joined).toLocaleString()}</p>
-                                <p><strong>Last Login:</strong> ${user.last_login ? new Date(user.last_login).toLocaleString() : 'Never'}</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="card mb-3">
-                            <div class="card-header bg-success text-white">
-                                <h6 class="mb-0"><i class="fas fa-id-card me-2"></i>Profile Information</h6>
-                            </div>
-                            <div class="card-body">
-                                ${user.has_profile ? `
-                                    <p><strong>Profile Status:</strong> <span class="badge bg-success">Created</span></p>
-                                    <p><strong>Profile Completeness:</strong> 
-                                        <div class="d-flex align-items-center mt-1">
-                                            <div class="profile-completeness me-2" style="width: 120px;">
-                                                <div class="completeness-bar ${getCompletenessClass(user.profile_completeness)}" 
-                                                     style="width: ${user.profile_completeness}%"></div>
-                                            </div>
-                                            <span>${user.profile_completeness}%</span>
-                                        </div>
-                                    </p>
-                                    ${user.profile_title ? `<p><strong>Title:</strong> ${user.profile_title}</p>` : ''}
-                                    ${user.preferred_job_title ? `<p><strong>Preferred Job:</strong> ${user.preferred_job_title}</p>` : ''}
-                                    ${user.location ? `<p><strong>Location:</strong> ${user.location}</p>` : ''}
-                                    <p><strong>Profile Created:</strong> ${new Date(user.profile_created).toLocaleDateString()}</p>
-                                    <p><strong>Last Updated:</strong> ${new Date(user.profile_updated).toLocaleDateString()}</p>
-                                ` : `
-                                    <p class="text-muted">No profile created yet</p>
-                                `}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                ${user.has_profile ? `
-                <div class="row">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header bg-info text-white">
-                                <h6 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Activity Summary</h6>
-                            </div>
-                            <div class="card-body">
-                                <div class="row text-center">
-                                    <div class="col-md-3">
-                                        <h4 class="text-primary">${user.applications_count || 0}</h4>
-                                        <small class="text-muted">Applications</small>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <h4 class="text-success">${user.skills_count || 0}</h4>
-                                        <small class="text-muted">Skills</small>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <h4 class="text-warning">${user.documents_count || 0}</h4>
-                                        <small class="text-muted">Documents</small>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <h4 class="text-info">${user.alerts_count || 0}</h4>
-                                        <small class="text-muted">Alerts</small>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                ` : ''}
-            `;
-        }
+async function loadUserDocuments(userId){
+  const content = $('documents-content');
+  try {
+    const data = await (await fetch(`/api/admin/users/${userId}/documents/`)).json();
+    if (data.success && data.documents && data.documents.length){
+      content.innerHTML = data.documents.map(doc => {
+        const url = doc.file || doc.file_url;
+        return `<div class="list-row docs">
+          <div><div class="t">${escapeHtml(doc.document_type)}</div><div class="s">${escapeHtml(doc.file_name)}</div><div class="m">Uploaded: ${fmtDate(doc.uploaded_at)}</div></div>
+          ${url ? `<a class="btn btn-primary" href="${escapeHtml(url)}" target="_blank" rel="noopener"><i class="fas fa-download"></i> Download</a>`
+                : `<button type="button" class="btn btn-primary" onclick="downloadDocument('${escapeHtml(doc.id)}')"><i class="fas fa-download"></i> Download</button>`}
+        </div>`;
+      }).join('');
+    } else content.innerHTML = emptyBlock('fa-file', 'No documents', "This user hasn't uploaded any documents yet.");
+  } catch (err){ console.error('Error loading documents:', err); content.innerHTML = errorBlock('Error loading documents'); }
+}
 
-        async function loadUserDocuments(userId) {
-            try {
-                const response = await fetch(`/api/admin/users/${userId}/documents/`);
-                const data = await response.json();
-                const content = document.getElementById('documents-content');
+async function loadUserApplications(userId){
+  const content = $('applications-content');
+  try {
+    const data = await (await fetch(`/api/admin/users/${userId}/applications/`)).json();
+    if (data.success && data.applications && data.applications.length){
+      content.innerHTML = data.applications.map(app => `<div class="list-row apps">
+        <div><div class="t">${escapeHtml(app.job_title)}</div><div class="s">${escapeHtml(app.company_name)}</div>
+          <div class="m"><span class="pill ${getStatusPill(app.status)}">${escapeHtml(String(app.status || '').replace(/_/g, ' '))}</span> &nbsp; Applied: ${fmtDate(app.applied_date)}</div></div>
+        <button type="button" class="btn btn-soft" onclick="viewApplication('${escapeHtml(app.id)}')"><i class="fas fa-eye"></i> View</button>
+      </div>`).join('');
+    } else content.innerHTML = emptyBlock('fa-briefcase', 'No applications', "This user hasn't submitted any job applications yet.");
+  } catch (err){ console.error('Error loading applications:', err); content.innerHTML = errorBlock('Error loading applications'); }
+}
 
-                if (data.success && data.documents && data.documents.length > 0) {
-                    content.innerHTML = data.documents.map(doc => `
-                        <div class="document-item">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <div>
-                                    <h6 class="mb-1">${escapeHtml(doc.document_type)}</h6>
-                                    <p class="mb-1 text-muted">${escapeHtml(doc.file_name)}</p>
-                                    <small class="text-muted">Uploaded: ${new Date(doc.uploaded_at).toLocaleDateString()}</small>
-                                </div>
-                                <div>
-                                    <button class="btn btn-sm btn-primary" onclick="downloadDocument('${doc.id}')">
-                                        <i class="fas fa-download me-1"></i>Download
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    `).join('');
-                } else {
-                    content.innerHTML = `
-                        <div class="text-center py-4">
-                            <i class="fas fa-file fa-3x text-muted mb-3"></i>
-                            <h5 class="text-muted">No Documents</h5>
-                            <p class="text-muted">This user hasn't uploaded any documents yet.</p>
-                        </div>
-                    `;
-                }
-            } catch (error) {
-                console.error('Error loading documents:', error);
-                document.getElementById('documents-content').innerHTML = `
-                    <div class="alert alert-danger">
-                        <i class="fas fa-exclamation-triangle me-2"></i>
-                        Error loading documents
-                    </div>
-                `;
-            }
-        }
+async function loadUserSkills(userId){
+  const content = $('skills-content');
+  try {
+    const data = await (await fetch(`/api/admin/users/${userId}/skills/`)).json();
+    if (data.success && data.skills && data.skills.length){
+      content.innerHTML = data.skills.map(s => `<div class="list-row skills">
+        <div><div class="t">${escapeHtml(s.skill_name)}</div><div class="s">Proficiency: ${escapeHtml(s.proficiency)}</div>${s.description ? `<div class="m">${escapeHtml(s.description)}</div>` : ''}</div>
+      </div>`).join('');
+    } else content.innerHTML = emptyBlock('fa-gears', 'No skills', "This user hasn't added any skills yet.");
+  } catch (err){ console.error('Error loading skills:', err); content.innerHTML = errorBlock('Error loading skills'); }
+}
 
-        async function loadUserApplications(userId) {
-            try {
-                const response = await fetch(`/api/admin/users/${userId}/applications/`);
-                const data = await response.json();
-                const content = document.getElementById('applications-content');
+async function loadUserEducation(userId){
+  const content = $('education-content');
+  try {
+    const data = await (await fetch(`/api/admin/users/${userId}/education/`)).json();
+    if (data.success && data.education && data.education.length){
+      content.innerHTML = data.education.map(e => `<div class="list-row edu">
+        <div><div class="t">${escapeHtml(e.qualification)}</div><div class="s">${escapeHtml(e.institution)}</div>
+          <div class="m">Completion year: ${escapeHtml(e.completion_year)}${e.major_subject ? ' · Major: ' + escapeHtml(e.major_subject) : ''}${e.grade ? ' · Grade: ' + escapeHtml(e.grade) : ''}</div></div>
+      </div>`).join('');
+    } else content.innerHTML = emptyBlock('fa-graduation-cap', 'No education', "This user hasn't added any education records yet.");
+  } catch (err){ console.error('Error loading education:', err); content.innerHTML = errorBlock('Error loading education'); }
+}
 
-                if (data.success && data.applications && data.applications.length > 0) {
-                    content.innerHTML = data.applications.map(app => `
-                        <div class="application-item">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <div>
-                                    <h6 class="mb-1">${escapeHtml(app.job_title)}</h6>
-                                    <p class="mb-1 text-muted">${escapeHtml(app.company_name)}</p>
-                                    <p class="mb-1"><strong>Status:</strong> 
-                                        <span class="badge bg-${getStatusBadgeColor(app.status)}">${app.status}</span>
-                                    </p>
-                                    <small class="text-muted">Applied: ${new Date(app.applied_date).toLocaleDateString()}</small>
-                                </div>
-                                <div>
-                                    <button class="btn btn-sm btn-info" onclick="viewApplication('${app.id}')">
-                                        <i class="fas fa-eye me-1"></i>View
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    `).join('');
-                } else {
-                    content.innerHTML = `
-                        <div class="text-center py-4">
-                            <i class="fas fa-briefcase fa-3x text-muted mb-3"></i>
-                            <h5 class="text-muted">No Applications</h5>
-                            <p class="text-muted">This user hasn't submitted any job applications yet.</p>
-                        </div>
-                    `;
-                }
-            } catch (error) {
-                console.error('Error loading applications:', error);
-                document.getElementById('applications-content').innerHTML = `
-                    <div class="alert alert-danger">
-                        <i class="fas fa-exclamation-triangle me-2"></i>
-                        Error loading applications
-                    </div>
-                `;
-            }
-        }
+// Placeholder actions (unchanged behaviour)
+function downloadDocument(docId){ showToast('Info', 'Download functionality would be implemented here', 'info'); }
+function viewApplication(appId){ showToast('Info', 'View application functionality would be implemented here', 'info'); }
 
-        async function loadUserSkills(userId) {
-            try {
-                const response = await fetch(`/api/admin/users/${userId}/skills/`);
-                const data = await response.json();
-                const content = document.getElementById('skills-content');
+/* ============================================================
+   EDIT / DELETE
+   ============================================================ */
+async function openEditUserModal(userId){
+  try {
+    const data = await (await fetch(`/api/admin/users/${userId}/`)).json();
+    if (data.success){
+      const u = data.user; currentUserId = userId;
+      $('edit-username').value = u.username || '';
+      $('edit-email').value = u.email || '';
+      $('edit-first-name').value = u.first_name || '';
+      $('edit-last-name').value = u.last_name || '';
+      $('edit-user-type').value = u.user_type;
+      $('edit-mobile-phone').value = u.mobile_phone || '';
+      openModal('editUserModal');
+    } else showError('Failed to load user data for editing');
+  } catch (err){ console.error('Error loading user for editing:', err); showError('Error loading user data'); }
+}
 
-                if (data.success && data.skills && data.skills.length > 0) {
-                    content.innerHTML = data.skills.map(skill => `
-                        <div class="skill-item">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <div>
-                                    <h6 class="mb-1">${escapeHtml(skill.skill_name)}</h6>
-                                    <p class="mb-1 text-muted">Proficiency: ${skill.proficiency}</p>
-                                    ${skill.description ? `<p class="mb-1">${escapeHtml(skill.description)}</p>` : ''}
-                                </div>
-                            </div>
-                        </div>
-                    `).join('');
-                } else {
-                    content.innerHTML = `
-                        <div class="text-center py-4">
-                            <i class="fas fa-cogs fa-3x text-muted mb-3"></i>
-                            <h5 class="text-muted">No Skills</h5>
-                            <p class="text-muted">This user hasn't added any skills yet.</p>
-                        </div>
-                    `;
-                }
-            } catch (error) {
-                console.error('Error loading skills:', error);
-                document.getElementById('skills-content').innerHTML = `
-                    <div class="alert alert-danger">
-                        <i class="fas fa-exclamation-triangle me-2"></i>
-                        Error loading skills
-                    </div>
-                `;
-            }
-        }
+$('edit-user-form').addEventListener('submit', async function(e){
+  e.preventDefault();
+  if (!currentUserId) return;
+  const btn = $('save-user-changes'), original = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…';
+  const formData = {
+    username: $('edit-username').value, email: $('edit-email').value,
+    first_name: $('edit-first-name').value, last_name: $('edit-last-name').value,
+    user_type: $('edit-user-type').value, mobile_phone: $('edit-mobile-phone').value
+  };
+  try {
+    const response = await fetch(`/api/admin/users/${currentUserId}/update/`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() }, body: JSON.stringify(formData)
+    });
+    const data = await response.json();
+    if (data.success){ closeModal('editUserModal'); loadUsers(true); showToast('Success', 'User updated successfully', 'success'); }
+    else showError(data.error || 'Failed to update user');
+  } catch (err){ console.error('Error updating user:', err); showError('Error updating user'); }
+  finally { btn.disabled = false; btn.innerHTML = original; }
+});
 
-        async function loadUserEducation(userId) {
-            try {
-                const response = await fetch(`/api/admin/users/${userId}/education/`);
-                const data = await response.json();
-                const content = document.getElementById('education-content');
+function openDeleteUserModal(userId, username){
+  currentUserId = userId;
+  $('delete-username').textContent = username || 'this user';
+  openModal('deleteUserModal');
+}
 
-                if (data.success && data.education && data.education.length > 0) {
-                    content.innerHTML = data.education.map(edu => `
-                        <div class="education-item">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <div>
-                                    <h6 class="mb-1">${escapeHtml(edu.qualification)}</h6>
-                                    <p class="mb-1 text-muted">${escapeHtml(edu.institution)}</p>
-                                    <p class="mb-1"><strong>Completion Year:</strong> ${edu.completion_year}</p>
-                                    ${edu.major_subject ? `<p class="mb-1"><strong>Major:</strong> ${escapeHtml(edu.major_subject)}</p>` : ''}
-                                    ${edu.grade ? `<p class="mb-1"><strong>Grade:</strong> ${edu.grade}</p>` : ''}
-                                </div>
-                            </div>
-                        </div>
-                    `).join('');
-                } else {
-                    content.innerHTML = `
-                        <div class="text-center py-4">
-                            <i class="fas fa-graduation-cap fa-3x text-muted mb-3"></i>
-                            <h5 class="text-muted">No Education</h5>
-                            <p class="text-muted">This user hasn't added any education records yet.</p>
-                        </div>
-                    `;
-                }
-            } catch (error) {
-                console.error('Error loading education:', error);
-                document.getElementById('education-content').innerHTML = `
-                    <div class="alert alert-danger">
-                        <i class="fas fa-exclamation-triangle me-2"></i>
-                        Error loading education
-                    </div>
-                `;
-            }
-        }
+$('confirm-delete-user').addEventListener('click', async function(){
+  if (!currentUserId) return;
+  const btn = this, original = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting…';
+  try {
+    const response = await fetch(`/api/admin/users/${currentUserId}/delete/`, { method: 'DELETE', headers: { 'X-CSRFToken': getCSRFToken() } });
+    const data = await response.json();
+    if (data.success){ closeModal('deleteUserModal'); loadUsers(true); showToast('Success', 'User deleted successfully', 'success'); }
+    else showError(data.error || 'Failed to delete user');
+  } catch (err){ console.error('Error deleting user:', err); showError('Error deleting user'); }
+  finally { btn.disabled = false; btn.innerHTML = original; }
+});
 
-        function getStatusBadgeColor(status) {
-            const statusColors = {
-                'submitted': 'primary',
-                'under_review': 'warning',
-                'shortlisted': 'info',
-                'interview': 'success',
-                'successful': 'success',
-                'unsuccessful': 'danger'
-            };
-            return statusColors[status] || 'secondary';
-        }
+/* ============================================================
+   FILTERS + INIT
+   ============================================================ */
+function applyFilters(){ currentPage = 1; loadUsers(); }
+$('type-filter').addEventListener('change', applyFilters);
+$('profile-filter').addEventListener('change', applyFilters);
+$('date-filter').addEventListener('change', applyFilters);
+$('search-input').addEventListener('input', debounce(applyFilters, 300));
+$('clear-filters').addEventListener('click', () => {
+  $('type-filter').value = 'all'; $('profile-filter').value = 'all'; $('date-filter').value = ''; $('search-input').value = '';
+  applyFilters();
+});
 
-        // Placeholder functions for actions
-        function downloadDocument(docId) {
-            showToast('Info', 'Download functionality would be implemented here', 'info');
-        }
+document.addEventListener('DOMContentLoaded', () => { loadUsers(); });
+// Quiet auto-refresh (no loading flash)
+setInterval(() => { if (!document.querySelector('.modal-veil.show')) loadUsers(true); }, 30000);
+</script>
 
-        function viewApplication(appId) {
-            showToast('Info', 'View application functionality would be implemented here', 'info');
-        }
-
-        async function openEditUserModal(userId) {
-            try {
-                const response = await fetch(`/api/admin/users/${userId}/`);
-                const data = await response.json();
-
-                if (data.success) {
-                    const user = data.user;
-                    currentUserId = userId;
-                    
-                    document.getElementById('edit-username').value = user.username;
-                    document.getElementById('edit-email').value = user.email;
-                    document.getElementById('edit-first-name').value = user.first_name || '';
-                    document.getElementById('edit-last-name').value = user.last_name || '';
-                    document.getElementById('edit-user-type').value = user.user_type;
-                    document.getElementById('edit-mobile-phone').value = user.mobile_phone || '';
-                    
-                    const modal = new bootstrap.Modal(document.getElementById('editUserModal'));
-                    modal.show();
-                } else {
-                    showError('Failed to load user data for editing');
-                }
-            } catch (error) {
-                console.error('Error loading user for editing:', error);
-                showError('Error loading user data');
-            }
-        }
-
-        async function updateUser() {
-            if (!currentUserId) return;
-
-            const formData = {
-                username: document.getElementById('edit-username').value,
-                email: document.getElementById('edit-email').value,
-                first_name: document.getElementById('edit-first-name').value,
-                last_name: document.getElementById('edit-last-name').value,
-                user_type: document.getElementById('edit-user-type').value,
-                mobile_phone: document.getElementById('edit-mobile-phone').value
-            };
-
-            try {
-                const response = await fetch(`/api/admin/users/${currentUserId}/update/`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': getCSRFToken()
-                    },
-                    body: JSON.stringify(formData)
-                });
-
-                const data = await response.json();
-
-                if (data.success) {
-                    const modal = bootstrap.Modal.getInstance(document.getElementById('editUserModal'));
-                    modal.hide();
-                    loadUsers(); // Refresh the list
-                    showToast('Success', 'User updated successfully', 'success');
-                } else {
-                    showError(data.error || 'Failed to update user');
-                }
-            } catch (error) {
-                console.error('Error updating user:', error);
-                showError('Error updating user');
-            }
-        }
-
-        function openDeleteUserModal(userId, username) {
-            currentUserId = userId;
-            const modal = new bootstrap.Modal(document.getElementById('deleteUserModal'));
-            modal.show();
-        }
-
-        async function deleteUser() {
-            if (!currentUserId) return;
-
-            try {
-                const response = await fetch(`/api/admin/users/${currentUserId}/delete/`, {
-                    method: 'DELETE',
-                    headers: {
-                        'X-CSRFToken': getCSRFToken()
-                    }
-                });
-
-                const data = await response.json();
-
-                if (data.success) {
-                    const modal = bootstrap.Modal.getInstance(document.getElementById('deleteUserModal'));
-                    modal.hide();
-                    loadUsers(); // Refresh the list
-                    showToast('Success', 'User deleted successfully', 'success');
-                } else {
-                    showError(data.error || 'Failed to delete user');
-                }
-            } catch (error) {
-                console.error('Error deleting user:', error);
-                showError('Error deleting user');
-            }
-        }
-
-        function updatePagination(totalPages) {
-            const paginationDiv = document.getElementById('pagination');
-            
-            if (totalPages <= 1) {
-                paginationDiv.classList.add('d-none');
-                return;
-            }
-
-            paginationDiv.classList.remove('d-none');
-            
-            let paginationHTML = `
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <button onclick="changePage(${currentPage - 1})" 
-                                ${currentPage === 1 ? 'disabled' : ''}
-                                class="btn btn-outline-primary btn-sm ${currentPage === 1 ? 'disabled' : ''}">
-                            <i class="fas fa-chevron-left me-1"></i>Previous
-                        </button>
-                    </div>
-                    <div class="d-flex align-items-center">
-                        <span class="me-3 text-muted">Page ${currentPage} of ${totalPages}</span>
-                        <div class="btn-group">
-                            ${Array.from({length: totalPages}, (_, i) => i + 1).map(page => `
-                                <button onclick="changePage(${page})" 
-                                        class="btn btn-sm ${currentPage === page ? 'btn-primary' : 'btn-outline-primary'}">
-                                    ${page}
-                                </button>
-                            `).join('')}
-                        </div>
-                    </div>
-                    <div>
-                        <button onclick="changePage(${currentPage + 1})" 
-                                ${currentPage === totalPages ? 'disabled' : ''}
-                                class="btn btn-outline-primary btn-sm ${currentPage === totalPages ? 'disabled' : ''}">
-                            Next<i class="fas fa-chevron-right ms-1"></i>
-                        </button>
-                    </div>
-                </div>
-            `;
-
-            paginationDiv.innerHTML = paginationHTML;
-        }
-
-        function changePage(page) {
-            currentPage = page;
-            loadUsers();
-        }
-
-        function showLoadingState() {
-            document.getElementById('loading-state').classList.remove('d-none');
-            document.getElementById('empty-state').classList.add('d-none');
-            document.getElementById('users-table-body').innerHTML = '';
-            document.getElementById('pagination').classList.add('d-none');
-        }
-
-        function showToast(title, message, type = 'info') {
-            // Create toast container if it doesn't exist
-            let toastContainer = document.getElementById('toastContainer');
-            if (!toastContainer) {
-                toastContainer = document.createElement('div');
-                toastContainer.id = 'toastContainer';
-                toastContainer.className = 'toast-container position-fixed top-0 end-0 p-3';
-                toastContainer.style.zIndex = '9999';
-                document.body.appendChild(toastContainer);
-            }
-            
-            const toastId = 'toast-' + Date.now();
-            const bgColor = type === 'success' ? 'bg-success' : type === 'error' ? 'bg-danger' : 'bg-info';
-            
-            const toastHTML = `
-                <div id="${toastId}" class="toast align-items-center text-white ${bgColor} border-0" role="alert">
-                    <div class="d-flex">
-                        <div class="toast-body">
-                            <strong>${title}</strong><br>${message}
-                        </div>
-                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-                    </div>
-                </div>
-            `;
-            
-            toastContainer.insertAdjacentHTML('beforeend', toastHTML);
-            
-            const toastElement = document.getElementById(toastId);
-            const toast = new bootstrap.Toast(toastElement, { delay: 5000 });
-            toast.show();
-            
-            // Remove toast from DOM after it's hidden
-            toastElement.addEventListener('hidden.bs.toast', function () {
-                toastElement.remove();
-            });
-        }
-
-        function showError(message) {
-            showToast('Error', message, 'error');
-        }
-
-        function getCSRFToken() {
-            const name = 'csrftoken';
-            let cookieValue = null;
-            if (document.cookie && document.cookie !== '') {
-                const cookies = document.cookie.split(';');
-                for (let i = 0; i < cookies.length; i++) {
-                    const cookie = cookies[i].trim();
-                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                        break;
-                    }
-                }
-            }
-            return cookieValue;
-        }
-
-        function escapeHtml(unsafe) {
-            if (unsafe === null || unsafe === undefined) return '';
-            return unsafe
-                .toString()
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
-        }
-
-        // Auto-refresh users every 30 seconds
-        setInterval(loadUsers, 30000);
-    </script>
-
-  <script src="/static/hiring/js/notifications-global.js" defer></script>
+<script src="/static/hiring/js/notifications-global.js" defer></script>
+<script id="og-unified-theme-runtime">(function(){
+var KEY='og_home_appearance_choice';var mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
+function choice(){try{return localStorage.getItem(KEY)||'light'}catch(e){return 'light'}}
+function apply(){var p=choice(),dark=p==='dark'||(p==='system'&&mq&&mq.matches),v=dark?'dark':'light',r=document.documentElement;r.setAttribute('data-og-theme',v);r.setAttribute('data-theme',v);r.style.colorScheme=v;if(document.body){document.body.setAttribute('data-og-theme',v);document.body.setAttribute('data-theme',v)}var b=document.getElementById('og-global-theme-toggle');if(b){b.textContent=dark?'☀':'☾';b.title=dark?'Switch to light theme':'Switch to dark theme';b.setAttribute('aria-label',b.title)}}
+function init(){apply();if(document.getElementById('og-global-theme-toggle'))return;var b=document.createElement('button');b.type='button';b.id='og-global-theme-toggle';b.className='og-global-theme-toggle';b.setAttribute('aria-label','Toggle light and dark theme');b.addEventListener('click',function(){var p=document.documentElement.getAttribute('data-og-theme')==='dark'?'light':'dark';try{localStorage.setItem(KEY,p)}catch(e){}apply();window.dispatchEvent(new CustomEvent('og:themechange',{detail:{theme:p}}))});document.body.appendChild(b);apply()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+window.addEventListener('storage',function(e){if(e.key===KEY)apply()});if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply)}
+})();</script>
 </body>
 </html>

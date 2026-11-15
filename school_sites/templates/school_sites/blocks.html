@@ -1,0 +1,10 @@
+{% for block in page.blocks.all %}
+{% if block.kind == 'heading' %}<h2>{{ block.content }}</h2>
+{% elif block.kind == 'paragraph' %}<p>{{ block.content|linebreaksbr }}</p>
+{% elif block.kind == 'image' %}<figure><img src="{{ block.link }}" alt="{{ block.content }}" loading="lazy"><figcaption>{{ block.content }}</figcaption></figure>
+{% elif block.kind == 'button' %}<p><a class="button" href="{{ block.link }}" rel="noopener noreferrer">{{ block.content }}</a></p>
+{% elif block.kind == 'divider' %}<hr>
+{% elif block.kind == 'universities' %}{% include 'school_sites/universities.html' %}
+{% elif block.kind == 'bursaries' %}{% include 'school_sites/bursaries.html' %}
+{% elif block.kind == 'jobs' %}{% include 'school_sites/jobs.html' %}
+{% endif %}{% endfor %}

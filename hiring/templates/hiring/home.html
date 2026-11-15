@@ -1,6 +1,48 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
+<script id="og-home-light-default-guard">
+/* Homepage defaults to light. Profile appearance choice is authoritative. */
+(function () {
+  var KEY = 'og_home_appearance_choice';
+  function preference() {
+    try {
+      var saved = localStorage.getItem(KEY);
+      if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
+      /* Read existing appearance keys, when the shared appearance script uses one. */
+      var keys = ['oppoglobe_appearance','oppoglobe-theme','oppoglobe_theme','og-theme','og_theme','theme-preference','theme_preference','appearance'];
+      for (var i=0;i<keys.length;i++) {
+        var value=localStorage.getItem(keys[i]);
+        if (value === 'light' || value === 'dark' || value === 'system') return value;
+      }
+    } catch (_) {}
+    return 'light';
+  }
+  function resolved() {
+    var p=preference();
+    return p === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : p === 'dark' ? 'dark' : 'light';
+  }
+  function apply() {
+    var root=document.documentElement, dark=resolved()==='dark';
+    if(root.getAttribute('data-theme') !== (dark?'dark':'light')) root.setAttribute('data-theme',dark?'dark':'light');
+    root.classList.toggle('dark',dark);
+    if(document.body){
+      if(document.body.getAttribute('data-theme') !== (dark?'dark':'light')) document.body.setAttribute('data-theme',dark?'dark':'light');
+      document.body.classList.toggle('dark',dark);
+    }
+    root.style.colorScheme=dark?'dark':'light';
+  }
+  apply();
+  document.addEventListener('DOMContentLoaded',function(){
+    apply();
+    var obs=new MutationObserver(function(){apply();});
+    obs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
+    obs.observe(document.body,{attributes:true,attributeFilter:['data-theme','class']});
+  });
+  window.addEventListener('storage',apply);
+  if(window.matchMedia){var media=window.matchMedia('(prefers-color-scheme: dark)'); if(media.addEventListener) media.addEventListener('change',apply);}
+})();
+</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>OppoGlobe — Homes, Jobs & Education</title>
@@ -81,9 +123,9 @@
   --shadow-md:0 8px 24px rgba(22,36,31,.08);
   --shadow-lg:0 20px 48px rgba(22,36,31,.14);
 
-  --font-display:Arial, Helvetica, sans-serif;
-  --font-body:Arial, Helvetica, sans-serif;
-  --font-mono:Arial, Helvetica, sans-serif;
+  --font-display:Aptos, "Aptos Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-body:Aptos, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono:Aptos, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
 
   --ease:cubic-bezier(.34,1.2,.4,1);
   --header-h:64px;
@@ -1769,38 +1811,6 @@ body.reels-fullscreen .reels-side-actions{position:absolute!important;right:max(
 }
 
 /* ============================================================
-   AI CHAT
-   ============================================================ */
-#aiToggle{
-  position:fixed; bottom:calc(var(--bottom-nav-h) + 22px + var(--safe-b)); right:16px; z-index:1250; width:52px; height:52px;
-  border-radius:50%; background:linear-gradient(135deg, var(--jade), var(--jade-deep)); color:#fff; border:none;
-  box-shadow:var(--shadow-lg); cursor:pointer; font-size:20px; display:flex; align-items:center; justify-content:center;
-}
-@media (min-width:1000px){#aiToggle{bottom:24px;}}
-#aiPanel{
-  display:none; position:fixed; bottom:calc(var(--bottom-nav-h) + 82px + var(--safe-b)); right:16px; width:346px; max-width:92vw;
-  height:440px; max-height:62vh; background:var(--surface); border-radius:var(--radius-md); box-shadow:var(--shadow-lg);
-  z-index:1250; flex-direction:column; overflow:hidden;
-}
-@media (min-width:1000px){#aiPanel{bottom:88px;}}
-@media (max-width:999px){#aiPanel{width:100%; max-width:100%; right:0; bottom:0; height:64vh; max-height:64vh; border-radius:var(--radius-md) var(--radius-md) 0 0;}}
-.ai-head{background:linear-gradient(135deg, var(--jade), var(--jade-deep)); padding:12px 15px; display:flex; justify-content:space-between; align-items:center; color:#fff;}
-.ai-head .who{display:flex; align-items:center; gap:8px;}
-.ai-head .icon{width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center;}
-.ai-head button{background:none; border:none; color:#fff; opacity:.75; font-size:14px; cursor:pointer;}
-#aiMsgs{flex:1; overflow-y:auto; padding:12px; background:var(--paper);}
-.bubble-ai{display:flex; gap:7px; margin-bottom:10px;}
-.bubble-ai .ava{width:26px; height:26px; border-radius:50%; background:linear-gradient(135deg, var(--jade), var(--sky)); display:flex; align-items:center; justify-content:center; color:#fff; font-size:11px; flex-shrink:0;}
-.bubble-ai .txt{background:var(--surface); padding:9px 13px; border-radius:12px 12px 12px 3px; max-width:82%; font-size:12.5px; box-shadow:var(--shadow-sm);}
-.bubble-user{display:flex; justify-content:flex-end; margin-bottom:10px;}
-.bubble-user .txt{background:var(--jade); color:#fff; padding:9px 13px; border-radius:12px 12px 3px 12px; max-width:82%; font-size:12.5px;}
-#aiInputRow{padding:9px 12px; background:var(--surface); border-top:1px solid var(--line-soft); display:flex; gap:7px;}
-#aiInputRow input{flex:1; padding:8px 14px; border:1px solid var(--line); border-radius:99px; font-size:12.5px;}
-#aiInputRow button{width:36px; height:36px; border-radius:50%; border:none; background:var(--jade); color:#fff; cursor:pointer;}
-#aiSuggest{padding:6px 12px 10px; background:var(--surface); display:flex; gap:5px; flex-wrap:wrap;}
-#aiSuggest button{padding:4px 10px; border:1px solid var(--line); border-radius:99px; background:var(--paper); font-size:10px; cursor:pointer; color:var(--ink-soft);}
-
-/* ============================================================
    TOAST
    ============================================================ */
 .toast-stack{position:fixed; top:calc(var(--header-h) + 8px); right:12px; z-index:2400; max-width:calc(100vw - 24px); display:flex; flex-direction:column; gap:6px;}
@@ -2410,7 +2420,37 @@ img { max-width:100%; }
 @keyframes pc-cart-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @media (hover:hover){.pc-art .pc-art-target:hover{animation-play-state:paused}}
 @media (prefers-reduced-motion:reduce){.pc-art .pc-art-target{animation:none;transition:none}}
+
+/* OppoGlobe Daily: isolated styles; no global card/nav overrides */
+#oppoglobeNewsHub{max-width:1200px;margin:30px auto 34px;padding:clamp(16px,3vw,28px);border:1px solid var(--line,#dce7df);border-radius:22px;background:var(--surface,#fff);box-shadow:0 10px 34px rgba(20,70,44,.055)}
+#oppoglobeNewsHub .og-news-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+#oppoglobeNewsHub .og-news-kicker{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:var(--jade-deep,#14623f)}
+#oppoglobeNewsHub h2{font-size:clamp(21px,3vw,30px);font-weight:800;letter-spacing:-.035em;margin:3px 0 4px;color:var(--ink,#15291e)}
+#oppoglobeNewsHub .og-news-description{font-size:12.5px;color:var(--ink-soft,#66746a);margin:0}
+#oppoglobeNewsHub .og-news-actions{display:flex;gap:7px;flex-wrap:wrap}
+#oppoglobeNewsHub .og-news-action{border:1px solid var(--line,#dce7df);background:var(--paper,#f7faf8);border-radius:999px;padding:8px 13px;font-size:12px;font-weight:700;color:var(--ink,#15291e);cursor:pointer}
+#oppoglobeNewsHub .og-news-action:hover{border-color:var(--jade-deep,#14623f);color:var(--jade-deep,#14623f)}
+#oppoglobeNewsHub .og-news-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 12px;scrollbar-width:thin;margin-bottom:12px}
+#oppoglobeNewsHub .btn-news-tab{white-space:nowrap;padding:8px 14px;border-radius:999px;border:1px solid var(--line,#dce7df);background:var(--paper,#f7faf8);color:var(--ink-soft,#66746a);font-size:12px;font-weight:700;cursor:pointer;transition:background .15s,color .15s}
+#oppoglobeNewsHub .btn-news-tab:hover{background:var(--jade-wash,#e9f7ee);color:var(--jade-deep,#14623f)}
+#oppoglobeNewsHub .btn-news-tab.active{background:var(--jade-deep,#14623f);color:white;border-color:var(--jade-deep,#14623f)}
+#oppoglobeNewsHub .news-grid-22{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:13px}
+#oppoglobeNewsHub .news-hscroll-layout{display:flex;gap:13px;overflow-x:auto;padding-bottom:12px;scroll-snap-type:x proximity;scrollbar-width:thin}
+#oppoglobeNewsHub .news-hscroll-layout .og-news-card{flex:0 0 215px;scroll-snap-align:start}
+#oppoglobeNewsHub .og-news-card{display:flex;flex-direction:column;min-width:0;border:1px solid var(--line,#dce7df);border-radius:15px;overflow:hidden;text-decoration:none;color:inherit;background:var(--paper,#fff);transition:transform .2s,box-shadow .2s}
+#oppoglobeNewsHub .og-news-card:hover{transform:translateY(-3px);box-shadow:0 12px 22px rgba(20,70,44,.10)}
+#oppoglobeNewsHub .og-news-thumb{height:125px;position:relative;overflow:hidden;background:linear-gradient(140deg,#e2f2e7,#b8d8c7);display:flex;align-items:center;justify-content:center;color:#25774d;font-size:28px}
+#oppoglobeNewsHub .og-news-thumb img{width:100%;height:100%;object-fit:cover}
+#oppoglobeNewsHub .og-news-badge{position:absolute;left:9px;top:9px;border-radius:999px;background:rgba(13,72,43,.92);color:white;padding:4px 8px;font-size:9px;letter-spacing:.04em;font-weight:800}
+#oppoglobeNewsHub .og-news-info{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+#oppoglobeNewsHub .og-news-title{font-size:13px;font-weight:750;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#oppoglobeNewsHub .og-news-meta{font-size:10.5px;color:var(--ink-soft,#66746a);margin-top:auto;display:flex;gap:6px;justify-content:space-between;align-items:center}
+#oppoglobeNewsHub .og-news-status{grid-column:1/-1;padding:38px 15px;text-align:center;color:var(--ink-soft,#66746a);font-size:13px}
+#oppoglobeNewsHub .og-news-note{font-size:11px;color:var(--ink-soft,#66746a);margin:15px 0 0}
+@media(max-width:576px){#oppoglobeNewsHub{margin:18px 10px 25px;padding:13px;border-radius:17px}#oppoglobeNewsHub .news-grid-22{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#oppoglobeNewsHub .og-news-thumb{height:105px}#oppoglobeNewsHub .og-news-info{padding:9px}#oppoglobeNewsHub .og-news-title{font-size:12px}#oppoglobeNewsHub .news-hscroll-layout .og-news-card{flex-basis:185px}}
+
 </style>
+
 <script src="{% static 'oppoglobe/appearance.js' %}"></script>
 <link rel="stylesheet" href="{% static 'oppoglobe/appearance.css' %}">
 <style>
@@ -2560,7 +2600,126 @@ img { max-width:100%; }
 .pc-hero-market-links{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 15px}.pc-hero-market-links a,.pc-hero-market-links button{border:1px solid rgba(255,255,255,.38);border-radius:999px;padding:8px 12px;color:#fff;background:rgba(255,255,255,.12);font-size:11px;font-weight:700;cursor:pointer}.pc-hero-market-links a:hover,.pc-hero-market-links button:hover{background:rgba(255,255,255,.25)}
 .pc-market-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.pc-market-btn{background:#17624f;color:white;border:1px solid #17624f;border-radius:999px;padding:7px 11px;font-size:11px;font-weight:700;cursor:pointer;min-height:34px}.pc-market-btn.outline{color:#17624f;background:#fff}.pc-market-btn:hover{filter:brightness(.94)}.pc-market-unavailable{font-size:10px;color:#76847b}.pc-market-footer[hidden],.pc-tools[hidden],#pcBody[hidden]{display:none!important}.pc-market-footer{display:flex;justify-content:space-around;gap:8px;padding:10px 12px;border-top:1px solid #e4e7e2;background:#fff;flex-wrap:wrap}.pc-market-footer a{color:#17624f;font-size:11px;font-weight:700}.pc-action-pane{padding:16px;overflow-y:auto;min-height:160px;max-height:65dvh;background:#fff}.pc-action-pane[hidden]{display:none!important}.pc-action-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.pc-action-head h4{font-size:16px;margin:0}.pc-action-back{border:0;background:#e7f1ec;color:#154f41;border-radius:999px;padding:8px 11px;font-size:11px;font-weight:700;cursor:pointer}.pc-action-form{display:flex;flex-direction:column;gap:9px}.pc-action-form label{font-size:12px;font-weight:700;color:#30463a}.pc-action-form textarea,.pc-action-form input,.pc-action-form select{display:block;width:100%;padding:10px;border:1px solid #d8e3da;border-radius:10px;background:#fafcfb;color:#16241f;font-size:13px}.pc-action-form #pcMessageFields,.pc-action-form #pcBuyFields{display:flex;flex-direction:column;gap:8px}.pc-action-form [hidden]{display:none!important}.pc-action-submit{border:0;border-radius:999px;background:#17624f;color:#fff;font-size:13px;font-weight:700;padding:12px;cursor:pointer}.pc-action-submit:disabled{opacity:.6;cursor:wait}.pc-action-status{font-size:12px;color:#154f41}.pc-action-status.error{color:#a52d27}.pc-buy-summary{padding:12px;background:#e7f1ec;border-radius:12px;font-size:13px}.pc-checkout-hint{font-size:11px;color:#60736a;line-height:1.5;margin:4px 0}.pc-action-pane:focus{outline:0}
 </style>
-</head>
+<style id="og-home-appearance-adapter">
+
+/* Homepage-only appearance adapter. Keep independent component designs intact. */
+html[data-theme="dark"],html.dark,body[data-theme="dark"]{
+  color-scheme:dark;
+  --ink:#edf4ef;--ink-soft:#b6c6bd;--ink-faint:#93a79b;
+  --paper:#0e1110;--surface:#191e1b;--line:#344139;--line-soft:#29352d;
+  --jade:#42b58b;--jade-deep:#8cdec0;--jade-wash:#193d30;
+  --coral-wash:#402820;--gold-wash:#39311e;--plum-wash:#30283c;--sky-wash:#1d3442;
+  --shadow-sm:0 1px 4px rgba(0,0,0,.2);--shadow-md:0 8px 24px rgba(0,0,0,.26);
+}
+html[data-theme="dark"] body,html.dark body,body[data-theme="dark"]{background:var(--paper);color:var(--ink)}
+/* Limit overrides to homepage components; avoid Bootstrap-wide .card / button rules. */
+html[data-theme="dark"] :is(.rail-card,.post-card,.property-card,.job-card,.edu-card,.ad-card,.modal-box,.app-explain-card),
+html.dark :is(.rail-card,.post-card,.property-card,.job-card,.edu-card,.ad-card,.modal-box,.app-explain-card){background-color:var(--surface);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] :is(.modal-box-foot,.booking-summary,.payment-choice,.pc-action-pane,.pc-market-footer,#pcSocialPane .pc-social-card),
+html.dark :is(.modal-box-foot,.booking-summary,.payment-choice,.pc-action-pane,.pc-market-footer,#pcSocialPane .pc-social-card){background:var(--surface);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] :is(.pc-action-form input,.pc-action-form textarea,.pc-action-form select,.booking-field input,.booking-field textarea,.booking-field select,.pay-setup-field input,.pay-setup-field select),
+html.dark :is(.pc-action-form input,.pc-action-form textarea,.pc-action-form select,.booking-field input,.booking-field textarea,.booking-field select){background:#222b25;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .pc-action-form label,html.dark .pc-action-form label{color:var(--ink-soft)}
+html[data-theme="dark"] #pcSocialPane .pc-review,html.dark #pcSocialPane .pc-review{border-color:var(--line)}
+html[data-theme="dark"] #pcSocialPane .pc-review strong,html.dark #pcSocialPane .pc-review strong{color:var(--jade-deep)}
+/* Rails stay in the grid rather than overlaying the centre column. */
+.shell > *{min-width:0}
+@media(min-width:1000px){.rail-left,.rail-right{isolation:isolate}}
+@media(max-width:999px){.shell{grid-template-columns:minmax(0,1fr)}.main{min-width:0;max-width:720px}}
+@media(max-width:575px){.main,.shell{max-width:100%}.modal-box{max-width:calc(100vw - 16px)}}
+/* Accessible controls, without changing modal stacking or event handlers. */
+:where(.pc-veil,.modal-box) :is(input,select,textarea,button):focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+
+</style>
+<style id="og-v9-jump-dark">
+/* v9: Jump-to modal dark surfaces; scoped strictly to active dark appearance. */
+:is(html[data-theme="dark"],html.dark) #appsModal .modal-content {
+  background:#151b17!important;background-image:none!important;color:#f1f6f2!important;
+  border:1px solid #39483d!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+:is(html[data-theme="dark"],html.dark) #appsModal .modal-header {
+  background:#1a231d!important;background-image:none!important;color:#f1f6f2!important;
+  border-bottom:1px solid #3b4b40!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+:is(html[data-theme="dark"],html.dark) #appsModal .modal-title {color:#f1f6f2!important}
+:is(html[data-theme="dark"],html.dark) #appsModal .modal-body {background:#151b17!important;color:#f1f6f2!important}
+:is(html[data-theme="dark"],html.dark) #appsModal .modal-body a {
+  background:#222e26!important;background-image:none!important;color:#eef7f0!important;
+  border:1px solid #3d5645!important;text-decoration:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  filter:none!important;opacity:1!important;
+}
+:is(html[data-theme="dark"],html.dark) #appsModal .modal-body a span {color:#eef7f0!important}
+:is(html[data-theme="dark"],html.dark) #appsModal .modal-body a:hover,
+:is(html[data-theme="dark"],html.dark) #appsModal .modal-body a:focus-visible {
+  background:#2c4836!important;border-color:#77c89b!important;color:#ffffff!important;
+  outline-offset:2px;
+}
+:is(html[data-theme="dark"],html.dark) #appsModal .btn-close {
+  background-color:#34483a!important;border-color:#63856c!important;
+  filter:invert(1) grayscale(1) brightness(1.7);opacity:1!important;
+}
+</style>
+
+<style id="og-dark-navbar-wrapper-v11">
+/* Scoped correction: the translucent navigation belt must be opaque in dark mode. */
+:is(html[data-theme="dark"],html.dark) .header-area,
+body:is([data-theme="dark"],.dark) .header-area {
+  background:#0b100d!important;background-image:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+:is(html[data-theme="dark"],html.dark) .header-inner,
+body:is([data-theme="dark"],.dark) .header-inner {
+  background:#141b17!important;background-image:none!important;
+  border-color:#405346!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+:is(html[data-theme="dark"],html.dark) .header-inner .nav-icons,
+body:is([data-theme="dark"],.dark) .header-inner .nav-icons {
+  background:#1b241e!important;background-image:none!important;
+  border:1px solid #3d5143!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  filter:none!important;opacity:1!important;
+}
+:is(html[data-theme="dark"],html.dark) .header-inner .nav-icons > li,
+body:is([data-theme="dark"],.dark) .header-inner .nav-icons > li {
+  background:transparent!important;background-image:none!important;
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+:is(html[data-theme="dark"],html.dark) .header-inner .nav-icons .avatar-btn,
+body:is([data-theme="dark"],.dark) .header-inner .nav-icons .avatar-btn {
+  background:#254331!important;background-image:none!important;
+  color:#f4faf5!important;border-color:#4e7459!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  box-shadow:none!important;filter:none!important;
+}
+:is(html[data-theme="dark"],html.dark) .header-inner .nav-icons .role-chip,
+body:is([data-theme="dark"],.dark) .header-inner .nav-icons .role-chip {
+  background:#24372a!important;background-image:none!important;
+  color:#e8f6eb!important;border-color:#48654e!important;box-shadow:none!important;
+}
+:is(html[data-theme="dark"],html.dark) .header-inner .nav-icons .icon-btn:not(:hover),
+body:is([data-theme="dark"],.dark) .header-inner .nav-icons .icon-btn:not(:hover) {
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+</style>
+<style id="og-education-refinements">
+/* Education refinement: solid dark upload surface and distinct category accents. */
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #eduUploadModal :is(.modal-box,.modal-box-head,.modal-box-body,.modal-box-foot,#eduUploadFields,.og-paper-composer,.og-composer-box){background:#18251e!important;background-image:none!important;color:#edf5ef!important;border-color:#405747!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;box-shadow:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #eduUploadModal :is(textarea,input:not([type="checkbox"]),select){background:#233429!important;color:#f0f7f2!important;border-color:#4b6653!important;box-shadow:none!important;backdrop-filter:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #eduUploadModal textarea::placeholder{color:#a9bfaf!important;opacity:1}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #eduUploadModal :is(.og-composer-hint,.og-composer-toolbar span,.form-label){color:#c2d3c6!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #eduUploadModal :is(.og-paper-attach,.og-composer-chips span){background:#294335!important;color:#dff5e6!important;border-color:#52745e!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #eduUploadModal .og-composer-chips span.missing{background:#493a22!important;color:#ffe2a6!important;border-color:#8c6c35!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #educationTab .edu-chip:nth-child(4n+2).active{background:#5a3d84!important;border-color:#ad91d4!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #educationTab .edu-chip:nth-child(4n+3).active{background:#235e85!important;border-color:#83b6dc!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #educationTab .edu-chip:nth-child(4n+4).active{background:#85532b!important;border-color:#d7a56e!important}
+.og-story--graduate{background:#183e32!important;isolation:isolate}
+.og-story--graduate img{z-index:0!important;opacity:1!important;filter:none!important;display:block!important}
+.og-story--graduate::after{z-index:1!important;pointer-events:none}
+.og-story--graduate .og-story-content{position:relative;z-index:2}
+</style></head>
 <body data-user-logged-in="{% if user.is_authenticated %}true{% else %}false{% endif %}" data-can-publish-education="{% if user.is_superuser or user.user_type == 'business' or user.user_type == 'admin' %}true{% else %}false{% endif %}" data-user-id="{% if user.is_authenticated %}{{ user.id }}{% else %}0{% endif %}" data-username="{% if user.is_authenticated %}{{ user.username }}{% else %}{% endif %}">
 
 <!-- ===== HEADER ===== -->
@@ -2802,11 +2961,11 @@ img { max-width:100%; }
 
 <!-- One-page results sheet: bottom sheet on phones, centred panel on tablets and desktops. -->
 <div class="pc-veil" id="pcSheet" aria-hidden="true"
-     data-products-url="{{ pc_products_url }}"
-     data-offers-url="{{ pc_offers_url }}"
+     data-products-url="{{ pc_products_url|default:'/pricecheck/api/products/' }}"
+     data-offers-url="{{ pc_offers_url|default:'/pricecheck/api/products/0/offers/' }}"
      data-branches-url=""
-     data-message-url="{{ pc_message_url }}" data-checkout-url="{{ pc_checkout_url }}"
-     data-dashboard-url="{{ pc_dashboard_api_url }}" data-stock-save-url="{{ pc_stock_save_url }}" data-orders-url="{{ pc_orders_api_url }}" data-home-url="{{ pc_home_url }}"
+     data-message-url="{{ pc_message_url|default:'/pricecheck/offers/0/message/' }}" data-checkout-url="{{ pc_checkout_url|default:'/pricecheck/offers/0/checkout/' }}"
+     data-dashboard-url="{{ pc_dashboard_api_url|default:'/pricecheck/api/business/dashboard/' }}" data-stock-save-url="{{ pc_stock_save_url|default:'/pricecheck/api/business/offers/' }}" data-stock-delete-url="/pricecheck/api/business/offers/{id}/" data-orders-url="{{ pc_orders_api_url|default:'/pricecheck/api/business/orders/' }}" data-home-url="{{ pc_home_url|default:'/pricecheck/' }}"
      data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}">
   <div class="pc-panel" role="dialog" aria-modal="true" aria-labelledby="pcSheetTitle" tabindex="-1">
     <header class="pc-panel-head">
@@ -2845,6 +3004,15 @@ img { max-width:100%; }
     </div>
 
     <div class="pc-body" id="pcBody" aria-live="polite"></div>
+    <section class="pc-action-pane" id="pcSocialPane" hidden aria-label="Product reviews and sharing">
+      <div class="pc-action-head"><button type="button" class="pc-action-back" id="pcSocialBack">← Back to offers</button><h4 id="pcSocialTitle">Product community</h4></div>
+      <div class="pc-social-card"><div id="pcSocialProduct"></div>
+        <div class="pc-social-share"><button type="button" id="pcNativeShare" class="pc-market-btn">↗ Share product</button><button type="button" id="pcCopyShare" class="pc-market-btn outline">Copy link</button></div>
+        <p id="pcSocialStatus" role="status" aria-live="polite"></p>
+        <h4 id="pcReviewHeading">Customer ratings & reviews</h4><div id="pcReviewList">Loading reviews…</div>
+        <form id="pcReviewForm" class="pc-action-form">{% csrf_token %}<label for="pcReviewStars">Your rating</label><select id="pcReviewStars" name="rating" required><option value="">Choose stars</option><option value="5">★★★★★ · 5</option><option value="4">★★★★☆ · 4</option><option value="3">★★★☆☆ · 3</option><option value="2">★★☆☆☆ · 2</option><option value="1">★☆☆☆☆ · 1</option></select><label for="pcReviewText">Your review (optional)</label><textarea id="pcReviewText" name="comment" maxlength="1500" rows="3" placeholder="What did you think of this product?"></textarea><button type="submit" class="pc-action-submit">Submit rating & review</button></form>
+      </div>
+    </section>
     <section class="pc-action-pane" id="pcActionPane" hidden aria-label="Marketplace action">
       <div class="pc-action-head"><button type="button" class="pc-action-back" id="pcActionBack"><i class="fas fa-arrow-left"></i> Back to offers</button><h4 id="pcActionTitle">Buy product</h4></div>
       <p class="pc-action-status" id="pcActionStatus" role="status" aria-live="polite"></p>
@@ -2866,17 +3034,29 @@ img { max-width:100%; }
       <div class="pc-action-head"><button type="button" class="pc-action-back" data-pc-shop-open>← Back to shop</button><h4>My business · PriceCheck</h4></div>
       <p class="pc-action-status" id="pcMerchantStatus" role="status"></p>
       <div id="pcMerchantOverview"></div>
-      <h4>Add or update a product</h4>
-      <form id="pcMerchantForm" class="pc-action-form">{% csrf_token %}
-        <label>Product name<input name="name" maxlength="255" required></label>
-        <label>SKU (same SKU updates your listing)<input name="sku" maxlength="120" required></label>
-        <label>Brand<input name="brand" maxlength="120"></label>
-        <label>Category<input name="category" maxlength="80" value="Other"></label>
-        <label>Barcode (optional)<input name="barcode" maxlength="80"></label>
-        <label>Price (ZAR)<input name="price" type="number" min="0.01" step="0.01" required></label>
-        <label>Cost per unit (ZAR)<input name="cost" type="number" min="0" step="0.01" value="0" required></label>
-        <label>Units in stock<input name="stock" type="number" min="0" step="1" required></label>
-        <button class="pc-action-submit" type="submit">Save product &amp; stock</button>
+      <h4 id="pcMerchantEditorTitle">Add or update a product</h4><button type="button" id="pcMerchantCancelEdit" hidden>Cancel editing</button>
+      <form id="pcMerchantForm" class="pc-action-form og-composer-form" method="post" action="{{ pc_stock_save_url|default:'/pricecheck/api/business/offers/' }}" enctype="multipart/form-data">{% csrf_token %}
+        <p class="og-composer-hint">Describe your product in one message. Example: <strong>Samsung A15 128GB, R3499, 10 in stock, cost R2800</strong></p>
+        <div class="og-composer-box"><textarea id="ogProductMessage" rows="3" placeholder="Product name, price, stock…" aria-label="Describe product and stock" required></textarea>
+          <div class="og-composer-toolbar"><span id="ogProductSummary" aria-live="polite">Add a product name, price and stock</span><button type="button" class="og-composer-send" aria-label="Jump to save product" onclick="document.getElementById('pcMerchantSaveButton')?.scrollIntoView({behavior:'smooth',block:'center'})"><i class="fas fa-arrow-up"></i></button></div>
+        </div>
+        <div class="og-composer-chips" id="ogProductChips" aria-live="polite"></div>
+        <div class="og-product-photo-field">
+          <label for="ogProductImage"><i class="fas fa-camera"></i> Product gallery <span>1–10 JPG, PNG or WebP images · 8 MB each</span></label>
+          <input type="file" id="ogProductImage" name="images" accept="image/jpeg,image/png,image/webp" multiple>
+          <p style="font-size:11px;color:#64746b;margin:8px 0">Tap an image to make it the main photo. Use the arrows to reorder or Remove to delete.</p>
+          <div id="ogProductGallery" class="og-product-gallery" aria-live="polite"></div>
+        </div>
+        <div class="pc-merchant-extras"><label>Brand <input name="brand" placeholder="Brand (optional)" maxlength="120"></label><label>Barcode <input name="barcode" placeholder="Barcode (optional)" maxlength="80"></label><label>SKU <input name="sku_visible" placeholder="SKU (optional)" maxlength="120"></label><label class="pc-remove-photo" id="pcLegacyRemoveWrap" hidden><input type="checkbox" name="remove_image" value="1"> Remove old single-image photo</label></div>
+        <div class="pc-product-save-actions" style="position:sticky;bottom:0;z-index:5;background:#fff;padding:14px 0 10px;border-top:1px solid #dce8df;margin-top:12px;display:flex;flex-direction:column;gap:8px">
+          <button type="button" id="pcMerchantPreviewButton" class="pc-action-submit" style="background:#eef5f0;color:#17624f;border:1px solid #b5d2c0;min-height:43px;border-radius:12px;font-weight:700">Preview complete product</button>
+          <button type="submit" id="pcMerchantSaveButton" class="pc-action-submit" style="display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;width:100%;background:#17624f;color:white;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer"><i class="fas fa-cloud-arrow-up" aria-hidden="true"></i><span>Save product &amp; images</span></button>
+          <small style="color:#60736a;text-align:center">Your product and its gallery will be submitted together.</small>
+        </div>
+        <div id="pcProductPreview" class="pc-product-preview" hidden aria-live="polite"><div class="pc-preview-head"><strong>Product preview · not yet submitted</strong><button type="button" id="pcPreviewClose">Continue editing</button></div><div id="pcProductPreviewBody"></div><button type="button" id="pcPreviewConfirm" class="pc-action-submit" style="width:100%;margin-top:12px">Submit complete product</button></div>
+        <div class="og-composer-hidden" hidden>
+          <input name="offer_id" value=""><input name="name"><input name="sku"><input name="category" value="Other"><input name="price"><input name="cost" value="0"><input name="stock">
+        </div>
       </form>
     </section>
     <section class="pc-action-pane" id="pcOrdersPane" hidden aria-label="My marketplace orders">
@@ -3051,7 +3231,7 @@ img { max-width:100%; }
     </div>
 
     <div id="educationTab" class="tab-content" style="margin-top:14px;">
-      <div class="og-story og-story--graduate"><img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1400&q=82" alt="Graduates celebrating their achievement" loading="lazy" decoding="async"><div class="og-story-content"><div class="og-story-kicker">Learn • Grow • Graduate</div><h3>Big dreams start close to home</h3><p>Discover bursaries, universities, schools and learning opportunities that move you forward.</p></div></div>
+      <div class="og-story og-story--graduate"><img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&amp;fit=crop&amp;w=1600&amp;q=85" alt="Graduates celebrating their achievement" loading="eager" decoding="async" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format%26fit=crop%26w=1600%26q=85'"><div class="og-story-content"><div class="og-story-kicker">Learn • Grow • Graduate</div><h3>Big dreams start close to home</h3><p>Discover bursaries, universities, schools and learning opportunities that move you forward.</p></div></div>
 
       <div id="eduUploadZone" class="edu-upload-strip hidden">
         <span class="label"><i class="fas fa-book-open-reader"></i><span id="eduBusinessLabel">Manage education content</span></span>
@@ -3090,13 +3270,24 @@ img { max-width:100%; }
     <div id="maintenanceTab" class="tab-content" style="margin-top:14px;">
       <div class="og-story og-story--maintenance"><img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1400&q=82" alt="Maintenance professional at work" loading="lazy" decoding="async"><div class="og-story-content"><div class="og-story-kicker">People who get it done</div><h3>Every home deserves good care</h3><p>From repairs to everyday upkeep, share what needs attention and track the progress.</p></div></div>
       <div class="maint-hero">
-        <div class="maint-hero-top">
-          <div>
-            <div class="hero-kicker" style="margin-bottom:4px;"><i class="fas fa-screwdriver-wrench"></i> Property care</div>
+        <style>
+        .mh-card{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:16px 20px;flex-wrap:wrap;padding:clamp(18px,3.5vw,26px);background:var(--surface,#fff);border:1px solid var(--line,#E4E7E2);border-left:4px solid var(--jade,#1F6F5C);border-radius:var(--radius-md,16px);box-shadow:var(--shadow-sm,0 1px 3px rgba(22,36,31,.06));color:var(--ink,#16241F)}
+        .mh-card::after{content:"";position:absolute;right:-50px;top:-60px;width:180px;height:180px;border-radius:50%;background:var(--jade-wash,#E7F1EC);opacity:.7;pointer-events:none}
+        .mh-text{position:relative;z-index:1;flex:1 1 260px;min-width:0}
+        .mh-kicker{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;margin-bottom:10px;border-radius:99px;background:var(--jade-wash,#E7F1EC);color:var(--jade-deep,#154F41);font:700 11px/1.2 var(--font-body,Inter,sans-serif);letter-spacing:.06em;text-transform:uppercase}
+        .mh-card h2{margin:0 0 6px;font:600 clamp(20px,3.4vw,27px)/1.2 var(--font-display,Georgia,serif);color:var(--ink,#16241F)}
+        .mh-card p{margin:0;max-width:52ch;font-size:13.5px;line-height:1.6;color:var(--ink-soft,#5B6660)}
+        .mh-icon{position:relative;z-index:1;flex-shrink:0;width:60px;height:60px;border-radius:18px;display:grid;place-items:center;font-size:24px;color:#fff;background:linear-gradient(135deg,#1F6F5C,#154F41);box-shadow:0 8px 20px rgba(31,111,92,.28)}
+        @media(max-width:480px){.mh-icon{width:48px;height:48px;font-size:19px;border-radius:14px}}
+        </style>
+
+        <div class="mh-card">
+          <div class="mh-text">
+            <span class="mh-kicker"><i class="fas fa-screwdriver-wrench"></i> Property care</span>
             <h2>Maintenance without the admin headache.</h2>
             <p>Report the issue, attach a photo, share the location and follow progress from one clean timeline.</p>
           </div>
-          <div class="maint-hero-icon"><i class="fas fa-toolbox"></i></div>
+          <div class="mh-icon"><i class="fas fa-toolbox"></i></div>
         </div>
       </div>
 
@@ -3449,28 +3640,8 @@ img { max-width:100%; }
   <span class="carwash-widget-arrow" aria-hidden="true"><i class="fas fa-arrow-up-right-from-square"></i></span>
 </a>
 
-<!-- ===== AI CHAT ===== -->
-<div id="aiPanel">
-  <div class="ai-head">
-    <div class="who"><div class="icon"><i class="fas fa-robot"></i></div><div><div style="font-weight:700; font-size:13px;">OppoGlobe Guide</div><div style="font-size:9.5px; opacity:.85;">● Online</div></div></div>
-    <div class="d-flex gap-2"><button onclick="toggleAIChat()"><i class="fas fa-minus"></i></button><button onclick="closeAIChat()"><i class="fas fa-times"></i></button></div>
-  </div>
-  <div id="aiMsgs">
-    <div class="bubble-ai"><div class="ava"><i class="fas fa-robot"></i></div><div class="txt">Hi! I'm your OppoGlobe guide. Ask me about properties, jobs, maintenance, or anything else on the platform.</div></div>
-    <div id="aiTyping" class="hidden"><div class="bubble-ai"><div class="ava"><i class="fas fa-robot"></i></div><div class="txt"><span class="spin" style="width:12px;height:12px;"></span></div></div></div>
-  </div>
-  <div id="aiInputRow"><input type="text" id="aiChatInput" placeholder="Ask me anything…" onkeydown="if(event.key==='Enter') sendAIMessage()"><button onclick="sendAIMessage()"><i class="fas fa-paper-plane"></i></button></div>
-  <div id="aiSuggest">
-    <button onclick="quickAIQuery('Show me available properties')">📋 Available properties</button>
-    <button onclick="quickAIQuery('Find jobs near me')">💼 Jobs near me</button>
-    <button onclick="quickAIQuery('What maintenance requests are pending?')">🔧 Maintenance</button>
-    <button onclick="quickAIQuery('Tell me about OppoGlobe')">ℹ️ About OppoGlobe</button>
-  </div>
-</div>
-<button id="aiToggle" onclick="toggleAIChat()"><i class="fas fa-robot"></i></button>
-
 <div class="toast-stack" id="toastStack"></div>
-<div class="pwa-prompt" id="pwaPrompt"><i class="fas fa-mobile-screen"></i><span>Install the OppoGlobe app</span><button class="close-btn" id="pwaCloseBtn"><i class="fas fa-times"></i></button></div>
+<div class="pwa-prompt" id="pwaPrompt" role="group" aria-label="Install OppoGlobe"><i class="fas fa-mobile-screen" aria-hidden="true"></i><span>Install the OppoGlobe app</span><button type="button" class="close-btn" id="pwaCloseBtn" aria-label="Dismiss install prompt"><i class="fas fa-times" aria-hidden="true"></i></button></div>
 
 <!-- ===== MOBILE BOTTOM NAV — icons with permanent titles ===== -->
 <nav class="bottom-nav" id="mobileBottomNav" aria-label="Primary mobile navigation">
@@ -3493,6 +3664,29 @@ img { max-width:100%; }
     <span class="bn-icon"><i class="fas fa-screwdriver-wrench"></i></span><span class="bn-label">Fix it</span>
   </button>
 </nav>
+
+
+<!-- OppoGlobe Daily: full-width news hub at the bottom, above the footer -->
+<section id="oppoglobeNewsHub" aria-labelledby="ogNewsHeading">
+  <div class="og-news-head">
+    <div><div class="og-news-kicker"><i class="fas fa-circle" style="font-size:7px"></i> News &amp; sport</div><h2 id="ogNewsHeading">OppoGlobe Daily</h2><p class="og-news-description">South Africa, sport, business and stories from across Africa.</p></div>
+    <div class="og-news-actions"><button class="og-news-action" type="button" id="toggleViewBtn" onclick="toggleNewsLayout()"><i class="fas fa-table-cells-large"></i> Grid view</button><button class="og-news-action" type="button" onclick="fetchSelectedNews(true)"><i class="fas fa-rotate-right"></i> Refresh</button></div>
+  </div>
+  <div class="og-news-tabs" role="tablist" aria-label="News publishers">
+    <button class="btn-news-tab active" role="tab" aria-selected="true" data-source="education" onclick="switchNewsSource('education',this)"><i class="fas fa-graduation-cap"></i> OppoGlobe Education</button>
+    <button class="btn-news-tab" role="tab" aria-selected="true" data-source="google_sports" onclick="switchNewsSource('google_sports',this)">Sports SA</button>
+    <button class="btn-news-tab" role="tab" aria-selected="false" data-source="google_top" onclick="switchNewsSource('google_top',this)">Top headlines</button>
+    <button class="btn-news-tab" role="tab" aria-selected="false" data-source="sabc" onclick="switchNewsSource('sabc',this)">SABC News</button>
+    <button class="btn-news-tab" role="tab" aria-selected="false" data-source="dailymaverick" onclick="switchNewsSource('dailymaverick',this)">Daily Maverick</button>
+    <button class="btn-news-tab" role="tab" aria-selected="false" data-source="thesouthafrican" onclick="switchNewsSource('thesouthafrican',this)">The South African</button>
+    <button class="btn-news-tab" role="tab" aria-selected="false" data-source="techcentral" onclick="switchNewsSource('techcentral',this)">TechCentral</button>
+    <button class="btn-news-tab" role="tab" aria-selected="false" data-source="moneyweb" onclick="switchNewsSource('moneyweb',this)">Moneyweb</button>
+    <button class="btn-news-tab" role="tab" aria-selected="false" data-source="sowetan" onclick="switchNewsSource('sowetan',this)">SowetanLIVE</button>
+    <button class="btn-news-tab" role="tab" aria-selected="false" data-source="bbcafrica" onclick="switchNewsSource('bbcafrica',this)">BBC Africa</button>
+  </div>
+  <div id="oppoglobeNewsContainer" class="news-grid-22" aria-live="polite"><div class="og-news-status"><i class="fas fa-spinner fa-spin"></i> Loading headlines…</div></div>
+  <p class="og-news-note">OppoGlobe Education is published on our platform. Other headlines link to their publishers; availability and images depend on each source.</p>
+</section>
 
 <!-- ===== FOOTER ===== -->
 <footer class="site-footer">
@@ -5250,15 +5444,21 @@ function showEduUpload(type){
     <div class="mb-2"><label class="form-label small">Logo</label><input type="file" name="logo" accept="image/*" class="form-control"></div>`;
   else if (type === 'paper'){
     html = `
-    <div class="mb-2"><label class="form-label small">Title *</label><input type="text" name="title" class="form-control" required></div>
-    <div class="row"><div class="col-6 mb-2"><label class="form-label small">Grade *</label><select name="grade_id" class="form-control" required><option value="">Select</option></select></div><div class="col-6 mb-2"><label class="form-label small">Subject *</label><select name="subject_id" class="form-control" required><option value="">Select</option></select></div></div>
-    <div class="mb-2"><label class="form-label small">Year *</label><input type="number" name="year" class="form-control" required min="2000" max="2026"></div>
-    <div class="mb-2"><label class="form-label small">PDF file *</label><input type="file" name="file" accept=".pdf" class="form-control" required></div>
-    <div class="form-check"><input type="checkbox" name="is_public" class="form-check-input" checked><label class="form-check-label small">Make public</label></div>`;
-    setTimeout(()=>{
-      fetch('/api/education/grades/').then(r=>r.json()).then(data=>{ const sel = document.querySelector('#eduUploadFields select[name="grade_id"]'); (data.grades||[]).forEach(g=>{ const o=document.createElement('option'); o.value=g.id; o.textContent=g.name; sel?.appendChild(o); }); }).catch(()=>{});
-      fetch('/api/education/subjects/').then(r=>r.json()).then(data=>{ const sel = document.querySelector('#eduUploadFields select[name="subject_id"]'); (data.subjects||[]).forEach(s=>{ const o=document.createElement('option'); o.value=s.id; o.textContent=s.name; sel?.appendChild(o); }); }).catch(()=>{});
-    }, 100);
+      <div class="og-composer-box og-paper-composer">
+        <textarea id="ogPaperMessage" rows="3" placeholder="e.g. Mathematics Grade 12 2023 Paper 1" aria-label="Describe the question paper" required></textarea>
+        <div class="og-composer-toolbar">
+          <label class="og-paper-attach" for="ogPaperFile"><i class="fas fa-paperclip"></i> Attach PDF</label>
+          <input type="file" id="ogPaperFile" name="file" accept=".pdf,application/pdf" required>
+          <span id="ogPaperFileName">No file selected</span>
+        </div>
+      </div>
+      <div id="ogPaperChips" class="og-composer-chips" aria-live="polite"></div>
+      <label class="og-paper-public"><input type="checkbox" name="is_public" checked> Make public</label>
+      <p class="og-composer-hint" id="ogPaperHelp">Subject recognition works offline. Existing subjects are reused when available; new subjects are checked when you save.</p>`;
+    Promise.all([
+      fetch('/api/education/grades/').then(r=>r.ok?r.json():{}),
+      fetch('/api/education/subjects/').then(r=>r.ok?r.json():{})
+    ]).then(([g,sub])=>{window.ogPaperOptions={grades:g.grades||g.results||[],subjects:sub.subjects||sub.results||[]};ogUpdatePaperPreview();}).catch(()=>{window.ogPaperOptions={grades:[],subjects:[]};ogUpdatePaperPreview();});
   }
   document.getElementById('eduUploadFields').innerHTML = html;
   document.getElementById('eduUploadModal').classList.add('show');
@@ -5266,6 +5466,7 @@ function showEduUpload(type){
 function closeEduUploadModal(){ document.getElementById('eduUploadModal').classList.remove('show'); }
 function submitEduUpload(){
   const formData = new FormData(document.getElementById('eduUploadForm'));
+  if (eduUploadType === 'paper' && !ogPreparePaper(formData)) return;
   const btn = document.querySelector('#eduUploadModal .btn-jade'); const original = btn.innerHTML;
   btn.innerHTML = '<span class="spin" style="width:13px;height:13px;"></span>'; btn.disabled = true;
   const endpoints = { school:'/api/education/schools/', bursary:'/api/education/bursaries/', university:'/api/education/universities/', paper:'/api/education/question-papers/' };
@@ -5368,40 +5569,6 @@ document.getElementById('pwaCloseBtn')?.addEventListener('click', function(e){
 });
 window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredPrompt = e; showPwaPrompt(); });
 window.addEventListener('appinstalled', ()=>{ pwaInstalled = true; document.getElementById('pwaPrompt')?.classList.remove('show'); showToast('Thanks for installing OppoGlobe!','success'); });
-
-/* ============================================================
-   AI CHAT
-   ============================================================ */
-let isChatOpen = false;
-function toggleAIChat(){
-  const panel = document.getElementById('aiPanel'); if (!panel) return;
-  isChatOpen = !isChatOpen;
-  panel.style.display = isChatOpen ? 'flex' : 'none';
-  if (isChatOpen) document.getElementById('aiChatInput')?.focus();
-}
-function closeAIChat(){ document.getElementById('aiPanel').style.display = 'none'; isChatOpen = false; }
-function sendAIMessage(){
-  const input = document.getElementById('aiChatInput'); if (!input) return;
-  const message = input.value.trim(); if (!message) return;
-  addChatMessage('user', message); input.value = '';
-  document.getElementById('aiTyping').classList.remove('hidden');
-  fetch('/api/ai/chat/', { method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()}, body:JSON.stringify({query:message}) })
-    .then(r=>r.json()).then(data=>{ document.getElementById('aiTyping').classList.add('hidden');
-      addChatMessage('ai', data.success ? (data.response?.response || data.response || "I couldn't process that.") : "Sorry, I hit an error there."); })
-    .catch(()=>{ document.getElementById('aiTyping').classList.add('hidden'); addChatMessage('ai','Network error — please try again.'); });
-}
-function addChatMessage(type, content){
-  const container = document.getElementById('aiMsgs'); if (!container) return;
-  const div = document.createElement('div');
-  div.className = type === 'user' ? 'bubble-user' : 'bubble-ai';
-  div.innerHTML = type === 'ai' ? `<div class="ava"><i class="fas fa-robot"></i></div><div class="txt">${escapeHtml(content)}</div>` : `<div class="txt">${escapeHtml(content)}</div>`;
-  container.appendChild(div); container.scrollTop = container.scrollHeight;
-}
-function quickAIQuery(query){
-  const input = document.getElementById('aiChatInput'); if (input) input.value = query;
-  if (!isChatOpen) toggleAIChat();
-  setTimeout(sendAIMessage, 250);
-}
 
 /* ============================================================
    APPS MODAL / AUTH
@@ -5984,7 +6151,7 @@ function ogEducationImageFallback(img){
     if (state.nearOnly && state.coords) params.nearby = '1';
     getJson(offersUrl(p.id) + '?' + qs(params)).then(function (d) {
       var list = d.offers || [];
-      var head = '<div class="pc-offer-head">' + productImage({ image: p.image }) + '<div><strong>' + esc(p.name) + '</strong><span>' + esc(p.brand || 'Compare stores') + '</span></div></div>';
+      var head = '<div class="pc-offer-head">' + productImage({ image: p.image }) + '<div><strong>' + esc(p.name) + '</strong><span>' + esc(p.brand || 'Compare stores') + '</span><div class="pc-social-inline"><button type="button" class="pc-market-btn outline" data-pc-social="reviews">★ Ratings & reviews</button><button type="button" class="pc-market-btn outline" data-pc-social="share">↗ Share</button></div></div></div>';
       if (!list.length) {
         setBody(head + empty('fa-store-slash', state.nearOnly ? 'No nearby stores have this' : 'No prices available yet',
           state.nearOnly ? 'Try a bigger radius, or switch off Near me to compare every store.' : 'Check back soon — retailers update prices regularly.'));
@@ -6062,6 +6229,7 @@ function ogEducationImageFallback(img){
     document.body.style.overflow = prevOverflow;
     if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {}
   }
+  window.pcCurrentProduct = function(){ return state.product; };
   window.pcOpen = open;
   window.pcClose = close;
 
@@ -6173,7 +6341,16 @@ status.textContent='';status.classList.remove('error');body.hidden=true;tools.hi
 }
 sheet.addEventListener('click',function(event){
 const msg=event.target.closest('[data-pc-message]'),buy=event.target.closest('[data-pc-buy]');
-if(msg||buy){event.preventDefault();openAction(msg?'message':'buy',(msg||buy).getAttribute(msg?'data-pc-message':'data-pc-buy'),msg||buy);}
+if(msg){
+  event.preventDefault();
+  const id=msg.getAttribute('data-pc-message');
+  if(!/^\d+$/.test(id||''))return;
+  // The existing PriceCheck endpoint resolves the offer's real merchant owner,
+  // then opens the same OppoGlobe conversation flow used by Profile.
+  window.location.assign('/pricecheck/offers/'+encodeURIComponent(id)+'/message-app/');
+  return;
+}
+if(buy){event.preventDefault();openAction('buy',buy.getAttribute('data-pc-buy'),buy);}
 if(event.target.closest('[data-pc-close]'))back();
 });
 document.getElementById('pcActionBack').addEventListener('click',back);
@@ -6201,16 +6378,112 @@ finally{submit.disabled=false;submit.textContent=mode==='message'?'Send message'
 const root=document.getElementById('pcSheet');if(!root)return;
 const merchant=document.getElementById('pcMerchantPane'),orders=document.getElementById('pcOrdersPane');
 const action=document.getElementById('pcActionPane'),body=document.getElementById('pcBody'),tools=root.querySelector('.pc-tools'),footer=root.querySelector('.pc-market-footer');
-const mstatus=document.getElementById('pcMerchantStatus'),ostatus=document.getElementById('pcOrdersStatus');
+let merchantInventory=[];const mstatus=document.getElementById('pcMerchantStatus'),ostatus=document.getElementById('pcOrdersStatus');
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function view(which){merchant.hidden=which!=='merchant';orders.hidden=which!=='orders';action.hidden=true;body.hidden=which!=='shop';tools.hidden=which!=='shop';footer.hidden=which!=='shop';root.classList.add('open');root.setAttribute('aria-hidden','false');document.body.classList.add('pc-open');}
 async function json(url,opts){const r=await fetch(url,{credentials:'same-origin',headers:{Accept:'application/json'},...opts});const data=await r.json().catch(()=>({}));if(!r.ok||data.error)throw Error(data.error||'Request failed ('+r.status+')');return data;}
-async function loadMerchant(){view('merchant');mstatus.textContent='Loading business information…';try{const d=await json(root.dataset.dashboardUrl);mstatus.textContent='';const lines=(d.inventory||[]).map(x=>'<div class="pc-buy-summary" style="margin:6px 0"><strong>'+esc(x.product)+'</strong> · '+esc(x.sku)+'<div>R'+esc(x.price)+' · Stock '+esc(x.on_hand)+' · Reserved '+esc(x.reserved)+'</div></div>').join('');document.getElementById('pcMerchantOverview').innerHTML='<div class="pc-buy-summary"><strong>'+esc(d.business)+'</strong><div>Stock value: R'+esc(d.stock_value)+' · Ledger balance: R'+esc(d.ledger_balance)+'</div><small>Ledger is informational; payouts are not enabled.</small></div><h4>Current inventory</h4>'+(lines||'<p>No products yet. Add your first product below.</p>');}catch(e){mstatus.textContent=e.message;document.getElementById('pcMerchantOverview').textContent='Merchant access requires a linked business profile.';}}
+async function loadMerchant(){view('merchant');mstatus.textContent='Loading business information…';try{const d=await json(root.dataset.dashboardUrl);mstatus.textContent='';merchantInventory=d.inventory||[];const lines=merchantInventory.map(x=>'<div class="pc-buy-summary" style="margin:6px 0;display:flex;align-items:center;gap:12px">'+(x.image?'<img src="'+esc(x.image)+'" alt="" loading="lazy" style="width:62px;height:62px;object-fit:cover;border-radius:10px">':'')+'<div style="min-width:0;flex:1"><strong>'+esc(x.product)+'</strong> · '+esc(x.sku)+'<div>R'+esc(x.price)+' · Stock '+esc(x.on_hand)+' · Reserved '+esc(x.reserved)+'</div><button type="button" data-pc-edit="'+esc(x.offer_id)+'">Edit product</button> <button type="button" data-pc-preview-existing="'+esc(x.offer_id)+'">Preview</button> <button type="button" data-pc-delete="'+esc(x.offer_id)+'">Delete product</button></div></div>').join('');document.getElementById('pcMerchantOverview').innerHTML='<div class="pc-buy-summary"><strong>'+esc(d.business)+'</strong><div>Stock value: R'+esc(d.stock_value)+' · Ledger balance: R'+esc(d.ledger_balance)+'</div><small>Ledger is informational; payouts are not enabled.</small></div><h4>Current inventory</h4>'+(lines||'<p>No products yet. Add your first product below.</p>');}catch(e){mstatus.textContent=e.message;document.getElementById('pcMerchantOverview').textContent='Merchant access requires a linked business profile.';}}
 async function loadOrders(){view('orders');ostatus.textContent='Loading orders…';try{const d=await json(root.dataset.ordersUrl);ostatus.textContent='';document.getElementById('pcOrdersList').innerHTML=(d.orders||[]).map(o=>'<div class="pc-buy-summary" style="margin:8px 0"><strong>Order #'+esc(o.id)+'</strong> · '+esc(o.product)+'<div>'+esc(o.quantity)+' × R'+esc(o.unit_price)+' · Total R'+esc(o.total)+'</div><div>Status: '+esc(o.status)+' · '+esc(o.delivery_method)+'</div></div>').join('')||'<p>No orders yet.</p>';}catch(e){ostatus.textContent=e.message;}}
 function openHome(){if(root.getAttribute('aria-hidden')==='true'){const opener=document.querySelector('[data-pc-open]');if(opener)opener.click();}view('shop');}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-pc-merchant-open],[data-pc-orders-open],[data-pc-shop-open]');if(!a)return;e.preventDefault();if(a.hasAttribute('data-pc-merchant-open'))loadMerchant();else if(a.hasAttribute('data-pc-orders-open'))loadOrders();else openHome();});
-document.getElementById('pcMerchantForm').addEventListener('submit',async e=>{e.preventDefault();mstatus.textContent='Saving…';const b=e.currentTarget.querySelector('[type=submit]');b.disabled=true;try{await json(root.dataset.stockSaveUrl,{method:'POST',body:new FormData(e.currentTarget)});mstatus.textContent='Product and stock saved.';await loadMerchant();mstatus.textContent='Product and stock saved.';}catch(err){mstatus.textContent=err.message;}finally{b.disabled=false;}});
-root.addEventListener('click',e=>{if(e.target.closest('[data-pc-close]')){merchant.hidden=true;orders.hidden=true;}});
+/* Product save is handled by the standalone, capture-phase form controller below. */
+root.addEventListener('click',e=>{const edit=e.target.closest('[data-pc-edit]');if(edit){const x=merchantInventory.find(v=>String(v.offer_id)===edit.dataset.pcEdit);if(x){const form=document.getElementById('pcMerchantForm');form.elements.namedItem('offer_id').value=x.offer_id;form.elements.namedItem('sku').value=x.sku;form.elements.namedItem('sku_visible').value=x.sku;form.elements.namedItem('brand').value=x.brand||'';form.elements.namedItem('barcode').value=x.barcode||'';window.ogPriceGallery.edit(x);window.ogPriceGallery.snapshot();document.getElementById('ogProductMessage').value=(x.name||x.product||'')+', R'+x.price+', '+x.on_hand+' in stock, cost R'+(x.cost||0)+', category: '+(x.category||'Other');document.getElementById('ogProductMessage').dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('pcMerchantEditorTitle').textContent='Edit '+(x.name||x.product||'product');document.getElementById('pcMerchantCancelEdit').hidden=false;form.scrollIntoView({behavior:'smooth',block:'center'});}return;}const existing=e.target.closest('[data-pc-preview-existing]');if(existing){const x=merchantInventory.find(v=>String(v.offer_id)===existing.dataset.pcPreviewExisting);if(x){const b=document.getElementById('pcProductPreviewBody');b.replaceChildren();const h=document.createElement('h4');h.textContent=x.name||x.product||'Product';b.append(h);const d=document.createElement('p');d.textContent='R'+x.price+' · '+x.on_hand+' in stock · '+(x.category||'Other');b.append(d);const im=x.images?.[0]?.url||x.image;if(im){const img=document.createElement('img');img.src=im;img.alt='Product photo';img.style.cssText='max-height:220px;object-fit:contain';b.append(img);}document.getElementById('pcProductPreview').hidden=false;document.getElementById('pcPreviewConfirm').hidden=true;document.getElementById('pcProductPreview').scrollIntoView({behavior:'smooth',block:'nearest'});}return;}const del=e.target.closest('[data-pc-delete]');if(del){const x=merchantInventory.find(v=>String(v.offer_id)===del.dataset.pcDelete);if(!x||!confirm('Permanently delete '+(x.name||x.product||'this product')+'?'))return;const template=root.dataset.stockDeleteUrl||root.dataset.stockSaveUrl.replace(/\/$/,'')+'/{id}/';const url=template.replace('{id}',encodeURIComponent(x.offer_id));const csrf=document.querySelector('#pcMerchantForm [name=csrfmiddlewaretoken]')?.value||'';mstatus.textContent='Deleting product…';fetch(url,{method:'DELETE',credentials:'same-origin',headers:{'Accept':'application/json','X-CSRFToken':csrf}}).then(async r=>{const data=await r.json().catch(()=>({}));if(!r.ok||data.success===false||data.error)throw Error(data.error||data.detail||'Delete failed (HTTP '+r.status+'). Confirm the backend supports DELETE at '+url);loadMerchant();}).catch(err=>{mstatus.textContent=err.message;});return;}if(e.target.closest('[data-pc-close]')){merchant.hidden=true;orders.hidden=true;}});
+})();
+</script>
+<style>
+.pc-merchant-extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.pc-merchant-extras label{display:flex;flex-direction:column;gap:4px;font-size:12px}.pc-merchant-extras input:not([type=checkbox]){width:100%;border:1px solid #cbd5d1;border-radius:9px;padding:10px;background:transparent;color:inherit}.pc-merchant-extras .pc-remove-photo{flex-direction:row;align-items:center;grid-column:1/-1}
+/* Scoped chat-style upload composer; existing page components remain unchanged. */
+:root{--font-display:Aptos,"Aptos Display","Segoe UI Variable","Segoe UI",system-ui,sans-serif;--font-body:Aptos,"Segoe UI Variable","Segoe UI",system-ui,sans-serif;--font-mono:Aptos,"Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+body,button,input,textarea,select{font-family:var(--font-body)}
+.pc-price,.pc-price-value,.mini-price,.prop-price,.ad-price{font-variant-numeric:tabular-nums}
+.og-composer-form,.og-paper-composer{width:100%;min-width:0}
+.og-composer-box{background:#f8faf8;border:1px solid #dbe6df;border-radius:19px;padding:12px;transition:border-color .2s}
+.og-composer-box:focus-within{border-color:var(--jade);box-shadow:0 0 0 3px rgba(31,111,92,.07)}
+.og-composer-box textarea{width:100%;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;resize:vertical;min-height:72px;font-size:14px;line-height:1.5;padding:3px 2px}
+.og-composer-toolbar{display:flex;align-items:center;gap:9px;justify-content:space-between;flex-wrap:wrap;margin-top:7px}
+.og-composer-toolbar span{font-size:11px;color:var(--ink-soft);min-width:0;overflow-wrap:anywhere}
+.og-composer-send{border:0;background:var(--jade);color:#fff;border-radius:50%;height:39px;width:39px;display:grid;place-items:center;cursor:pointer;margin-left:auto;flex-shrink:0}
+.og-composer-send:disabled{opacity:.4;cursor:not-allowed}
+.og-composer-chips{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}
+.og-composer-chips span{border:1px solid #cfe0d4;background:#eff7f1;color:#23533b;border-radius:999px;padding:5px 10px;font-size:11px}
+.og-composer-chips span.missing{border-color:#e9c98b;background:#fff6e6;color:#855d19}
+.og-composer-hint{font-size:12px;line-height:1.5;color:var(--ink-soft);margin:8px 0 12px}
+.og-paper-attach{cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:7px 11px;background:white;font-size:12px;font-weight:600}
+#ogPaperFile{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.og-paper-public{display:flex;gap:7px;align-items:center;font-size:12px;margin:8px 0}
+#eduUploadModal:has(.og-paper-composer) #eduUploadFields{display:block}
+#eduUploadModal:has(.og-paper-composer) #eduUploadFields textarea{min-height:78px}
+@media(max-width:540px){.og-composer-box{padding:10px;border-radius:16px}.og-composer-toolbar span{font-size:10px}}
+</style>
+<script>
+/* Deterministic text parsing: preview extracted fields; never claim this is AI. */
+(function(){'use strict';
+const field=(form,n,v)=>{const el=form.elements.namedItem(n);if(el)el.value=v;};
+function productParse(text){
+ const price=text.match(/(?:\bprice\s*[:=]?\s*|\bR\s*)([\d,]+(?:\.\d{1,2})?)/i);
+ const stock=text.match(/(?:([\d,]+)\s*(?:units?\s*)?in\s*stock|\bstock\s*[:=]?\s*([\d,]+)|\bqty\s*[:=]?\s*([\d,]+))/i);
+ const cost=text.match(/\bcost\s*(?:R\s*)?([\d,]+(?:\.\d{1,2})?)/i);
+ const barcode=text.match(/\bbarcode\s*[:#]?\s*([0-9]{8,14})/i);
+ const category=text.match(/\bcategory\s*[:=]\s*([^,;]+)/i);
+ let name=text.split(/[,;\n]/)[0].replace(/\b(?:price|stock|cost|barcode|category)\s*[:=].*$/i,'').trim();
+ if(/^R\s*\d/i.test(name))name='';
+ const money=x=>x?Number(x.replace(/,/g,'')):NaN;
+ return {name,price:money(price?.[1]),stock:stock?Number((stock[1]||stock[2]||stock[3]).replace(/,/g,'')):NaN,cost:cost?money(cost[1]):0,barcode:barcode?.[1]||'',category:category?.[1]?.trim()||'Other'};
+}
+function renderChips(el,items){if(!el)return;el.replaceChildren();items.forEach(([label,ok])=>{const chip=document.createElement('span');chip.textContent=label;chip.className=ok?'':'missing';el.appendChild(chip);});}
+const form=document.getElementById('pcMerchantForm'),msg=document.getElementById('ogProductMessage');
+if(form&&msg){
+ const preview=()=>{const p=productParse(msg.value);const valid=p.name.length>1&&Number.isFinite(p.price)&&p.price>0&&Number.isInteger(p.stock)&&p.stock>=0;
+ renderChips(document.getElementById('ogProductChips'),[[p.name||'Product name needed',!!p.name],[Number.isFinite(p.price)?'R'+p.price.toFixed(2):'Price needed',p.price>0],[Number.isInteger(p.stock)?p.stock+' in stock':'Stock needed',Number.isInteger(p.stock)&&p.stock>=0],[p.category,true]]);
+ const btn=document.getElementById('pcMerchantSaveButton');if(btn){btn.disabled=!valid;btn.title=valid?'Save product and images':'Enter a product name, price and stock first';}};
+ msg.addEventListener('input',preview);preview();
+}
+/* Frontend-first subject recognition; backend is optional until save. */
+const ogSubjectNames=['English Home Language','English First Additional Language','English Second Additional Language','Afrikaans Home Language','Afrikaans First Additional Language','Mathematics','Mathematical Literacy','Physical Sciences','Life Sciences','Life Orientation','Natural Sciences','Social Sciences','Geography','History','Accounting','Business Studies','Economics','Agricultural Sciences','Computer Applications Technology','Information Technology','Engineering Graphics and Design','Tourism','Consumer Studies','Hospitality Studies','Technology','Creative Arts','English','IsiZulu Home Language','Sepedi Home Language','Tshivenda Home Language','Xitsonga Home Language','Setswana Home Language','IsiXhosa Home Language','Sesotho Home Language','Siswati Home Language','IsiNdebele Home Language'];
+const ogNorm=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
+const ogAlias={
+ 'english hl':'English Home Language','english home lang':'English Home Language','english home language':'English Home Language',
+ 'english fal':'English First Additional Language','english first additional':'English First Additional Language','english first additional language':'English First Additional Language',
+ 'english sal':'English Second Additional Language','afrikaans hl':'Afrikaans Home Language','afrikaans fal':'Afrikaans First Additional Language',
+ 'maths lit':'Mathematical Literacy','math lit':'Mathematical Literacy','mathematics literacy':'Mathematical Literacy','maths literacy':'Mathematical Literacy',
+ 'maths':'Mathematics','physical science':'Physical Sciences','life science':'Life Sciences','lo':'Life Orientation',
+ 'cat':'Computer Applications Technology','egd':'Engineering Graphics and Design','it':'Information Technology'
+};
+const ogSubjects=[...new Set(ogSubjectNames.concat(Object.values(ogAlias)))];
+const ogPatterns=[...ogSubjects.map(name=>({key:ogNorm(name),name})),...Object.entries(ogAlias).map(([key,name])=>({key:ogNorm(key),name}))].sort((a,b)=>b.key.length-a.key.length);
+function ogHasPhrase(text,phrase){return (' '+text+' ').includes(' '+phrase+' ');}
+function ogFindSubject(text){const clean=ogNorm(text);for(const x of ogPatterns){if(ogHasPhrase(clean,x.key))return x.name;}
+ const stripped=clean.replace(/\b(?:grade|gr)\s*(?:1[0-2]|[1-9])\b/g,' ').replace(/\b(?:19|20)\d{2}\b/g,' ').replace(/\b(?:question papers?|papers?|memorandums?|memos?|exam|term|test|pdf|p[12])\b/g,' ').replace(/\s+/g,' ').trim();
+ if(!stripped)return null;
+ // New subjects are permitted, even if not present in our built-in list or database.
+ return stripped.split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+}
+window.ogParsePaper=function(text){
+ const clean=ogNorm(text),options=window.ogPaperOptions||{grades:[],subjects:[]};
+ const gradeNum=clean.match(/\b(?:grade|gr)\s*(1[0-2]|[1-9])\b/)?.[1]||null;
+ const grade=gradeNum?options.grades.find(x=>ogNorm(x.name)==='grade '+gradeNum||ogNorm(x.name)===gradeNum)||null:null;
+ const subjectName=ogFindSubject(text);
+ const subject=subjectName?options.subjects.find(x=>ogNorm(x.name)===ogNorm(subjectName))||null:null;
+ const year=clean.match(/\b(20\d{2}|19\d{2})\b/)?.[1]||null;
+ return {subjectName,subject,gradeNum,grade,year,title:text.trim()};
+};
+window.ogUpdatePaperPreview=function(){
+ const msg=document.getElementById('ogPaperMessage');if(!msg)return;
+ const p=window.ogParsePaper(msg.value),file=document.getElementById('ogPaperFile');
+ renderChips(document.getElementById('ogPaperChips'),[[p.subjectName?(p.subjectName+(p.subject?' · existing':' · new')):'Subject needed',!!p.subjectName],[p.gradeNum?'Grade '+p.gradeNum:'Grade needed',!!p.gradeNum],[p.year||'Year needed',!!p.year],[file?.files?.[0]?.name||'Attach PDF',!!file?.files?.[0]]]);
+ const filename=document.getElementById('ogPaperFileName');if(filename)filename.textContent=file?.files?.[0]?.name||'No file selected';
+};
+window.ogPreparePaper=function(fd){
+ const msg=document.getElementById('ogPaperMessage'),file=document.getElementById('ogPaperFile');if(!msg||!file)return false;
+ const p=window.ogParsePaper(msg.value);if(!p.gradeNum||!p.subjectName||!p.year||!p.title||!file.files[0]){window.ogUpdatePaperPreview();showToast('Enter a subject, grade, year and attach a PDF.','error');return false;}
+ if(file.files[0].type&&file.files[0].type!=='application/pdf'){showToast('Please attach a PDF.','error');return false;}
+ fd.set('title',p.title);fd.set('subject_name',p.subjectName);fd.set('grade_name','Grade '+p.gradeNum);fd.set('year',p.year);fd.set('file',file.files[0]);
+ if(p.subject?.id)fd.set('subject_id',String(p.subject.id));
+ if(p.grade?.id)fd.set('grade_id',String(p.grade.id));
+ return true;
+};
+document.addEventListener('input',e=>{if(e.target.id==='ogPaperMessage')window.ogUpdatePaperPreview();});
+document.addEventListener('change',e=>{if(e.target.id==='ogPaperFile')window.ogUpdatePaperPreview();});
 })();
 </script>
 {% include 'oppo_seo/consent.html' %}
@@ -6222,5 +6495,614 @@ document.querySelectorAll('.pc-art .pc-art-target[role="button"]').forEach(funct
   });
 });
 </script>
+<script>
+/* OppoGlobe Daily: feed widget, independent of the existing homepage JS */
+(function(){
+'use strict';
+const feeds={
+ google_sports:{name:'Google Sports SA',badge:'SPORTS',url:'https://news.google.com/rss/headlines/section/topic/SPORTS?hl=en-ZA&gl=ZA&ceid=ZA:en'},
+ google_top:{name:'Google News SA',badge:'HEADLINES',url:'https://news.google.com/rss?hl=en-ZA&gl=ZA&ceid=ZA:en'},
+ sabc:{name:'SABC News',badge:'NATIONAL',url:'https://www.sabcnews.com/sabcnews/feed/'},
+ dailymaverick:{name:'Daily Maverick',badge:'ANALYSIS',url:'https://www.dailymaverick.co.za/dmrss/'},
+ thesouthafrican:{name:'The South African',badge:'LOCAL',url:'https://www.thesouthafrican.com/feed/'},
+ techcentral:{name:'TechCentral',badge:'TECH',url:'https://techcentral.co.za/feed'},
+ moneyweb:{name:'Moneyweb',badge:'BUSINESS',url:'https://www.moneyweb.co.za/feed/'},
+ sowetan:{name:'SowetanLIVE',badge:'METRO',url:'https://www.sowetanlive.co.za/rss/?publication=sowetan-live'},
+ bbcafrica:{name:'BBC Africa',badge:'AFRICA',url:'https://feeds.bbci.co.uk/news/world/africa/rss.xml'}
+};
+let key='google_sports',grid=true,requestId=0;
+const cache=new Map();
+const container=()=>document.getElementById('oppoglobeNewsContainer');
+function safeUrl(url){try{const u=new URL(url);return ['https:','http:'].includes(u.protocol)?u.href:null}catch(e){return null}}
+function status(message){const el=container();if(!el)return;el.replaceChildren();const d=document.createElement('div');d.className='og-news-status';d.textContent=message;el.appendChild(d)}
+function render(items,feed){const el=container();if(!el)return;el.replaceChildren();for(const item of items.slice(0,22)){
+ const link=safeUrl(item.link);if(!link)continue;
+ const a=document.createElement('a');a.className='og-news-card';a.href=link;a.target='_blank';a.rel='noopener noreferrer';
+ const thumb=document.createElement('div');thumb.className='og-news-thumb';
+ const image=safeUrl(item.thumbnail||(item.enclosure&&item.enclosure.link));
+ if(image){const img=document.createElement('img');img.src=image;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{img.remove();thumb.insertAdjacentHTML('afterbegin','<i class="fas fa-newspaper" aria-hidden="true"></i>')};thumb.appendChild(img)}else{const icon=document.createElement('i');icon.className=feed.badge==='SPORTS'?'fas fa-trophy':'fas fa-newspaper';thumb.appendChild(icon)}
+ const badge=document.createElement('span');badge.className='og-news-badge';badge.textContent=feed.badge;thumb.appendChild(badge);
+ const info=document.createElement('div');info.className='og-news-info';const title=document.createElement('div');title.className='og-news-title';title.textContent=item.title||'Read story';info.appendChild(title);
+ const meta=document.createElement('div');meta.className='og-news-meta';const publisher=document.createElement('span');publisher.textContent=item.author||feed.name;meta.appendChild(publisher);
+ const date=document.createElement('span');const dt=item.pubDate?new Date(item.pubDate):null;date.textContent=dt&&!isNaN(dt.getTime())?dt.toLocaleDateString('en-ZA',{day:'numeric',month:'short'}):'Latest';meta.appendChild(date);info.appendChild(meta);
+ a.append(thumb,info);el.appendChild(a);
+ }if(!el.childElementCount)status('No stories are available from this feed right now.')}
+window.fetchSelectedNews=async function(force=false){const feed=feeds[key];if(!feed)return;const current=++requestId;
+ const saved=cache.get(key);if(!force&&saved&&Date.now()-saved.time<300000){render(saved.items,feed);return}
+ status('Fetching the latest from '+feed.name+'…');
+ try{const url='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed.url)+'&count=22';
+ const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),14000);let response;
+ try{response=await fetch(url,{signal:controller.signal})}finally{clearTimeout(timeout)}
+ if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();if(current!==requestId)return;
+ if(data.status!=='ok'||!Array.isArray(data.items)||!data.items.length)throw new Error('Feed unavailable');
+ cache.set(key,{time:Date.now(),items:data.items});render(data.items,feed)
+ }catch(err){if(current!==requestId)return;console.warn('OppoGlobe Daily:',feed.name,err);if(saved&&saved.items.length){render(saved.items,feed)}else status('This source is temporarily unavailable. Choose another publisher or try Refresh.')}};
+window.switchNewsSource=function(next,button){if(!Object.prototype.hasOwnProperty.call(feeds,next))return;key=next;document.querySelectorAll('#oppoglobeNewsHub .btn-news-tab').forEach(b=>{const active=b===button;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active))});window.fetchSelectedNews()};
+window.toggleNewsLayout=function(){const el=container();if(!el)return;grid=!grid;el.className=grid?'news-grid-22':'news-hscroll-layout';const btn=document.getElementById('toggleViewBtn');if(btn)btn.innerHTML=grid?'<i class="fas fa-table-cells-large"></i> Grid view':'<i class="fas fa-arrows-left-right"></i> Scroll view'};
+function start(){if(!container())return;window.fetchSelectedNews();setInterval(()=>{if(!document.hidden)window.fetchSelectedNews(true)},300000)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
+<style>
+/* Scoped product photo upload */
+#pcMerchantForm .og-product-photo-field{padding:12px;border:1px dashed #a6c7b2;background:#f6fbf7;border-radius:14px;margin:12px 0}
+#pcMerchantForm .og-product-photo-field label{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:#205d41;flex-wrap:wrap;margin-bottom:9px}
+#pcMerchantForm .og-product-photo-field label span{font-size:11px;font-weight:400;color:#687b6e}
+#pcMerchantForm #ogProductImage{max-width:100%;font-size:12px}
+#pcMerchantForm .og-product-photo-preview{display:flex;align-items:center;gap:10px;margin-top:10px;min-width:0}
+#pcMerchantForm .og-product-photo-preview[hidden]{display:none}
+#pcMerchantForm #ogProductImageThumb{height:66px;width:66px;object-fit:cover;border-radius:10px}
+#pcMerchantForm #ogProductImageName{font-size:11px;overflow-wrap:anywhere;flex:1}
+#pcMerchantForm #ogProductImageClear{border:0;background:transparent;color:#a33;cursor:pointer}
+</style>
+<style>
+#ogProductGallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:9px;margin-top:10px}
+.og-gallery-item{position:relative;min-width:0;border:1px solid #d5e5db;border-radius:11px;padding:5px;background:white}
+.og-gallery-item img{width:100%;height:86px;object-fit:cover;border-radius:7px;cursor:pointer}
+.og-gallery-item button{font-size:10px;border:0;border-radius:6px;background:#e9f3ed;color:#205d41;padding:4px 5px;cursor:pointer}
+.og-gallery-item .og-gallery-controls{display:flex;justify-content:space-between;gap:2px;margin-top:4px;flex-wrap:wrap}
+.og-gallery-item.main{border:2px solid #1f6f5c}
+.og-gallery-item .og-gallery-tag{font-size:9px;color:#205d41;font-weight:700}
+</style>
+<script>
+(function(){'use strict';
+const form=document.getElementById('pcMerchantForm'),input=document.getElementById('ogProductImage'),gallery=document.getElementById('ogProductGallery');if(!form)return;
+let items=[],legacy='';
+const urls=[];
+function release(){urls.forEach(url=>URL.revokeObjectURL(url));urls.length=0;}
+function render(){release();gallery.replaceChildren();items.forEach((item,index)=>{
+ const box=document.createElement('div');box.className='og-gallery-item'+(index===0?' main':'');
+ const img=document.createElement('img');img.alt='Product photo '+(index+1);img.src=item.file?(function(){const u=URL.createObjectURL(item.file);urls.push(u);return u})():item.url;img.title='Set as main image';img.addEventListener('click',()=>move(index,0));box.appendChild(img);
+ const tag=document.createElement('div');tag.className='og-gallery-tag';tag.textContent=index===0?'Main photo':'Photo '+(index+1);box.appendChild(tag);
+ const controls=document.createElement('div');controls.className='og-gallery-controls';
+ [['←',()=>move(index,index-1)],['→',()=>move(index,index+1)],['Remove',()=>{items.splice(index,1);render()}]].forEach(([label,fn])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);controls.appendChild(b)});box.appendChild(controls);gallery.appendChild(box);
+ });}
+function move(from,to){if(to<0||to>=items.length||from===to)return;const [item]=items.splice(from,1);items.splice(to,0,item);render()}
+input.addEventListener('change',()=>{const files=Array.from(input.files);if(items.length+files.length>10){alert('A product can have at most 10 images. Remove some first.');input.value='';return;}for(const file of files){if(file.size>8*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('Only JPG, PNG or WebP under 8 MB each.');input.value='';return;}}items.push(...files.map(file=>({file})));input.value='';render()});
+window.ogPriceGallery={
+ edit(data){items=(data.images||[]).map(im=>({id:im.id,url:im.url}));legacy=data.legacy_image||'';const wrap=document.getElementById('pcLegacyRemoveWrap');wrap.hidden=!legacy;if(wrap.querySelector('input'))wrap.querySelector('input').checked=false;if(legacy)items.push({legacy:true,url:legacy});render()},
+ reset(){items=[];legacy='';window.ogPriceGallery._original=[];document.getElementById('pcLegacyRemoveWrap').hidden=true;render()},
+ prepare(){const fd=new FormData();const saved=items.filter(i=>i.id);saved.forEach(i=>fd.append('image_order',i.id));const main=items[0];if(main?.id)fd.append('main_image_id',main.id);if(main?.file){const idx=items.filter(i=>i.file).indexOf(main);fd.append('main_new_index',idx)}const originals=window.ogPriceGallery._original||[];originals.filter(id=>!saved.some(i=>i.id===id)).forEach(id=>fd.append('delete_image_ids',id));if(legacy&&!items.some(i=>i.legacy))fd.append('remove_image','1');items.filter(i=>i.file).forEach(i=>fd.append('images',i.file));return fd},
+ snapshot(){window.ogPriceGallery._original=items.filter(i=>i.id).map(i=>i.id)},
+ count(){return items.length},
+ preview(){return items.map(i=>({url:i.file?URL.createObjectURL(i.file):i.url,temporary:!!i.file}));}
+};
+})();
+</script>
+<script>
+(function(){'use strict';
+const form=document.getElementById('pcMerchantForm');if(!form)return;
+const status=document.getElementById('pcMerchantStatus'),btn=document.getElementById('pcMerchantSaveButton');
+const cancel=document.getElementById('pcMerchantCancelEdit');
+const preview=document.getElementById('pcProductPreview'),previewBody=document.getElementById('pcProductPreviewBody');
+function closePreview(){preview.hidden=true;document.getElementById('pcPreviewConfirm').hidden=false;}
+document.getElementById('pcPreviewClose').addEventListener('click',closePreview);
+form.addEventListener('input',closePreview);document.getElementById('ogProductImage').addEventListener('change',closePreview);
+document.getElementById('pcMerchantPreviewButton').addEventListener('click',()=>{
+ const text=document.getElementById('ogProductMessage').value.trim();const name=text.split(/[,;\n]/)[0].trim();
+ const price=text.match(/(?:\bprice\s*[:=]?\s*|\bR\s*)([\d,]+(?:\.\d{1,2})?)/i);
+ const stock=text.match(/(?:([\d,]+)\s*(?:units?\s*)?in\s*stock|\bstock\s*[:=]?\s*([\d,]+)|\bqty\s*[:=]?\s*([\d,]+))/i);
+ if(!name||!price||!stock){status.textContent='Add a name, price and stock before previewing.';return;}
+ const images=window.ogPriceGallery.preview();previewBody.replaceChildren();
+ const title=document.createElement('h3');title.textContent=name;previewBody.append(title);
+ const info=document.createElement('p');info.textContent='R'+price[1]+' · '+(stock[1]||stock[2]||stock[3])+' in stock · Brand: '+(form.elements.namedItem('brand').value||'Not specified')+' · SKU: '+(form.elements.namedItem('sku_visible').value||'Automatic');previewBody.append(info);
+ const grid=document.createElement('div');grid.className='pc-preview-images';images.forEach((im,index)=>{const img=document.createElement('img');img.src=im.url;img.alt='Product photo '+(index+1);grid.append(img);if(im.temporary)img.addEventListener('load',()=>URL.revokeObjectURL(im.url),{once:true});});previewBody.append(grid);
+ if(!images.length){const p=document.createElement('p');p.textContent='Add at least one image before submitting.';previewBody.append(p);}
+ document.getElementById('pcPreviewConfirm').disabled=!images.length;document.getElementById('pcPreviewConfirm').hidden=false;preview.hidden=false;preview.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+document.getElementById('pcPreviewConfirm').addEventListener('click',()=>form.requestSubmit(document.getElementById('pcMerchantSaveButton')));
+
+if(cancel)cancel.addEventListener('click',()=>{form.reset();form.elements.namedItem('offer_id').value='';form.elements.namedItem('sku').value='';form.elements.namedItem('sku_visible').value='';window.ogPriceGallery.reset();closePreview();document.getElementById('pcMerchantEditorTitle').textContent='Add or update a product';cancel.hidden=true;document.getElementById('ogProductMessage').dispatchEvent(new Event('input',{bubbles:true}));});
+form.addEventListener('submit',async function(e){
+ e.preventDefault();e.stopImmediatePropagation();
+ const text=document.getElementById('ogProductMessage').value.trim();
+ const price=text.match(/(?:\bprice\s*[:=]?\s*|\bR\s*)([\d,]+(?:\.\d{1,2})?)/i);
+ const stock=text.match(/(?:([\d,]+)\s*(?:units?\s*)?in\s*stock|\bstock\s*[:=]?\s*([\d,]+)|\bqty\s*[:=]?\s*([\d,]+))/i);
+ const cost=text.match(/\bcost\s*(?:R\s*)?([\d,]+(?:\.\d{1,2})?)/i);
+ const cat=text.match(/\bcategory\s*[:=]\s*([^,;]+)/i);
+ const name=text.split(/[,;\n]/)[0].trim();
+ if(!name||!price||!stock){status.textContent='Include product name, price and stock. Example: Samsung A15, R3499, 10 in stock';return;}
+ const set=(n,v)=>{const f=form.elements.namedItem(n);if(f)f.value=v;};
+ const money=x=>Number(x.replace(/,/g,''));
+ set('name',name);set('price',money(price[1]).toFixed(2));set('stock',Number((stock[1]||stock[2]||stock[3]).replace(/,/g,'')));
+ set('cost',cost?money(cost[1]).toFixed(2):'0');set('category',cat?cat[1].trim():'Other');
+ if(form.elements.namedItem('sku_visible').value.trim())set('sku',form.elements.namedItem('sku_visible').value.trim());if(!form.elements.namedItem('sku').value)set('sku','OG-'+name.toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,65));
+ if(window.ogPriceGallery.count()<1){status.textContent='Add at least one product image.';return;}
+ const url=document.getElementById('pcSheet')?.dataset.stockSaveUrl||form.getAttribute('action')||'/pricecheck/api/business/offers/';
+ const csrf=form.querySelector('[name=csrfmiddlewaretoken]')?.value;
+ btn.disabled=true;const saveLabel=btn.querySelector('span');if(saveLabel)saveLabel.textContent='Saving product…';status.textContent='Saving product…';
+ try{const r=await fetch(url,{method:'POST',body:(function(){const fd=new FormData(form);fd.delete('images');fd.delete('remove_image');const extra=window.ogPriceGallery.prepare();for(const [k,v] of extra.entries())fd.append(k,v);return fd})(),credentials:'same-origin',headers:{'Accept':'application/json',...(csrf?{'X-CSRFToken':csrf}:{})}});const ct=r.headers.get('content-type')||'';const data=ct.includes('json')?await r.json():{};if(!r.ok||data.success===false||data.error){let msg=data.error||data.detail||'';if(r.status===404)msg='PriceCheck endpoint returned 404. Add path(\"pricecheck/\", include(\"pricecheck.urls\")) to your main urls.py.';else if(r.status===403)msg=msg||'Permission denied. Log in as the business owner and check CSRF/merchant permissions.';else if(!ct.includes('json'))msg='PriceCheck returned a webpage instead of JSON (HTTP '+r.status+'). Check your main urls.py and server logs.';throw Error(msg||('Save failed (HTTP '+r.status+'). Check the server logs.'));}status.textContent='Product saved successfully.';closePreview();form.reset();form.elements.namedItem('offer_id').value='';form.elements.namedItem('sku').value='';form.elements.namedItem('sku_visible').value='';window.ogPriceGallery.reset();document.getElementById('pcMerchantEditorTitle').textContent='Add or update a product';if(cancel)cancel.hidden=true;window.ogPriceGallery.reset();document.getElementById('ogProductMessage').dispatchEvent(new Event('input',{bubbles:true}));const refresh=document.querySelector('[data-pc-merchant-open]');if(refresh)refresh.click();status.textContent='Product saved successfully.';
+ }catch(err){status.textContent=err.message;console.error('PriceCheck save:',err);}finally{btn.disabled=false;const saveLabel=btn.querySelector('span');if(saveLabel)saveLabel.textContent='Save product & images';}
+},true);
+})();
+</script>
+<style>
+#pcMerchantPane .pc-product-preview{margin:14px 0;padding:15px;border:1px solid #a9cdb9;background:#f6fbf8;border-radius:14px}
+#pcMerchantPane .pc-product-preview[hidden]{display:none!important}
+#pcMerchantPane .pc-preview-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#pcMerchantPane .pc-preview-head button{border:1px solid #a9cdb9;border-radius:8px;background:#fff;color:#17624f;padding:7px 10px}
+#pcMerchantPane .pc-preview-images{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:12px}
+#pcMerchantPane .pc-preview-images img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px}
+#pcMerchantPane [data-pc-delete]{color:#a33434;background:#fff1f1;border:1px solid #f1c4c4;border-radius:7px;padding:5px 9px}
+#pcMerchantPane [data-pc-edit],#pcMerchantPane [data-pc-preview-existing]{background:#eaf5ee;color:#17624f;border:1px solid #b9d9c6;border-radius:7px;padding:5px 9px}
+</style>
+
+<style>
+#pcSocialPane .pc-social-card{padding:12px 16px 25px;max-width:750px;margin:auto}#pcSocialPane .pc-social-share,#pcSocialPane .pc-social-inline,.pc-social-inline{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#pcSocialPane button,.pc-social-inline button{cursor:pointer}#pcSocialPane .pc-review{padding:13px 0;border-bottom:1px solid #e3eae5}#pcSocialPane .pc-review strong{color:#17624f}#pcSocialPane #pcSocialStatus{color:#17624f;font-size:13px}#pcSocialPane #pcReviewList{margin:12px 0 18px}#pcSocialPane .pc-social-card{background:#fff;border-radius:14px}.pc-social-inline .pc-market-btn{font-size:12px;padding:7px 10px}
+</style>
+<script>
+/* PriceCheck social: stays inside the existing homepage sheet. */
+(function(){'use strict';
+const root=document.getElementById('pcSheet'), pane=document.getElementById('pcSocialPane');if(!root||!pane)return;
+const body=document.getElementById('pcBody'),tools=root.querySelector('.pc-tools'),footer=root.querySelector('.pc-market-footer');
+const other=['pcActionPane','pcMerchantPane','pcOrdersPane'];let product=null;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const status=document.getElementById('pcSocialStatus');
+const shareUrl=id=>new URL('/?pricecheck_product='+encodeURIComponent(id),location.origin).href;
+function back(){pane.hidden=true;body.hidden=false;tools.hidden=false;if(footer)footer.hidden=false;status.textContent='';}
+async function reviews(){if(!product)return;const list=document.getElementById('pcReviewList');list.textContent='Loading reviews…';try{const r=await fetch('/pricecheck/products/'+encodeURIComponent(product.id)+'/reviews/',{credentials:'same-origin',headers:{Accept:'application/json'}});const d=await r.json();if(!r.ok)throw Error(d.error||'Reviews unavailable');document.getElementById('pcReviewHeading').textContent='★ '+Number(d.average||0).toFixed(1)+' / 5 · '+(d.count||0)+' ratings';list.innerHTML=(d.reviews||[]).length?(d.reviews||[]).map(x=>'<div class="pc-review"><strong>'+esc(x.author)+'</strong> · '+esc(x.rating?('★'.repeat(Number(x.rating))):'Review')+'<p>'+esc(x.comment)+'</p><small>'+esc(x.date)+'</small></div>').join(''):'No reviews yet. Be the first to rate this product.';}catch(e){list.textContent=e.message;}}
+function show(p,mode){if(!p||!p.id)return;product=p;other.forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});body.hidden=true;tools.hidden=true;if(footer)footer.hidden=true;pane.hidden=false;root.classList.add('open');root.setAttribute('aria-hidden','false');document.body.classList.add('pc-open');document.getElementById('pcSocialTitle').textContent=mode==='share'?'Share product':'Product reviews';document.getElementById('pcSocialProduct').innerHTML='<strong>'+esc(p.name)+'</strong><p>'+esc(p.brand||'PriceCheck product')+'</p>';status.textContent='';pane.scrollTop=0;reviews();}
+root.addEventListener('click',e=>{const b=e.target.closest('[data-pc-social]');if(b){e.preventDefault();e.stopPropagation();show(window.pcCurrentProduct?.(),b.dataset.pcSocial);} });
+document.getElementById('pcSocialBack').addEventListener('click',back);
+document.getElementById('pcCopyShare').addEventListener('click',async()=>{if(!product)return;try{await navigator.clipboard.writeText(shareUrl(product.id));status.textContent='Product link copied.';}catch(e){status.textContent='Copy this link: '+shareUrl(product.id);}});
+document.getElementById('pcNativeShare').addEventListener('click',async()=>{if(!product)return;const data={title:product.name,text:'Check this product on OppoGlobe PriceCheck',url:shareUrl(product.id)};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(data.url);status.textContent='Link copied. Share it anywhere.';}}catch(e){if(e.name!=='AbortError')status.textContent='Copy this link: '+data.url;}});
+document.getElementById('pcReviewForm').addEventListener('submit',async e=>{e.preventDefault();if(!product)return;const f=e.currentTarget,btn=f.querySelector('[type=submit]');btn.disabled=true;status.textContent='Submitting…';try{const r=await fetch('/pricecheck/products/'+encodeURIComponent(product.id)+'/reviews/submit/',{method:'POST',credentials:'same-origin',body:new FormData(f),headers:{Accept:'application/json'}});if(r.redirected&&r.url.includes('login'))throw Error('Please sign in to submit a review.');const d=await r.json().catch(()=>({}));if(!r.ok||!d.success)throw Error(d.error||'Could not submit review');status.textContent='Your rating has been saved.';f.reset();await reviews();}catch(err){status.textContent=err.message;}finally{btn.disabled=false;}});
+// A share URL opens the existing homepage PriceCheck card, not a second product page.
+const id=new URLSearchParams(location.search).get('pricecheck_product');if(id&&/^\d+$/.test(id)){
+fetch('/pricecheck/api/products/?id='+encodeURIComponent(id),{credentials:'same-origin'}).then(r=>r.json()).then(d=>{const p=(d.results||[]).find(x=>String(x.id)===String(id));if(!p)throw Error('Product not found');window.pcOpen?.({q:p.name});setTimeout(()=>show(p,'reviews'),350);}).catch(e=>{console.warn('PriceCheck share link:',e);});
+}
+})();
+</script>
+
+<style id="og-home-dark-solid-v2">
+/* Homepage-only solid dark surfaces; light theme stays exactly as authored. */
+html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark{
+ color-scheme:dark;
+ --paper:#0b0e0d;--surface:#151a17;--line:#303b34;--line-soft:#27332b;
+ --ink:#f2f6f3;--ink-soft:#c2d0c6;--ink-faint:#9bab9f;
+ --jade:#49bc92;--jade-deep:#89dfba;--jade-wash:#18382c;
+ --coral-wash:#39241f;--gold-wash:#342d1c;--plum-wash:#2d2637;--sky-wash:#1c303b;
+}
+/* Use a single scope: do not modify independent pages or light-mode styling. */
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) body,
+body:is([data-theme="dark"],.dark){background:#0b0e0d!important;color:#f2f6f3}
+:is(html[data-theme="dark"],html.dark) :is(.shell,.main,.rail-left,.rail-right){color:var(--ink)}
+/* Turn pale component backgrounds into opaque, non-glassy charcoal surfaces. */
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(
+ .rail-card,.post-card,.property-card,.job-card,.edu-card,.ad-card,.app-explain-card,
+ .modal-box,.modal-box-head,.modal-box-body,.modal-box-foot,.pc-sheet,.pc-action-pane,
+ .pc-market-footer,.pc-social-card,.pc-buy-summary,.pc-product-preview,
+ .pc-review,.pc-order-card,.pc-merchant-card,.pc-offer-card,
+ .booking-summary,.payment-choice,.pc-tools,.pc-toolbar,.pc-skel,
+ .site-footer,.footer-wrap,.footer-bottom,
+ .card,.dropdown-menu,.offcanvas,.toast,.accordion-item
+ ){background-color:#151a17!important;color:#f2f6f3;border-color:#303b34}
+/* Light controls and chips inside homepage, including late-injected PriceCheck panels. */
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(
+ input:not([type="checkbox"]):not([type="radio"]),select,textarea,
+ .form-control,.form-select,.pc-market-btn.outline,.pc-action-back,
+ .pc-preview-head button,[data-pc-edit],[data-pc-preview-existing],
+ .pc-sheet-chips button,.pc-sheet-chips a,.pc-action-form input,.pc-action-form textarea,
+ .pc-action-form select,.booking-field input,.booking-field textarea,.booking-field select
+ ){background:#202922!important;color:#f2f6f3!important;border-color:#425147!important;box-shadow:none}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(input,textarea)::placeholder{color:#a3b4a8!important;opacity:1}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(
+ .pc-action-form label,.pc-checkout-hint,.pc-market-unavailable,.pc-disclaimer,
+ .modal-box p,.footer-p,.footer-links a,.pc-review p,.pc-social-card p
+ ){color:#c2d0c6}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(
+ .pc-review strong,.pc-social-card strong,.pc-market-footer a
+ ){color:#89dfba}
+/* Darker overlays, but no blur on the veil or the modal itself. */
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.pc-veil,.modal-overlay,.modal-backdrop){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-veil{background:rgba(0,0,0,.76)!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.pc-sheet,.modal-box,.pc-action-pane,#pcSocialPane .pc-social-card){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 14px 44px rgba(0,0,0,.42)}
+/* Don't repaint images, hero artwork, video frames or branded accent buttons. */
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.pc-skel){background-image:linear-gradient(90deg,#1a211c 25%,#273229 37%,#1a211c 63%)}
+</style>
+
+<style id="og-home-dark-nav-v3">
+/* Scoped to the homepage and activated only by a dark appearance state. */
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .header-area{
+ background:#0b0e0d!important;border-bottom-color:#303b34!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .header-inner{
+ background:#151a17!important;background-image:none!important;border:1px solid #35433a!important;
+ box-shadow:0 8px 28px rgba(0,0,0,.35)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.dropdown-panel,.bottom-nav,.og-edu-menu,.og-nav-menu){
+ background:#151a17!important;background-image:none!important;border-color:#35433a!important;
+ color:#f2f6f3!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ box-shadow:0 12px 28px rgba(0,0,0,.36)!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.brand-word,.icon-btn,.og-edu-trigger,.dropdown-panel a,.dropdown-panel button,.bottom-nav a,.bottom-nav button){color:#edf4ef!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.icon-btn,.og-edu-trigger,.dropdown-panel a,.dropdown-panel button,.bottom-nav a,.bottom-nav button):hover{background:#26392f!important;color:#9de8c7!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.role-chip,.og-nav-explore,.auth-btn-ghost,.msg-owner-chip,.pc-filter-btn,.pc-action-back,.pill-btn.book,.pc-market-btn.outline){background:#203b2e!important;color:#a5efd0!important;border-color:#3c7359!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.auth-btn-solid,.btn-jade,.pc-market-btn:not(.outline),.pc-action-submit){background:#23765a!important;color:#fff!important;border-color:#23765a!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.btn-light,.btn-outline-light,.btn-white,.pc-preview-head button,[data-pc-edit],[data-pc-preview-existing],.pc-sheet-chips button,.pc-sheet-chips a){background:#202922!important;color:#edf4ef!important;border-color:#425147!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.dropdown-divider,.maint-topbar){border-color:#35433a!important;background-color:#151a17!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.dropdown-panel i,.bottom-nav i){color:#9dd8b9}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.header-inner,.dropdown-panel,.bottom-nav) :is(a,button):focus-visible{outline:2px solid #74d9ae;outline-offset:2px}
+/* Preserve visibility and click/pointer-event rules, mobile breakpoints, and brand gradients. */
+</style>
+
+<style id="og-home-dark-education-pricecheck-v4">
+/* Component-scoped, dark-only corrections. Preserve light theme and independent templates. */
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.pc-strip,.og-directory-schools){background:#151a17!important;background-image:none!important;color:#f2f6f3!important;border-color:#35433a!important;box-shadow:0 5px 18px rgba(0,0,0,.22)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-strip :is(h2,.pc-strip-brand){color:#f2f6f3!important;text-shadow:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-strip :is(.pc-strip-link,.pc-strip-icon){color:#9de8c7!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-strip-icon{background:#203b2e!important;border:1px solid #3b654e!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-tile{background:#202922!important;background-image:none!important;color:#f2f6f3!important;border-color:#3c4b40!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-tile:hover,:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-tile:focus-visible{background:#294032!important;border-color:#68b895!important;box-shadow:0 4px 12px rgba(0,0,0,.3)!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-tile-ico{background:#254135!important;color:#9de8c7!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-tile-ico.sky{background:#1b3546!important;color:#8ad5ff!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-tile-ico.coral{background:#462c27!important;color:#ffae92!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-tile-ico.plum{background:#362b49!important;color:#d5b6ff!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-tile-ico.gold{background:#42351e!important;color:#f4ce83!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .og-directory-schools summary{color:#f2f6f3!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .og-directory-schools a{color:#9de8c7!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.og-directory-empty,.og-edu-empty){background:#202922!important;color:#c2d0c6!important;border-color:#415346!important;box-shadow:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.og-edu-live-card,.og-edu-tool,.og-edu-quicklinks button,.og-directory-more){background:#1a221d!important;color:#f2f6f3!important;border-color:#35483b!important;box-shadow:none!important;backdrop-filter:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .og-edu-live-card :is(strong,p){color:#e1eae4!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.og-edu-tool small,.og-directory-note){color:#b5c7b9!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .og-edu-live-card :is(button,a.action){background:#23765a!important;color:#fff!important;border-color:#23765a!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .og-edu-live-card button.outline{background:#203b2e!important;color:#a5efd0!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .og-directory-schools :is(p,summary){text-shadow:none!important}
+</style>
+
+<style id="og-home-dark-education-search-v5">
+/* Dark-only homepage refinements: education discovery and PriceCheck search. */
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationHub{background:#111713!important;background-image:none!important;border-color:#35443a!important;color:#f2f6f3!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationHub :is(.og-edu-heading h1,.og-edu-heading h2,.og-edu-heading p,.og-directory-kicker){color:#edf4ef!important;text-shadow:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationHub .og-edu-heading p{color:#b9c9be!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationHub .og-directory-nav{display:flex;flex-wrap:wrap;align-items:center;gap:9px;min-width:0;background:#171f1a!important;border-color:#35443a!important;box-shadow:none!important;backdrop-filter:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationHub .og-directory-nav a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.35;background:#24352b!important;background-image:none!important;border:1px solid #42614e!important;border-radius:11px;color:#e9f4ec!important;text-shadow:none!important;box-shadow:none!important;backdrop-filter:none!important;padding:10px 13px}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationHub .og-directory-nav a:hover{background:#2c4938!important;border-color:#75bd95!important;color:#b6f2d0!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationHub :is(.og-edu-item,.og-edu-story-group,.og-edu-guide,.og-edu-mark,.og-edu-facts span,.og-edu-story-links button:hover){background:#1b241e!important;background-image:none!important;border-color:#3b4a40!important;color:#eef5ef!important;box-shadow:none!important;backdrop-filter:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationHub :is(.og-edu-item h3,.og-edu-item h3 a,.og-edu-guide h4,.og-edu-story-links button,.og-edu-footer a){color:#f1f6f2!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationHub :is(.og-edu-description,.og-edu-sub,.og-edu-story-desc,.og-edu-guide p,.og-edu-footer){color:#bdcfc2!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-hero .pc-hero-search{background:#171f1a!important;background-image:none!important;border:1px solid #54725c!important;color:#f1f7f2!important;box-shadow:0 6px 18px rgba(0,0,0,.28)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;min-width:0}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-hero .pc-hero-search:focus-within{border-color:#87d5aa!important;box-shadow:0 0 0 3px rgba(94,197,141,.22)!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-hero .pc-hero-search>i{color:#a7e4c1!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-hero .pc-hero-search #pcHeroInput{flex:1 1 auto;width:0;min-width:0;background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;color:#f4faf5!important;-webkit-text-fill-color:#f4faf5!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-hero .pc-hero-search #pcHeroInput::placeholder{color:#c2d4c7!important;opacity:1!important;-webkit-text-fill-color:#c2d4c7!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-hero .pc-search-sep{background:#4b6553!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-hero .pc-filter-btn{background:#2a4635!important;color:#c5f4d7!important;border:1px solid #4d8060!important;box-shadow:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-hero .pc-chips-wrap{background:#123b2f!important;background-image:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-hero :is(.pc-chip,.pc-chip-next){background:#1b3027!important;background-image:none!important;color:#e8f5ec!important;border-color:#4c775b!important;box-shadow:none!important;backdrop-filter:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-hero .pc-chip.active{background:#2a7d56!important;color:white!important;border-color:#70bc8e!important}
+@media(max-width:480px){:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationHub .og-directory-nav a{flex:1 1 100%;justify-content:flex-start}:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-hero .pc-hero-search{gap:8px;padding-left:12px}}
+</style>
+
+<style id="og-home-dark-interaction-v6">
+/* Preserve independent light-theme designs. Only repair dark-mode button states. */
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #oppoglobeNewsHub :is(.og-news-action,.btn-news-tab){background:#202922!important;background-image:none!important;color:#edf4ef!important;border-color:#415346!important;box-shadow:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important;transform:none!important;}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #oppoglobeNewsHub :is(.og-news-action,.btn-news-tab):is(:hover,:focus-visible,:active){background:#294032!important;color:#b7f1d0!important;border-color:#68b895!important;transform:none!important;filter:none!important;box-shadow:none!important;}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #oppoglobeNewsHub .btn-news-tab.active,
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #oppoglobeNewsHub .btn-news-tab.active:is(:hover,:focus-visible,:active){background:#23765a!important;color:#fff!important;border-color:#55ac81!important;}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.x-close,.pc-icon-btn,.og-news-dialog-head button){width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;max-width:40px!important;max-height:40px!important;flex:0 0 40px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;border-radius:50%!important;background:#202922!important;background-image:none!important;color:#edf4ef!important;border:1px solid #425147!important;box-shadow:none!important;filter:none!important;transform:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;line-height:1!important;}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.x-close,.pc-icon-btn,.og-news-dialog-head button):is(:hover,:active,:focus-visible){background:#304639!important;color:#fff!important;border-color:#74c69d!important;transform:none!important;filter:none!important;box-shadow:none!important;}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.x-close,.pc-icon-btn,.og-news-dialog-head button):focus-visible,
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #oppoglobeNewsHub :is(.og-news-action,.btn-news-tab):focus-visible{outline:2px solid #74d9ae!important;outline-offset:2px!important;}
+/* Close controls use existing FontAwesome or CSS-generated glyphs, not a new icon layer. */
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-icon-btn i{font-size:16px!important;line-height:1!important;pointer-events:none;}
+@media (prefers-reduced-motion:reduce){#oppoglobeNewsHub :is(.og-news-action,.btn-news-tab),:is(.x-close,.pc-icon-btn){transition:none!important;}}
+</style>
+
+<style id="og-home-dark-utility-icons-v7">
+/* Homepage-only: protect the mobile Fix it and Car Wash icons from generic
+   dark-navigation button styles. Keep icon geometry constant on press. */
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #mobileBottomNav .bn-tab {
+  background:transparent!important; background-image:none!important;
+  border:0!important; box-shadow:none!important; filter:none!important;
+  transform:none!important; min-width:0;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #mobileBottomNav .bn-tab:is(:hover,:active,:focus-visible) {
+  background:transparent!important; box-shadow:none!important; transform:none!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #mobileBottomNav .bn-tab .bn-icon {
+  box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center;
+  flex:0 0 34px; width:34px; height:34px; min-width:34px; min-height:34px;
+  padding:0; border:0; border-radius:12px; line-height:1;
+  box-shadow:none; filter:none; transform:none!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #mobileBottomNav .bn-tab .bn-icon i {
+  display:inline-block; flex:none; width:auto; height:auto; line-height:1;
+  font-size:18px; font-style:normal; color:inherit;
+  transform:none!important; filter:none!important; text-shadow:none!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #mobileBottomNav .bn-tab.bn-hero .bn-icon {
+  border-radius:50%!important; background:#23765a!important; color:#fff!important;
+  box-shadow:0 2px 7px rgba(0,0,0,.22)!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #mobileBottomNav .bn-tab.bn-hero:is(:hover,:focus-visible,:active) .bn-icon {
+  background:#2b8d6b!important; color:#fff!important; transform:none!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #mobileBottomNav .bn-tab.bn-hero.active .bn-icon {
+  background:#23765a!important; color:#fff!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #mobileBottomNav .bn-tab .bn-label {
+  background:transparent!important; border:0!important; box-shadow:none!important;
+  color:#e9f4ec!important; text-shadow:none!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #mobileBottomNav .bn-tab.active .bn-label {color:#a5efd0!important;}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #carWashQuickWidget {
+  backdrop-filter:none!important; -webkit-backdrop-filter:none!important;
+  filter:none!important; overflow:visible; transform:none!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #carWashQuickWidget .og-wash-avatar {
+  box-sizing:border-box; display:block; width:43px; height:43px;
+  min-width:43px; min-height:43px; max-width:43px; max-height:43px;
+  flex:0 0 43px; object-fit:cover; object-position:center;
+  border-radius:13px; filter:none!important; transform:none!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #carWashQuickWidget .carwash-widget-arrow {
+  box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center;
+  flex-shrink:0; filter:none!important; transform:none!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #carWashQuickWidget .carwash-widget-arrow i {
+  display:inline-block; line-height:1; color:inherit!important;
+  transform:none!important; filter:none!important; text-shadow:none!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .rail-story-link .rail-story-icon {
+  box-sizing:border-box; display:inline-grid; place-items:center;
+  flex:0 0 38px; width:38px; height:38px;
+  background:#203b2e!important; color:#9de8c7!important;
+  filter:none!important; transform:none!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .rail-story-link .rail-story-icon i {
+  color:inherit!important; line-height:1; transform:none!important; filter:none!important;
+}
+@media(max-width:640px){
+ :is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #carWashQuickWidget .og-wash-avatar {
+  width:38px; height:38px; min-width:38px; min-height:38px; max-width:38px; max-height:38px; flex-basis:38px;
+ }
+}
+@media(max-width:999px){
+ :is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .rail-body .rail-story-link .rail-story-icon {
+  width:33px; height:33px; flex-basis:33px;
+ }
+}
+</style>
+<style id="og-dark-clarity-v8">
+/* OppoGlobe v8: scoped dark-mode clarity for header and property controls. */
+:is(html[data-theme="dark"],html.dark) .header-inner,
+body:is([data-theme="dark"],.dark) .header-inner {
+  background:#141b17!important;background-image:none!important;
+  border:1px solid #405346!important;box-shadow:0 8px 24px rgba(0,0,0,.32)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+:is(html[data-theme="dark"],html.dark) .header-inner::before,
+body:is([data-theme="dark"],.dark) .header-inner::before {background:none!important;display:none!important;}
+:is(html[data-theme="dark"],html.dark) :is(.nav-icons,.nav-icons>li,.header-inner .icon-btn,.header-inner .role-chip,.header-inner .og-edu-trigger),
+body:is([data-theme="dark"],.dark) :is(.nav-icons,.nav-icons>li,.header-inner .icon-btn,.header-inner .role-chip,.header-inner .og-edu-trigger){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;text-shadow:none!important;}
+:is(html[data-theme="dark"],html.dark) .header-inner :is(.icon-btn,.og-edu-trigger),
+body:is([data-theme="dark"],.dark) .header-inner :is(.icon-btn,.og-edu-trigger){background:#202b24!important;background-image:none!important;color:#eff8f1!important;border-color:#425a49!important;box-shadow:none!important;}
+:is(html[data-theme="dark"],html.dark) .header-inner :is(.icon-btn,.og-edu-trigger):is(:hover,:active,[aria-expanded="true"]),
+body:is([data-theme="dark"],.dark) .header-inner :is(.icon-btn,.og-edu-trigger):is(:hover,:active,[aria-expanded="true"]){background:#2c4636!important;color:#a8edc6!important;transform:none!important;}
+:is(html[data-theme="dark"],html.dark) :is(.prop-card,.property-card,.prop-body),
+body:is([data-theme="dark"],.dark) :is(.prop-card,.property-card,.prop-body){background:#171e19!important;background-image:none!important;color:#f2f7f3!important;border-color:#3b4b40!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;text-shadow:none!important;}
+:is(html[data-theme="dark"],html.dark) :is(.prop-title,.prop-price,.prop-owner .oname),
+body:is([data-theme="dark"],.dark) :is(.prop-title,.prop-price,.prop-owner .oname){color:#f3f8f4!important;}
+:is(html[data-theme="dark"],html.dark) :is(.prop-loc,.prop-meta,.prop-owner,.prop-rating,.prop-owner .otime),
+body:is([data-theme="dark"],.dark) :is(.prop-loc,.prop-meta,.prop-owner,.prop-rating,.prop-owner .otime){color:#c2d2c7!important;}
+:is(html[data-theme="dark"],html.dark) :is(.prop-overlay-btns .ov-pill,.prop-actions .pill-btn,.prop-card .icon-chip,.prop-card .owner-msg-chip),
+body:is([data-theme="dark"],.dark) :is(.prop-overlay-btns .ov-pill,.prop-actions .pill-btn,.prop-card .icon-chip,.prop-card .owner-msg-chip){background:#26362c!important;background-image:none!important;color:#f0f8f2!important;border:1px solid #4a6552!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;text-shadow:none!important;box-shadow:none!important;opacity:1!important;}
+:is(html[data-theme="dark"],html.dark) :is(.prop-overlay-btns .ov-pill,.prop-actions .pill-btn,.prop-card .icon-chip,.prop-card .owner-msg-chip):is(:hover,:active),
+body:is([data-theme="dark"],.dark) :is(.prop-overlay-btns .ov-pill,.prop-actions .pill-btn,.prop-card .icon-chip,.prop-card .owner-msg-chip):is(:hover,:active){background:#31523e!important;color:#b8f3ce!important;transform:none!important;}
+:is(html[data-theme="dark"],html.dark) .prop-actions .pill-btn.view,
+body:is([data-theme="dark"],.dark) .prop-actions .pill-btn.view{background:#207e5c!important;color:#fff!important;border-color:#2b956d!important;}
+:is(html[data-theme="dark"],html.dark) .prop-overlay-btns .ov-pill:is(.liked,.rated),
+body:is([data-theme="dark"],.dark) .prop-overlay-btns .ov-pill:is(.liked,.rated){background:#3b4930!important;color:#f4dfa0!important;}
+:is(html[data-theme="dark"],html.dark) :is(.prop-actions,.prop-owner),
+body:is([data-theme="dark"],.dark) :is(.prop-actions,.prop-owner){border-color:#3b4b40!important;}
+:is(html[data-theme="dark"],html.dark) :is(.prop-card,.header-inner) button:focus-visible,
+body:is([data-theme="dark"],.dark) :is(.prop-card,.header-inner) button:focus-visible{outline:2px solid #91e6b3!important;outline-offset:2px;}
+
+/* v10: scoped dark-mode clarity for Jump To, PriceCheck and install prompt. */
+:is(html[data-theme="dark"],html.dark) #appsModal .modal-header .btn-close,
+body:is([data-theme="dark"],.dark) #appsModal .modal-header .btn-close {
+  display:grid!important;place-items:center!important;width:38px!important;height:38px!important;
+  min-width:38px!important;min-height:38px!important;margin:0!important;padding:0!important;
+  border-radius:50%!important;border:1px solid #516858!important;
+  background-color:#26352c!important;background-image:none!important;
+  opacity:1!important;filter:none!important;box-shadow:none!important;position:relative!important;
+}
+:is(html[data-theme="dark"],html.dark) #appsModal .modal-header .btn-close::after,
+body:is([data-theme="dark"],.dark) #appsModal .modal-header .btn-close::after {
+  content:"×";color:#f3f8f4;font:normal 27px/1 Arial,sans-serif;position:absolute;inset:0;display:grid;place-items:center;
+}
+:is(html[data-theme="dark"],html.dark) #appsModal .modal-header .btn-close:is(:hover,:focus-visible),
+body:is([data-theme="dark"],.dark) #appsModal .modal-header .btn-close:is(:hover,:focus-visible){background-color:#34513d!important;outline:2px solid #83d6a5;outline-offset:2px}
+:is(html[data-theme="dark"],html.dark) :is(.pc-panel,.pc-panel-head,.pc-tools,.pc-body,.pc-product,.pc-offer,.pc-store,.pc-offer-head,.pc-searchrow,.pc-tabs,.pc-near,.pc-radius select,.pc-product-save-actions,.pc-product-preview),
+body:is([data-theme="dark"],.dark) :is(.pc-panel,.pc-panel-head,.pc-tools,.pc-body,.pc-product,.pc-offer,.pc-store,.pc-offer-head,.pc-searchrow,.pc-tabs,.pc-near,.pc-radius select,.pc-product-save-actions,.pc-product-preview){
+  background:#19221c!important;background-image:none!important;color:#edf6ef!important;border-color:#415748!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;text-shadow:none!important;
+}
+:is(html[data-theme="dark"],html.dark) :is(.pc-product-img,.pc-product-img img,.pc-store-ico),
+body:is([data-theme="dark"],.dark) :is(.pc-product-img,.pc-product-img img,.pc-store-ico){background:#26332a!important;opacity:1!important;filter:none!important}
+:is(html[data-theme="dark"],html.dark) :is(.pc-product-name,.pc-offer-main strong,.pc-store strong,.pc-offer-head strong,.pc-panel-head h3),
+body:is([data-theme="dark"],.dark) :is(.pc-product-name,.pc-offer-main strong,.pc-store strong,.pc-offer-head strong,.pc-panel-head h3){color:#f5faf6!important}
+:is(html[data-theme="dark"],html.dark) :is(.pc-product-brand,.pc-offer-meta,.pc-store span,.pc-disclaimer,.pc-product-price.none),
+body:is([data-theme="dark"],.dark) :is(.pc-product-brand,.pc-offer-meta,.pc-store span,.pc-disclaimer,.pc-product-price.none){color:#bed0c2!important}
+:is(html[data-theme="dark"],html.dark) :is(.pc-searchrow input,.pc-tools input,.pc-tools select,.pc-panel textarea),
+body:is([data-theme="dark"],.dark) :is(.pc-searchrow input,.pc-tools input,.pc-tools select,.pc-panel textarea){color:#f4faf5!important;caret-color:#8ce0ae!important}
+:is(html[data-theme="dark"],html.dark) :is(.pc-searchrow input,.pc-tools input)::placeholder,
+body:is([data-theme="dark"],.dark) :is(.pc-searchrow input,.pc-tools input)::placeholder{color:#b5c9ba!important;opacity:1!important}
+:is(html[data-theme="dark"],html.dark) :is(.pc-product,.pc-offer,.pc-store):is(:hover,:focus-visible),
+body:is([data-theme="dark"],.dark) :is(.pc-product,.pc-offer,.pc-store):is(:hover,:focus-visible){background:#25372b!important;box-shadow:0 0 0 2px #5b956f!important;outline:none}
+:is(html[data-theme="dark"],html.dark) .pc-veil,
+body:is([data-theme="dark"],.dark) .pc-veil{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(0,0,0,.72)!important}
+:is(html[data-theme="dark"],html.dark) .pwa-prompt,
+body:is([data-theme="dark"],.dark) .pwa-prompt{background:#17251c!important;color:#f4faf5!important;border:1px solid #50745a!important;backdrop-filter:none!important;box-shadow:0 8px 28px #0008!important}
+:is(html[data-theme="dark"],html.dark) .pwa-prompt .close-btn,
+body:is([data-theme="dark"],.dark) .pwa-prompt .close-btn{width:32px!important;height:32px!important;min-width:32px!important;display:grid!important;place-items:center!important;background:#304b37!important;color:white!important;font-size:15px!important;border:1px solid #63866b!important;opacity:1!important}
+@media(max-width:480px){.pwa-prompt{width:calc(100vw - 24px);max-width:400px;border-radius:16px!important;justify-content:space-between;line-height:1.4}.pwa-prompt span{min-width:0;flex:1}}
+
+/* v12: PriceCheck merchant composer - dark theme only. */
+:is(html[data-theme="dark"],html.dark) #pcMerchantPane,
+body:is([data-theme="dark"],.dark) #pcMerchantPane {color:#edf6ef!important}
+:is(html[data-theme="dark"],html.dark) #pcMerchantForm :is(.og-composer-box,.og-product-photo-field,.pc-merchant-extras,.pc-product-save-actions,.pc-product-preview,.pc-preview-head),
+body:is([data-theme="dark"],.dark) #pcMerchantForm :is(.og-composer-box,.og-product-photo-field,.pc-merchant-extras,.pc-product-save-actions,.pc-product-preview,.pc-preview-head){background:#19231d!important;background-image:none!important;color:#eef7f0!important;border-color:#405647!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;text-shadow:none!important}
+:is(html[data-theme="dark"],html.dark) #pcMerchantForm :is(.og-composer-hint,.og-composer-toolbar span,.og-product-photo-field p,.pc-product-save-actions small),
+body:is([data-theme="dark"],.dark) #pcMerchantForm :is(.og-composer-hint,.og-composer-toolbar span,.og-product-photo-field p,.pc-product-save-actions small){color:#c4d8ca!important;opacity:1!important}
+:is(html[data-theme="dark"],html.dark) #pcMerchantForm :is(.og-composer-hint strong,.og-product-photo-field label,.pc-merchant-extras label,.pc-preview-head strong),
+body:is([data-theme="dark"],.dark) #pcMerchantForm :is(.og-composer-hint strong,.og-product-photo-field label,.pc-merchant-extras label,.pc-preview-head strong){color:#f3faf5!important}
+:is(html[data-theme="dark"],html.dark) #pcMerchantForm :is(#ogProductMessage,#ogProductImage,.pc-merchant-extras input),
+body:is([data-theme="dark"],.dark) #pcMerchantForm :is(#ogProductMessage,#ogProductImage,.pc-merchant-extras input){background:#111b15!important;color:#f2faf4!important;border:1px solid #435b49!important;box-shadow:none!important;filter:none!important;opacity:1!important;color-scheme:dark}
+:is(html[data-theme="dark"],html.dark) #pcMerchantForm #ogProductMessage::placeholder,
+body:is([data-theme="dark"],.dark) #pcMerchantForm #ogProductMessage::placeholder{color:#aebfb3!important;opacity:1!important}
+:is(html[data-theme="dark"],html.dark) #pcMerchantForm .og-composer-box:focus-within,
+body:is([data-theme="dark"],.dark) #pcMerchantForm .og-composer-box:focus-within{border-color:#79c99a!important;box-shadow:0 0 0 2px #376d49!important}
+:is(html[data-theme="dark"],html.dark) #pcMerchantForm .og-composer-chips span,
+body:is([data-theme="dark"],.dark) #pcMerchantForm .og-composer-chips span{background:#203b2b!important;color:#bdf2cc!important;border-color:#426c50!important;filter:none!important;opacity:1!important}
+:is(html[data-theme="dark"],html.dark) #pcMerchantForm .og-composer-chips span.missing,
+body:is([data-theme="dark"],.dark) #pcMerchantForm .og-composer-chips span.missing{background:#3b301d!important;color:#ffe0a3!important;border-color:#8c6a35!important}
+:is(html[data-theme="dark"],html.dark) #pcMerchantForm :is(.og-gallery-item,.og-product-gallery .og-gallery-item),
+body:is([data-theme="dark"],.dark) #pcMerchantForm :is(.og-gallery-item,.og-product-gallery .og-gallery-item){background:#202c23!important;color:#eef7f0!important;border-color:#4b6350!important;backdrop-filter:none!important;filter:none!important;box-shadow:none!important}
+:is(html[data-theme="dark"],html.dark) #pcMerchantForm .og-gallery-item.main,
+body:is([data-theme="dark"],.dark) #pcMerchantForm .og-gallery-item.main{border-color:#81d7a3!important}
+:is(html[data-theme="dark"],html.dark) #pcMerchantForm .og-gallery-item :is(button,.og-gallery-tag),
+body:is([data-theme="dark"],.dark) #pcMerchantForm .og-gallery-item :is(button,.og-gallery-tag){background:#304b37!important;color:#f3faf5!important;border-color:#55765b!important;opacity:1!important;filter:none!important}
+:is(html[data-theme="dark"],html.dark) #pcMerchantForm .og-gallery-item img,
+body:is([data-theme="dark"],.dark) #pcMerchantForm .og-gallery-item img{filter:none!important;opacity:1!important}
+:is(html[data-theme="dark"],html.dark) #pcMerchantForm :is(#pcMerchantPreviewButton,#pcPreviewClose),
+body:is([data-theme="dark"],.dark) #pcMerchantForm :is(#pcMerchantPreviewButton,#pcPreviewClose){background:#2a4231!important;color:#e8f8ec!important;border:1px solid #598363!important;filter:none!important;box-shadow:none!important}
+:is(html[data-theme="dark"],html.dark) #pcMerchantForm :is(#pcMerchantSaveButton,#pcPreviewConfirm,.og-composer-send),
+body:is([data-theme="dark"],.dark) #pcMerchantForm :is(#pcMerchantSaveButton,#pcPreviewConfirm,.og-composer-send){background:#176b4b!important;color:#fff!important;filter:none!important;opacity:1!important}
+:is(html[data-theme="dark"],html.dark) #pcMerchantForm button:focus-visible,
+body:is([data-theme="dark"],.dark) #pcMerchantForm button:focus-visible{outline:2px solid #a3e8ba!important;outline-offset:2px}
+
+/* Education dropdown: solid dark surfaces, no white/frosted story cards.
+   Deliberately scoped to the menu; light mode stays unchanged. */
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationMenu{
+  background:#131c17!important;background-image:none!important;color:#f1f7f2!important;
+  border-color:#3b5141!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  filter:none!important;opacity:1!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationMenu .og-edu-story-group{
+  background:#1c2920!important;background-image:none!important;color:#eef7f0!important;
+  border:1px solid #405745!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;opacity:1!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationMenu :is(.og-edu-mega-head strong,.og-edu-story-links button,.og-edu-story-links button span){
+  color:#f1f8f2!important;opacity:1!important;text-shadow:none!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationMenu :is(.og-edu-mega-head p,.og-edu-story-desc){
+  color:#c3d4c7!important;opacity:1!important;filter:none!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationMenu .og-edu-story-links button{
+  background:#1c2920!important;border:1px solid transparent!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationMenu .og-edu-story-links button:is(:hover,:focus-visible){
+  background:#304738!important;border-color:#658f70!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationMenu .og-edu-story-links button>i:first-child{
+  color:#86dba7!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationMenu .og-edu-link-arrow{
+  color:#b9d9c3!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationMenu .og-edu-story-photo{
+  background:#25382b!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationMenu .og-edu-story-photo img{
+  filter:none!important;opacity:1!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationMenu .og-edu-menu-foot{
+  border-color:#3d5143!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationMenu .og-edu-menu-foot button.secondary,
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #ogEducationMenu .og-edu-mega-head .og-edu-trigger{
+  background:#2b4233!important;color:#e8f6eb!important;border-color:#577c60!important;
+}
+</style>
+<style id="og-navbar-minimal-v13">
+/* Restrained navigation styling; keep menus and their contents unchanged. */
+.header-inner .nav-icons{box-shadow:none!important;}
+.header-inner .nav-icons > li:first-child .icon-btn,
+.header-inner .nav-icons .icon-btn,
+.header-inner .nav-icons .og-edu-trigger{
+  background:transparent!important;background-image:none!important;
+  border-color:transparent!important;box-shadow:none!important;
+  transform:none!important;text-shadow:none!important;
+  transition:color .16s ease,background-color .16s ease!important;
+}
+.header-inner .nav-icons .icon-btn:hover,
+.header-inner .nav-icons .og-edu-trigger:hover{
+  background:rgba(31,111,92,.07)!important;
+  color:var(--jade,#1f6f5c)!important;
+  box-shadow:none!important;transform:none!important;
+}
+.header-inner .nav-icons .og-edu-trigger[aria-expanded="true"]{
+  background:rgba(31,111,92,.07)!important;
+  color:var(--jade,#1f6f5c)!important;
+  box-shadow:none!important;
+}
+.header-inner .nav-icons .role-chip{box-shadow:none!important;}
+:is(html[data-theme="dark"],html.dark) .header-inner .nav-icons,
+body:is([data-theme="dark"],.dark) .header-inner .nav-icons{
+  background:#1b241e!important;border-color:#344439!important;box-shadow:none!important;
+}
+:is(html[data-theme="dark"],html.dark) .header-inner .nav-icons :is(.icon-btn,.og-edu-trigger),
+body:is([data-theme="dark"],.dark) .header-inner .nav-icons :is(.icon-btn,.og-edu-trigger){
+  background:transparent!important;background-image:none!important;
+  border-color:transparent!important;box-shadow:none!important;
+  color:#c4d0c7!important;transform:none!important;
+}
+:is(html[data-theme="dark"],html.dark) .header-inner .nav-icons :is(.icon-btn,.og-edu-trigger):hover,
+:is(html[data-theme="dark"],html.dark) .header-inner .nav-icons .og-edu-trigger[aria-expanded="true"],
+body:is([data-theme="dark"],.dark) .header-inner .nav-icons :is(.icon-btn,.og-edu-trigger):hover,
+body:is([data-theme="dark"],.dark) .header-inner .nav-icons .og-edu-trigger[aria-expanded="true"]{
+  background:#243229!important;color:#b4dec2!important;
+  border-color:transparent!important;box-shadow:none!important;transform:none!important;
+}
+:is(html[data-theme="dark"],html.dark) .header-inner .nav-icons .role-chip,
+body:is([data-theme="dark"],.dark) .header-inner .nav-icons .role-chip{
+  background:transparent!important;color:#aebfb3!important;
+  border-color:transparent!important;box-shadow:none!important;
+}
+</style>
+<style id="og-education-all-dark-v14">
+/* Education category views: dark surfaces without frosted overlays. */
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(#educationTab,#ogEducationHub) :is(.edu-discovery,.edu-card,.edu-no-image-panel,.og-edu-item,.og-edu-guide,.og-directory-card,.og-directory-schools,.og-directory-stats>a,.og-edu-live-card,.og-edu-tool){background:#1a241e!important;background-image:none!important;color:#edf5ef!important;border-color:#3b5141!important;box-shadow:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;opacity:1!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(#educationTab,#ogEducationHub) :is(.edu-discovery-title,.edu-card-title,.edu-no-image-copy h4,.og-edu-item h3,.og-edu-item h3 a,.og-directory-card h3,.og-directory-card h3 a,.og-edu-guide h4,.edu-group-head .name){color:#f1f7f2!important;text-shadow:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(#educationTab,#ogEducationHub) :is(.edu-discovery-sub,.edu-card-sub,.edu-card-desc,.edu-card-meta,.edu-no-image-copy p,.og-edu-description,.og-directory-description,.og-directory-note,.og-edu-guide p,.og-edu-footer,.og-directory-card-foot>span){color:#bfd0c3!important;opacity:1!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #educationTab .edu-discovery::after{display:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #educationTab :is(.edu-chip,.edu-search-wrap input,.edu-no-image-prompt,.edu-share-btn,.edu-group-head .count){background:#253329!important;background-image:none!important;border-color:#415a49!important;color:#e0efe3!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #educationTab .edu-search-wrap input::placeholder{color:#b6c9bb!important;opacity:1}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #educationTab .edu-chip .edu-chip-icon{background:#314638!important;color:#a8e6bf!important;box-shadow:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #educationTab .edu-chip:is(:hover,:focus-visible){background:#304536!important;border-color:#76ad86!important;color:#fff!important;transform:none!important;box-shadow:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #educationTab .edu-chip.active{background:#176449!important;border-color:#6bb78a!important;color:#fff!important;box-shadow:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #educationTab .edu-chip.active .edu-chip-icon{background:#237b58!important;color:#fff!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #educationTab :is(.edu-card,.og-edu-item):hover{border-color:#6ca980!important;box-shadow:none!important;transform:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #educationTab :is(.edu-card-meta,.og-edu-footer,.og-directory-card-foot){border-color:#3c5142!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #educationTab :is(.edu-no-image-icon,.edu-group-head .badge-icon){background:#294434!important;color:#9be3b4!important;border-color:#456b50!important;box-shadow:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #educationTab .edu-no-image-panel::before,:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #educationTab .edu-no-image-panel::after{display:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #educationTab :is(.edu-go-btn,.og-edu-item .og-edu-action){background:#206c50!important;color:#fff!important;border-color:#206c50!important;filter:none!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(#educationTab,#ogEducationHub) :is(a,button,input){-webkit-tap-highlight-color:transparent}
+@media(max-width:640px){#educationTab .edu-filter-row{display:flex!important;overflow-x:auto!important;overscroll-behavior-x:contain;gap:8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}#educationTab .edu-filter-row .edu-chip{flex:0 0 88px;min-width:88px;scroll-snap-align:start;min-height:58px}#educationTab .edu-search-wrap input{min-height:44px}}
+</style>
 </body>
 </html>

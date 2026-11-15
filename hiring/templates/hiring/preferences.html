@@ -1,920 +1,474 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notification Preferences - JobPortal</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-    <style>
-        .header-area {
-            background-color: #fff;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 999;
-        }
-        .main-nav {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 15px 0;
-        }
-        .logo img {
-            max-height: 40px;
-        }
+<script id="og-unified-theme-boot">(function(){try{var p=localStorage.getItem('og_home_appearance_choice')||'light';var dark=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.setAttribute('data-og-theme',dark?'dark':'light');document.documentElement.setAttribute('data-theme',dark?'dark':'light');document.documentElement.style.colorScheme=dark?'dark':'light';}catch(e){}})();</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Notification Preferences - OppoGlobe</title>
+{% load api_utils %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   OPPOGLOBE DESIGN SYSTEM — shared base (identical on every page)
+   ============================================================ */
+:root{
+  --ink:#16241F; --ink-soft:#5B6660; --ink-faint:#8B958F;
+  --paper:#F6F7F5; --surface:#FFFFFF; --line:#E4E7E2; --line-soft:#EEF0ED;
+  --jade:#1F6F5C; --jade-deep:#154F41; --jade-wash:#E7F1EC;
+  --coral:#FF6B4A; --coral-deep:#E24E2F; --coral-wash:#FFEAE3;
+  --gold:#E8A93B; --gold-wash:#FBF0DA;
+  --plum:#7A5AA3; --plum-wash:#F1EBF9;
+  --sky:#2E8BC0; --sky-wash:#E7F3FA;
+  --danger:#D64545; --success:#2C9A5B;
+  --coral-ink:#E24E2F; --plum-ink:#7A5AA3; --sky-ink:#2E8BC0; --gold-ink:#9c7719;
+  --radius-xs:8px; --radius-sm:12px; --radius-md:16px; --radius-lg:22px; --radius-pill:999px;
+  --shadow-sm:0 1px 3px rgba(22,36,31,.06), 0 1px 2px rgba(22,36,31,.04);
+  --shadow-md:0 8px 24px rgba(22,36,31,.08);
+  --shadow-lg:0 20px 48px rgba(22,36,31,.14);
+  --font-display:'Fraunces', Georgia, serif;
+  --font-body:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono:'JetBrains Mono', 'SF Mono', monospace;
+  --ease:cubic-bezier(.34,1.2,.4,1);
+  --header-h:64px; --bottom-nav-h:66px; --safe-b:env(safe-area-inset-bottom, 0px);
+}
+html[data-og-theme="dark"],html[data-theme="dark"]{
+  --paper:#101714; --surface:#19221e; --line:#34433b; --line-soft:#2a3730;
+  --ink:#edf4ef; --ink-soft:#bdc9c0; --ink-faint:#a0b2a6;
+  --jade-wash:#254438; --jade-deep:#8dd5b7;
+  --plum-wash:#352942; --gold-wash:#3c3321; --sky-wash:#1e3541; --coral-wash:#42281f;
+  --coral-ink:#ff9a80; --plum-ink:#c9aef0; --sky-ink:#77c3ea; --gold-ink:#f2c46e;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.35); --shadow-md:0 8px 24px rgba(0,0,0,.4); --shadow-lg:0 20px 48px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth; -webkit-text-size-adjust:100%; overflow-x:hidden; width:100%;}
+body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-body); font-size:16px; line-height:1.5; padding-top:var(--header-h); min-height:100vh; overflow-x:hidden; width:100%;}
+a{color:inherit; text-decoration:none;}
+img{max-width:100%; display:block;}
+button{font-family:inherit; cursor:pointer;}
+:focus-visible{outline:2.5px solid var(--jade); outline-offset:2px; border-radius:6px;}
+h1,h2,h3,h4,h5,h6{font-family:var(--font-display); margin:0; letter-spacing:-.01em;}
 
-        .desktop-sidebar {
-            width: 250px;
-            background: white;
-            height: calc(100vh - 80px);
-            position: fixed;
-            top: 80px;
-            left: 0;
-            padding: 20px;
-            border-right: 1px solid #eee;
-            box-shadow: 2px 0 5px rgba(0,0,0,0.05);
-            overflow-y: auto;
-        }
+/* HEADER */
+.header-area{position:fixed; inset:0 0 auto 0; height:var(--header-h); background:var(--surface); border-bottom:1px solid var(--line); z-index:3000; display:flex; align-items:center;}
+.header-inner{width:100%; max-width:1400px; margin:0 auto; min-width:0; padding:0 clamp(10px,3vw,24px); display:flex; align-items:center; justify-content:space-between; gap:clamp(4px,1.5vw,10px); position:relative;}
+.brand{display:flex; align-items:center; gap:9px; flex-shrink:0; min-width:0;}
+.brand-mark{width:34px; height:34px; border-radius:10px; flex-shrink:0; background:linear-gradient(135deg,#1F6F5C,#154F41); display:flex; align-items:center; justify-content:center; color:#fff; font-family:var(--font-display); font-weight:700; font-size:17px;}
+.brand-word{font-family:var(--font-display); font-weight:600; font-size:clamp(15px,4vw,20px); color:var(--ink); white-space:nowrap;}
+.nav-icons{display:flex; align-items:center; gap:clamp(1px,1vw,4px); list-style:none; margin:0; padding:0; min-width:0;}
+.nav-icons > li{flex-shrink:0;}
+.icon-btn{position:relative; width:40px; height:40px; border-radius:var(--radius-pill); display:flex; align-items:center; justify-content:center; color:var(--ink-soft); font-size:17px; border:none; background:transparent; transition:background .15s,color .15s;}
+.icon-btn:hover{background:var(--jade-wash); color:var(--jade-deep);}
+.role-chip{font-size:11px; font-weight:600; padding:4px 11px; border-radius:var(--radius-pill); background:var(--jade-wash); color:var(--jade-deep); white-space:nowrap; display:inline-flex; align-items:center; gap:6px;}
+.role-chip.biz{background:var(--plum-wash); color:var(--plum-ink);}
+.avatar-btn{width:36px; height:36px; border-radius:50%; border:none; position:relative; background:linear-gradient(135deg,var(--coral),var(--gold)); color:#fff; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center;}
+.status-dot{position:absolute; bottom:-1px; right:-1px; width:10px; height:10px; border-radius:50%; background:var(--success); border:2px solid var(--surface);}
+.rel{position:relative; flex-shrink:0;}
+.dropdown-panel{position:absolute; top:calc(100% + 10px); right:0; width:220px; max-width:calc(100vw - 20px); background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-lg); padding:6px; opacity:0; visibility:hidden; transform:translateY(6px) scale(.98); transition:opacity .16s var(--ease),visibility .16s var(--ease),transform .16s var(--ease); transform-origin:top right; pointer-events:none; z-index:9999;}
+.dropdown-panel.show{opacity:1; visibility:visible; pointer-events:auto; transform:none;}
+.dropdown-panel a,.dropdown-panel button{display:flex; align-items:center; gap:10px; width:100%; text-align:left; border:none; background:none; padding:9px 10px; border-radius:var(--radius-sm); font-size:13.5px; color:var(--ink);}
+.dropdown-panel a:hover,.dropdown-panel button:hover{background:var(--paper);}
+.dropdown-panel i{width:18px; color:var(--ink-faint); text-align:center;}
+.dropdown-divider{height:1px; background:var(--line-soft); margin:5px 6px;}
+@media (max-width:560px){ .header-inner{padding:0 8px;} .role-chip{display:none;} .icon-btn{width:34px; height:34px; font-size:14.5px;} .avatar-btn{width:30px; height:30px; font-size:12px;} .brand-word{font-size:15px;} }
+@media (max-width:420px){ .brand-word{display:none;} .nav-icons{gap:0;} .icon-btn{width:32px; height:32px; font-size:14px;} .dropdown-panel{width:min(220px,calc(100vw - 16px));} }
 
-        .desktop-sidebar a {
-            display: block;
-            padding: 12px 10px;
-            color: #333;
-            text-decoration: none;
-            margin-bottom: 8px;
-            border-radius: 8px;
-            font-weight: 500;
-            transition: all 0.3s;
-        }
+/* LAYOUT + RAIL */
+.shell{max-width:1200px; margin:0 auto; padding:16px clamp(10px,2.5vw,20px) calc(var(--bottom-nav-h) + 24px); display:grid; grid-template-columns:minmax(0,1fr); gap:16px;}
+@media (min-width:960px){ .shell{grid-template-columns:220px minmax(0,1fr); padding-bottom:24px;} }
+@media (min-width:1220px){ .shell{grid-template-columns:220px minmax(0,1fr) 240px;} }
+.rail-left{min-width:0;} .rail-right{min-width:0; display:none;}
+@media (min-width:1220px){ .rail-right{display:block;} }
+.main{min-width:0; width:100%;}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-sm); min-width:0;}
+.card-pad{padding:18px;}
+.card-title{font-family:var(--font-display); font-weight:600; font-size:16px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--ink); flex-wrap:wrap;}
+.card-title .t{display:flex; align-items:center; gap:9px;}
+.card-title i{color:var(--coral); font-size:14px;}
+.stack{display:flex; flex-direction:column; gap:12px;}
+.rail-toggle{display:flex; align-items:center; gap:8px; width:100%; padding:11px 14px; margin-bottom:10px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-sm); font-weight:600; font-size:13.5px; color:var(--ink); box-shadow:var(--shadow-sm);}
+.rail-toggle i{color:var(--coral);}
+@media (min-width:960px){ .rail-toggle{display:none;} }
+.rail-overlay{position:fixed; inset:0; background:rgba(22,36,31,.4); z-index:3500; display:none;}
+.rail-overlay.active{display:block;}
+.rail-body{display:flex; flex-direction:column; gap:12px;}
+.rail-mobile-head{display:none;}
+@media (max-width:959px){
+  .rail-body{position:fixed; top:0; left:0; transform:translateX(-110%); width:min(272px,84vw); max-width:calc(100vw - 40px); height:100vh; height:100dvh; z-index:3501; background:var(--surface); padding:12px 16px 16px; overflow-y:auto; transition:transform .24s ease; box-shadow:6px 0 40px rgba(0,0,0,.15);}
+  .rail-body.open{transform:translateX(0);}
+  .rail-mobile-head{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; color:var(--ink);}
+  .rail-close{width:42px; height:42px; display:grid; place-items:center; border:1px solid var(--line); border-radius:12px; background:var(--paper); color:var(--ink); font-size:18px;}
+  body.rail-is-open{overflow:hidden;}
+}
+.quick-btn{display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border:none; border-radius:var(--radius-sm); background:var(--paper); color:var(--ink); font-weight:500; font-size:13.5px; text-align:left; transition:background .15s,transform .15s;}
+.quick-btn:hover{transform:translateX(2px); background:var(--jade-wash);}
+.quick-btn i{width:18px; color:var(--jade); text-align:center;}
+.quick-btn.active{background:var(--jade); color:#fff;}
+.quick-btn.active i{color:#fff;}
 
-        .desktop-sidebar a:hover,
-        .desktop-sidebar a.active {
-            background-color: rgba(255, 88, 158, 0.1);
-            color: #ff589e;
-        }
+/* BUTTONS */
+.btn-pill{display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:9px 18px; border-radius:var(--radius-pill); border:none; font-weight:600; font-size:13px; transition:transform .15s,opacity .15s,background .15s; min-height:38px; text-align:center;}
+.btn-pill:active{transform:scale(.97);}
+.btn-white{background:#fff; color:#154F41;} .btn-white:hover{opacity:.92;}
+.btn-ghost-light{background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.28);} .btn-ghost-light:hover{background:rgba(255,255,255,.24);}
+.btn-jade{background:var(--jade); color:#fff;} .btn-jade:hover{background:#154F41; color:#fff;}
+html[data-og-theme="dark"] .btn-jade:hover{background:#2a8a73;}
+.btn-outline{background:transparent; border:1.5px solid var(--line); color:var(--ink-soft);} .btn-outline:hover{border-color:var(--jade); color:var(--jade-deep);}
 
-        @media (max-width: 991px) {
-            .desktop-sidebar {
-                display: none;
-            }
-        }
+/* TOAST */
+.toast-stack{position:fixed; top:calc(var(--header-h) + 8px); right:12px; z-index:11000; max-width:calc(100vw - 24px); display:flex; flex-direction:column; gap:6px;}
+.toast-item{min-width:220px; max-width:340px; padding:11px 13px; border-radius:var(--radius-sm); box-shadow:var(--shadow-lg); color:#fff; font-size:12.5px; display:flex; align-items:center; gap:9px; animation:slidein .2s var(--ease); background:#1F6F5C;}
+.toast-item.error{background:#D64545;} .toast-item.info{background:#2E8BC0;}
+.toast-item button{background:none; border:none; color:rgba(255,255,255,.85); margin-left:auto; font-size:16px;}
+@keyframes slidein{from{transform:translateX(30px); opacity:0;} to{transform:none; opacity:1;}}
 
-        @media (min-width: 992px) {
-            body {
-                padding-left: 270px !important;
-            }
-        }
+/* MOBILE BOTTOM NAV */
+.bottom-nav{position:fixed; left:10px; right:10px; bottom:calc(8px + var(--safe-b)); height:var(--bottom-nav-h); z-index:1400; background:var(--surface); border:1px solid var(--line); border-radius:22px; box-shadow:0 6px 22px rgba(0,0,0,.14); display:grid; grid-auto-flow:column; grid-auto-columns:1fr; align-items:center; isolation:isolate; overflow:hidden;}
+@media (min-width:960px){ .bottom-nav{display:none;} }
+.bn-item{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; color:var(--ink-faint); font-size:9.5px; height:100%; font-weight:600; min-width:0; border-radius:14px; padding:6px 2px; transition:background .15s,color .15s;}
+.bn-item i{font-size:18px;}
+.bn-item:hover,.bn-item.active{background:var(--jade-wash); color:var(--jade-deep);}
 
-        .mobile-bottom-nav {
-            display: none;
-        }
+/* THEME TOGGLE */
+.og-global-theme-toggle{position:fixed; right:16px; bottom:16px; z-index:9000; display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:50%; border:1px solid var(--line); background:var(--surface); color:var(--ink); box-shadow:var(--shadow-sm); cursor:pointer; font:600 18px/1 system-ui; opacity:.92;}
+.og-global-theme-toggle:hover,.og-global-theme-toggle:focus-visible{opacity:1; outline:2px solid var(--jade); outline-offset:2px;}
+@media (max-width:959px){ .og-global-theme-toggle{right:12px; bottom:calc(var(--bottom-nav-h) + 20px + var(--safe-b)); width:36px; height:36px; font-size:16px;} }
+@media (prefers-reduced-motion:reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
 
-        @media (max-width: 991px) {
-            .mobile-bottom-nav {
-                display: flex;
-                position: fixed;
-                bottom: 0;
-                left: 0;
-                right: 0;
-                height: 65px;
-                background: white;
-                border-top: 1px solid #ddd;
-                justify-content: space-around;
-                align-items: center;
-                z-index: 9999;
-                padding-bottom: env(safe-area-inset-bottom);
-            }
-            .mobile-bottom-nav a {
-                text-align: center;
-                color: #333;
-                font-size: 14px;
-                text-decoration: none;
-                flex: 1;
-                padding: 10px 5px;
-            }
-            .mobile-bottom-nav i {
-                font-size: 20px;
-                display: block;
-                margin-bottom: 3px;
-            }
-            .mobile-bottom-nav a.active {
-                color: #ff589e;
-            }
-        }
+/* ============================================================
+   PAGE-SPECIFIC: PREFERENCES
+   ============================================================ */
+.main-col{max-width:820px; margin:0 auto; width:100%;}
+.page-hero{background:linear-gradient(135deg,var(--jade),#154F41); color:#fff; border-radius:var(--radius-md); padding:24px clamp(16px,4vw,30px); margin-bottom:16px; display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; box-shadow:var(--shadow-md);}
+.page-hero.biz{background:linear-gradient(135deg,var(--plum),#5a3f80);}
+.page-hero h1{font-size:clamp(20px,3.2vw,26px); font-weight:600; display:flex; align-items:center; gap:10px;}
+.page-hero p{font-size:13px; opacity:.88; margin:5px 0 0; max-width:480px;}
+.hero-actions{display:flex; gap:8px; flex-wrap:wrap;}
+.type-badge{display:inline-flex; align-items:center; gap:6px; padding:3px 12px; border-radius:99px; background:rgba(255,255,255,.18); color:#fff; font-size:11px; font-weight:700; margin-top:8px;}
 
-        body {
-            padding-top: 80px;
-            background-color: #f8f9fa;
-            padding-bottom: 80px;
-        }
+.pref-card{margin-bottom:14px; overflow:hidden;}
+.pref-head{display:flex; align-items:center; gap:14px; padding:16px 18px; border-bottom:1px solid var(--line-soft);}
+.pref-icon{width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:16px; flex-shrink:0;}
+.pi-sky{background:linear-gradient(135deg,var(--sky),#1c6a94);} .pi-green{background:linear-gradient(135deg,var(--success),#1e7a48);}
+.pi-gold{background:linear-gradient(135deg,var(--gold),#c98a1f);} .pi-jade{background:linear-gradient(135deg,var(--jade),#154F41);}
+.pi-plum{background:linear-gradient(135deg,var(--plum),#5c4180);}
+.pref-head h5{font-family:var(--font-display); font-size:16px; font-weight:600;}
+.pref-head p{font-size:12px; color:var(--ink-soft); margin:2px 0 0;}
+.pref-item{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 18px; border-bottom:1px solid var(--line-soft); cursor:pointer; transition:background .15s;}
+.pref-item:last-child{border-bottom:none;}
+.pref-item:hover{background:var(--paper);}
+.pref-text{min-width:0;}
+.pref-text strong{display:block; font-size:13.5px; font-weight:600;}
+.pref-text small{display:block; font-size:12px; color:var(--ink-faint); margin-top:2px; line-height:1.45;}
 
-        .nav-icons {
-            display: flex;
-            list-style: none;
-            gap: 20px;
-            align-items: center;
-            margin: 0;
-            padding: 0;
-        }
+.switch{position:relative; width:46px; height:26px; flex-shrink:0;}
+.switch input{position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; z-index:2;}
+.switch .track{position:absolute; inset:0; border-radius:99px; background:var(--line); transition:background .2s;}
+.switch .track::after{content:''; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .2s var(--ease);}
+.switch input:checked + .track{background:var(--jade);}
+.switch input:checked + .track::after{transform:translateX(20px);}
+.switch input:focus-visible + .track{outline:2.5px solid var(--jade); outline-offset:2px;}
 
-        .nav-icons a {
-            font-size: 20px;
-            color: #555;
-            transition: 0.2s;
-            text-decoration: none;
-        }
-
-        .nav-icons a:hover {
-            color: #ff589e;
-            transform: translateY(-2px);
-        }
-
-        .profile-dropdown {
-            position: relative;
-        }
-
-        .profile-avatar-small {
-            width: 35px;
-            height: 35px;
-            background: linear-gradient(135deg, #ff589e 0%, #ff136f 100%);
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .profile-menu {
-            position: absolute;
-            top: 50px;
-            right: 0;
-            width: 220px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
-            padding: 10px 0;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(10px);
-            transition: all 0.25s ease;
-            z-index: 1000;
-        }
-
-        .profile-menu.show {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0px);
-        }
-
-        .profile-menu a {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 20px;
-            color: #444;
-            text-decoration: none;
-            transition: 0.2s;
-        }
-
-        .profile-menu a:hover {
-            background: #f5f7fa;
-            color: #ff589e;
-        }
-
-        .profile-divider {
-            height: 1px;
-            background: #eee;
-            margin: 8px 0;
-        }
-
-        .three-dot-menu {
-            position: relative;
-            cursor: pointer;
-        }
-
-        .three-dot-menu i {
-            font-size: 22px;
-            color: #555;
-            padding: 8px;
-            border-radius: 50%;
-            transition: all 0.3s ease;
-        }
-
-        .three-dot-menu i:hover {
-            background-color: #f0f0f0;
-            color: #ff589e;
-        }
-
-        .three-dot-menu .menu-content {
-            position: absolute;
-            right: 0;
-            top: 45px;
-            background: #fff;
-            width: 200px;
-            padding: 8px 0;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(-10px);
-            transition: all 0.3s ease;
-            z-index: 1000;
-        }
-
-        .three-dot-menu:hover .menu-content {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
-        }
-
-        .three-dot-menu .menu-content a {
-            display: flex;
-            align-items: center;
-            padding: 10px 15px;
-            text-decoration: none;
-            color: #444;
-            transition: all 0.2s ease;
-            border: none;
-            background: none;
-            width: 100%;
-        }
-
-        .three-dot-menu .menu-content a:hover {
-            background: rgba(255, 88, 158, 0.1);
-            color: #ff589e;
-        }
-
-        .three-dot-menu .menu-content a i {
-            margin-right: 10px;
-            font-size: 16px;
-            width: 16px;
-            text-align: center;
-            padding: 0;
-            background: none;
-        }
-
-        .preferences-card {
-            border: none;
-            border-radius: 15px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: transform 0.3s ease;
-        }
-        .preferences-card:hover {
-            transform: translateY(-2px);
-        }
-        .preference-section {
-            border-left: 4px solid #007bff;
-            padding: 25px;
-            margin-bottom: 20px;
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-        .preference-item {
-            padding: 15px 0;
-            border-bottom: 1px solid #f0f0f0;
-        }
-        .preference-item:last-child {
-            border-bottom: none;
-        }
-        .form-check-input:checked {
-            background-color: #ff589e;
-            border-color: #ff589e;
-        }
-        .form-check-input:focus {
-            border-color: #ff589e;
-            box-shadow: 0 0 0 0.2rem rgba(255, 88, 158, 0.25);
-        }
-        .section-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-right: 15px;
-        }
-        .icon-primary {
-            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
-            color: white;
-        }
-        .icon-success {
-            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
-            color: white;
-        }
-        .icon-warning {
-            background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
-            color: white;
-        }
-        .icon-info {
-            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
-            color: white;
-        }
-        
-        .user-type-badge {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.875rem;
-            font-weight: 600;
-            margin-left: 10px;
-        }
-        .badge-applicant {
-            background-color: #e8f5e8;
-            color: #2e7d32;
-        }
-        .badge-business {
-            background-color: #e3f2fd;
-            color: #1565c0;
-        }
-        
-        .business-only {
-            display: none;
-        }
-        .applicant-only {
-            display: none;
-        }
-    </style>
+.business-only,.applicant-only{display:none;}
+.save-bar{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:20px 0 6px;}
+.tip-text{font-size:12.5px; color:var(--ink-soft); line-height:1.6; margin:0;}
+@media (max-width:560px){ .hero-actions{width:100%;} .hero-actions .btn-pill{flex:1;} .save-bar .btn-pill{flex:1;} .pref-item{padding:13px 14px;} .pref-head{padding:14px;} }
+</style>
 </head>
 <body>
-    {% load api_utils %}
-    {% api_js_functions %}
-    <!-- Top Navigation -->
-    <header class="header-area">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <nav class="main-nav">
-                        <a href="/" class="logo">
-                            <img src="/static/images/logo.png" alt="JobPortal" style="max-height: 40px;">
-                        </a>
+{% api_js_functions %}
 
-                        <!-- Top Right Icons -->
-                        <ul class="nav-icons">
-                            <li>
-                                <a href="/" title="Home">
-                                    <i class="fas fa-home"></i>
-                                </a>
-                            </li>
-
-                            <li>
-                                <a href="/#job-listings" title="Browse Jobs">
-                                    <i class="fas fa-search"></i>
-                                </a>
-                            </li>
-
-                            {% if user.is_authenticated %}
-                            <li>
-                                <a href="/dashboard" title="Dashboard">
-                                    <i class="fas fa-th-large"></i>
-                                </a>
-                            </li>
-
-                            <!-- Profile Dropdown Icon -->
-                            <li class="profile-dropdown">
-                                <div class="profile-avatar-small" onclick="toggleProfileDropdown()">
-                                    {{ user.username|first|upper }}
-                                </div>
-
-                                <div class="profile-menu" id="profileMenu">
-                                    <a href="/profile/"><i class="fas fa-user"></i> Profile</a>
-                                    <a href="/applications/"><i class="fas fa-file-alt"></i> Applications</a>
-                                    <div class="profile-divider"></div>
-
-                                    <a href="/alerts/"><i class="fas fa-bell"></i> Alerts</a>
-                                    <a href="/preferences/"><i class="fas fa-cog"></i> Preferences</a>
-
-                                    <div class="profile-divider"></div>
-
-                                    <a href="/logout/"><i class="fas fa-sign-out-alt"></i> Logout</a>
-                                </div>
-                            </li>
-                            <li>
-                              <a href="/messaging/">
-                                <i class="fas fa-comment-dots"></i>
-                              </a>
-                            </li>  
-                            <li>
-                                <div class="three-dot-menu">
-                                    <i class="bi bi-three-dots-vertical"></i>
-                                    <div class="menu-content">
-                                        <a href="/profile/skills/"><i class="fas fa-cogs"></i> Skills</a>
-                                        <a href="/profile/employment/"><i class="fas fa-briefcase"></i> Employment</a>
-                                        <a href="/profile/education/"><i class="fas fa-graduation-cap"></i> Education</a>
-                                        <a href="/profile/documents/"><i class="fas fa-file-upload"></i> Documents</a>
-                                    </div>
-                                </div>
-                            </li>
-
-                            {% else %}
-                            <li>
-                                <a href="#" onclick="showLogin()" title="Login">
-                                    <i class="fas fa-sign-in-alt"></i>
-                                </a>
-                            </li>
-
-                            <li>
-                                <a href="#" onclick="showSignup()" title="Sign Up">
-                                    <i class="fas fa-user-plus"></i>
-                                </a>
-                            </li>
-                            {% endif %}
-                        </ul>
-                    </nav>
-                </div>
-            </div>
+<!-- ===== HEADER ===== -->
+<header class="header-area">
+  <div class="header-inner">
+    <a href="/" class="brand"><span class="brand-mark">O</span><span class="brand-word">OppoGlobe</span></a>
+    <ul class="nav-icons">
+      <li><a href="/" class="icon-btn" title="Home"><i class="fas fa-house"></i></a></li>
+      <li><a href="/#job-listings" class="icon-btn" title="Browse jobs"><i class="fas fa-magnifying-glass"></i></a></li>
+      {% if user.is_authenticated %}
+      <li><span class="role-chip" id="headerRoleChip"><i class="fas fa-user"></i> You</span></li>
+      <li><a href="/dashboard" class="icon-btn" title="Dashboard"><i class="fas fa-th-large"></i></a></li>
+      <li><a href="/messaging/" class="icon-btn" title="Messages"><i class="fas fa-comment-dots"></i></a></li>
+      <li class="rel">
+        <button class="avatar-btn" type="button" aria-label="Account menu" onclick="toggleDropdown('profileMenu')">{{ user.username|first|upper }}<span class="status-dot"></span></button>
+        <div class="dropdown-panel" id="profileMenu">
+          <a href="/profile/"><i class="fas fa-user"></i> Profile</a>
+          <a href="/applications/"><i class="fas fa-file-lines"></i> Applications</a>
+          <div class="dropdown-divider"></div>
+          <a href="/alerts/"><i class="fas fa-bell"></i> Alerts</a>
+          <a href="/preferences/"><i class="fas fa-gear"></i> Preferences</a>
+          <div class="dropdown-divider"></div>
+          <a href="/logout/"><i class="fas fa-arrow-right-from-bracket"></i> Log out</a>
         </div>
-    </header>
-
-    <!-- Desktop Sidebar -->
-    <div class="desktop-sidebar">
-        <a href="/profile/"><i class="fas fa-user"></i> My Profile</a>
-        <a href="/applications/"><i class="fas fa-file-alt"></i> Applications</a>
-        <a href="/profile/skills/"><i class="fas fa-cogs"></i> Skills</a>
-        <a href="/profile/education/"><i class="fas fa-graduation-cap"></i> Education</a>
-        <a href="/profile/employment/"><i class="fas fa-briefcase"></i> Employment</a>
-        <a href="/profile/documents/"><i class="fas fa-file-upload"></i> Documents</a>
-        <a href="/alerts/"><i class="fas fa-bell"></i> Alerts</a>
-        <a href="/preferences/" class="active"><i class="fas fa-cog"></i> Preferences</a>
-    </div>
-
-    <!-- Main Content -->
-    <div class="container mt-4">
-        <div class="row">
-            <div class="col-12">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <div>
-                        <h1><i class="fas fa-cog me-2 text-primary"></i>Notification Preferences</h1>
-                        <p class="text-muted mb-0" id="userTypeIndicator">
-                            Loading your preferences...
-                        </p>
-                    </div>
-                    <div class="d-flex gap-2">
-                        <button class="btn btn-outline-secondary btn-sm" onclick="resetToDefaults()">
-                            <i class="fas fa-undo me-1"></i>Reset to Defaults
-                        </button>
-                        <button class="btn btn-primary btn-sm" onclick="savePreferences()">
-                            <i class="fas fa-save me-1"></i>Save Changes
-                        </button>
-                    </div>
-                </div>
-
-                <p class="text-muted mb-4" id="preferencesDescription">
-                    Manage how and when you receive notifications from JobPortal.
-                </p>
-
-                <!-- Notification Channels - FOR BOTH USER TYPES -->
-                <div class="card preferences-card mb-4">
-                    <div class="card-header bg-transparent">
-                        <div class="d-flex align-items-center">
-                            <div class="section-icon icon-primary">
-                                <i class="fas fa-bell"></i>
-                            </div>
-                            <div>
-                                <h5 class="mb-1">Notification Channels</h5>
-                                <p class="text-muted mb-0">Choose how you want to receive notifications</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <div class="preference-section">
-                            <div class="preference-item">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="emailNotifications">
-                                    <label class="form-check-label" for="emailNotifications">
-                                        <strong>Email Notifications</strong>
-                                        <p class="text-muted mb-0 small">Receive notifications via email</p>
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="preference-item">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="inAppNotifications">
-                                    <label class="form-check-label" for="inAppNotifications">
-                                        <strong>In-App Notifications</strong>
-                                        <p class="text-muted mb-0 small">See notifications when you're logged in</p>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- FOR APPLICANTS ONLY -->
-                <div class="card preferences-card mb-4 applicant-only">
-                    <div class="card-header bg-transparent">
-                        <div class="d-flex align-items-center">
-                            <div class="section-icon icon-success">
-                                <i class="fas fa-file-alt"></i>
-                            </div>
-                            <div>
-                                <h5 class="mb-1">Application Updates</h5>
-                                <p class="text-muted mb-0">Stay informed about your job applications</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <div class="preference-section">
-                            <div class="preference-item">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="applicationUpdates">
-                                    <label class="form-check-label" for="applicationUpdates">
-                                        <strong>Application Status Changes</strong>
-                                        <p class="text-muted mb-0 small">Get notified when your application status changes</p>
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="preference-item">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="interviewInvites">
-                                    <label class="form-check-label" for="interviewInvites">
-                                        <strong>Interview Invitations</strong>
-                                        <p class="text-muted mb-0 small">Receive notifications for interview requests</p>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- FOR APPLICANTS ONLY -->
-                <div class="card preferences-card mb-4 applicant-only">
-                    <div class="card-header bg-transparent">
-                        <div class="d-flex align-items-center">
-                            <div class="section-icon icon-warning">
-                                <i class="fas fa-briefcase"></i>
-                            </div>
-                            <div>
-                                <h5 class="mb-1">Job Alerts</h5>
-                                <p class="text-muted mb-0">Get notified about new job opportunities</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <div class="preference-section">
-                            <div class="preference-item">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="jobAlerts">
-                                    <label class="form-check-label" for="jobAlerts">
-                                        <strong>Matching Job Opportunities</strong>
-                                        <p class="text-muted mb-0 small">Receive alerts for jobs matching your profile</p>
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="preference-item">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="savedSearchAlerts">
-                                    <label class="form-check-label" for="savedSearchAlerts">
-                                        <strong>Saved Search Alerts</strong>
-                                        <p class="text-muted mb-0 small">Get notified when new jobs match your saved searches</p>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- FOR BUSINESS USERS ONLY -->
-                <div class="card preferences-card mb-4 business-only">
-                    <div class="card-header bg-transparent">
-                        <div class="d-flex align-items-center">
-                            <div class="section-icon icon-success">
-                                <i class="fas fa-users"></i>
-                            </div>
-                            <div>
-                                <h5 class="mb-1">Candidate & Application Alerts</h5>
-                                <p class="text-muted mb-0">Stay updated on your job postings and candidates</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <div class="preference-section">
-                            <div class="preference-item">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="newApplications">
-                                    <label class="form-check-label" for="newApplications">
-                                        <strong>New Applications</strong>
-                                        <p class="text-muted mb-0 small">Get notified when someone applies to your jobs</p>
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="preference-item">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="jobExpiryAlerts">
-                                    <label class="form-check-label" for="jobExpiryAlerts">
-                                        <strong>Job Expiry Alerts</strong>
-                                        <p class="text-muted mb-0 small">Receive alerts when your job postings are about to expire</p>
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="preference-item">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="candidateUpdates">
-                                    <label class="form-check-label" for="candidateUpdates">
-                                        <strong>Candidate Profile Updates</strong>
-                                        <p class="text-muted mb-0 small">Get notified when applicants update their profiles</p>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- FOR BOTH USER TYPES -->
-                <div class="card preferences-card mb-4">
-                    <div class="card-header bg-transparent">
-                        <div class="d-flex align-items-center">
-                            <div class="section-icon icon-info">
-                                <i class="fas fa-user"></i>
-                            </div>
-                            <div>
-                                <h5 class="mb-1">Profile & Account</h5>
-                                <p class="text-muted mb-0">Notifications about your profile and account</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <div class="preference-section">
-                            <div class="preference-item">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="profileReminders">
-                                    <label class="form-check-label" for="profileReminders">
-                                        <strong>Profile Completion Reminders</strong>
-                                        <p class="text-muted mb-0 small">Get reminders to complete your profile</p>
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="preference-item">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="accountSecurity">
-                                    <label class="form-check-label" for="accountSecurity">
-                                        <strong>Account Security Alerts</strong>
-                                        <p class="text-muted mb-0 small">Important notifications about your account security</p>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- FOR BOTH USER TYPES -->
-                <div class="card preferences-card mb-4">
-                    <div class="card-header bg-transparent">
-                        <div class="d-flex align-items-center">
-                            <div class="section-icon" style="background: linear-gradient(135deg, #6f42c1 0%, #563d7c 100%); color: white;">
-                                <i class="fas fa-bullhorn"></i>
-                            </div>
-                            <div>
-                                <h5 class="mb-1">Marketing & Promotional</h5>
-                                <p class="text-muted mb-0">Optional communications from JobPortal</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <div class="preference-section">
-                            <div class="preference-item">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="marketingEmails">
-                                    <label class="form-check-label" for="marketingEmails">
-                                        <strong>Marketing Emails</strong>
-                                        <p class="text-muted mb-0 small">Receive promotional emails and special offers</p>
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="preference-item">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="systemMaintenance">
-                                    <label class="form-check-label" for="systemMaintenance">
-                                        <strong>System Maintenance Alerts</strong>
-                                        <p class="text-muted mb-0 small">Notifications about platform maintenance and updates</p>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Save Button -->
-                <div class="text-center mt-4">
-                    <button class="btn btn-primary btn-lg" onclick="savePreferences()">
-                        <i class="fas fa-save me-2"></i>Save All Preferences
-                    </button>
-                    <button class="btn btn-outline-secondary btn-lg ms-2" onclick="resetToDefaults()">
-                        <i class="fas fa-undo me-2"></i>Reset to Defaults
-                    </button>
-                </div>
-            </div>
+      </li>
+      <li class="rel">
+        <button class="icon-btn" type="button" aria-label="More" onclick="toggleDropdown('moreMenu')"><i class="fas fa-ellipsis-vertical"></i></button>
+        <div class="dropdown-panel" id="moreMenu">
+          <a href="/profile/skills/"><i class="fas fa-gears"></i> Skills</a>
+          <a href="/profile/employment/"><i class="fas fa-briefcase"></i> Employment</a>
+          <a href="/profile/education/"><i class="fas fa-graduation-cap"></i> Education</a>
+          <a href="/profile/documents/"><i class="fas fa-file-arrow-up"></i> Documents</a>
         </div>
+      </li>
+      {% else %}
+      <li><a href="#" onclick="showLogin()" class="icon-btn" title="Login"><i class="fas fa-right-to-bracket"></i></a></li>
+      <li><a href="#" onclick="showSignup()" class="icon-btn" title="Sign up"><i class="fas fa-user-plus"></i></a></li>
+      {% endif %}
+    </ul>
+  </div>
+</header>
+
+<div class="rail-overlay" id="railOverlay" onclick="closeRail()"></div>
+
+<div class="shell">
+  <!-- ===== LEFT RAIL ===== -->
+  <div class="rail-left">
+    <button type="button" class="rail-toggle" aria-controls="railBody" aria-expanded="false" onclick="toggleRail()"><i class="fas fa-bars"></i> Account sections</button>
+    <div class="rail-body" id="railBody" aria-label="Account sections">
+      <div class="rail-mobile-head"><strong>Account sections</strong><button type="button" class="rail-close" aria-label="Close" onclick="closeRail()"><i class="fas fa-xmark"></i></button></div>
+      <div class="card card-pad">
+        <div class="card-title" style="margin-bottom:8px;"><span class="t"><i class="fas fa-compass"></i>Account</span></div>
+        <div class="stack" style="gap:6px;">
+          <a class="quick-btn" href="/profile/"><i class="fas fa-user"></i>My profile</a>
+          <a class="quick-btn" href="/applications/"><i class="fas fa-file-lines"></i>Applications</a>
+          <a class="quick-btn" href="/profile/skills/"><i class="fas fa-gears"></i>Skills</a>
+          <a class="quick-btn" href="/profile/education/"><i class="fas fa-graduation-cap"></i>Education</a>
+          <a class="quick-btn" href="/profile/employment/"><i class="fas fa-briefcase"></i>Employment</a>
+          <a class="quick-btn" href="/profile/documents/"><i class="fas fa-file-arrow-up"></i>Documents</a>
+          <a class="quick-btn" href="/alerts/"><i class="fas fa-bell"></i>Alerts</a>
+          <a class="quick-btn active" href="/preferences/"><i class="fas fa-gear"></i>Preferences</a>
+        </div>
+      </div>
     </div>
+  </div>
 
-    <!-- Mobile Bottom Navbar -->
-    <div class="mobile-bottom-nav">
-        <a href="/"><i class="fas fa-home"></i>Home</a>
-        <a href="/dashboard"><i class="fas fa-tachometer-alt"></i>Dashboard</a>
-        <a href="/applications/"><i class="fas fa-file-alt"></i>Jobs</a>
-        <a href="/preferences/" class="active"><i class="fas fa-cog"></i>Prefs</a>
+  <!-- ===== MAIN ===== -->
+  <div class="main">
+    <div class="main-col">
+      <div class="page-hero" id="pageHero">
+        <div>
+          <h1><i class="fas fa-sliders"></i>Notification preferences</h1>
+          <p id="preferencesDescription">Manage how and when you receive notifications from OppoGlobe.</p>
+          <span class="type-badge" id="userTypeIndicator"><i class="fas fa-circle-notch fa-spin"></i> Loading your preferences…</span>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn-pill btn-ghost-light" onclick="resetToDefaults()"><i class="fas fa-rotate-left"></i> Reset</button>
+          <button type="button" class="btn-pill btn-white" onclick="savePreferences()"><i class="fas fa-floppy-disk"></i> Save changes</button>
+        </div>
+      </div>
+
+      <!-- Channels (both) -->
+      <div class="card pref-card">
+        <div class="pref-head"><div class="pref-icon pi-sky"><i class="fas fa-bell"></i></div><div><h5>Notification channels</h5><p>Choose how you want to receive notifications</p></div></div>
+        <label class="pref-item"><span class="pref-text"><strong>Email notifications</strong><small>Receive notifications via email</small></span><span class="switch"><input type="checkbox" id="emailNotifications"><span class="track"></span></span></label>
+        <label class="pref-item"><span class="pref-text"><strong>In-app notifications</strong><small>See notifications when you're logged in</small></span><span class="switch"><input type="checkbox" id="inAppNotifications"><span class="track"></span></span></label>
+      </div>
+
+      <!-- Applicants -->
+      <div class="card pref-card applicant-only">
+        <div class="pref-head"><div class="pref-icon pi-green"><i class="fas fa-file-lines"></i></div><div><h5>Application updates</h5><p>Stay informed about your job applications</p></div></div>
+        <label class="pref-item"><span class="pref-text"><strong>Application status changes</strong><small>Get notified when your application status changes</small></span><span class="switch"><input type="checkbox" id="applicationUpdates"><span class="track"></span></span></label>
+        <label class="pref-item"><span class="pref-text"><strong>Interview invitations</strong><small>Receive notifications for interview requests</small></span><span class="switch"><input type="checkbox" id="interviewInvites"><span class="track"></span></span></label>
+      </div>
+      <div class="card pref-card applicant-only">
+        <div class="pref-head"><div class="pref-icon pi-gold"><i class="fas fa-briefcase"></i></div><div><h5>Job alerts</h5><p>Get notified about new job opportunities</p></div></div>
+        <label class="pref-item"><span class="pref-text"><strong>Matching job opportunities</strong><small>Receive alerts for jobs matching your profile</small></span><span class="switch"><input type="checkbox" id="jobAlerts"><span class="track"></span></span></label>
+        <label class="pref-item"><span class="pref-text"><strong>Saved search alerts</strong><small>Get notified when new jobs match your saved searches</small></span><span class="switch"><input type="checkbox" id="savedSearchAlerts"><span class="track"></span></span></label>
+      </div>
+
+      <!-- Business -->
+      <div class="card pref-card business-only">
+        <div class="pref-head"><div class="pref-icon pi-green"><i class="fas fa-users"></i></div><div><h5>Candidate &amp; application alerts</h5><p>Stay updated on your job postings and candidates</p></div></div>
+        <label class="pref-item"><span class="pref-text"><strong>New applications</strong><small>Get notified when someone applies to your jobs</small></span><span class="switch"><input type="checkbox" id="newApplications"><span class="track"></span></span></label>
+        <label class="pref-item"><span class="pref-text"><strong>Job expiry alerts</strong><small>Receive alerts when your job postings are about to expire</small></span><span class="switch"><input type="checkbox" id="jobExpiryAlerts"><span class="track"></span></span></label>
+        <label class="pref-item"><span class="pref-text"><strong>Candidate profile updates</strong><small>Get notified when applicants update their profiles</small></span><span class="switch"><input type="checkbox" id="candidateUpdates"><span class="track"></span></span></label>
+      </div>
+
+      <!-- Profile & account (both) -->
+      <div class="card pref-card">
+        <div class="pref-head"><div class="pref-icon pi-jade"><i class="fas fa-user"></i></div><div><h5>Profile &amp; account</h5><p>Notifications about your profile and account</p></div></div>
+        <label class="pref-item"><span class="pref-text"><strong>Profile completion reminders</strong><small>Get reminders to complete your profile</small></span><span class="switch"><input type="checkbox" id="profileReminders"><span class="track"></span></span></label>
+        <label class="pref-item"><span class="pref-text"><strong>Account security alerts</strong><small>Important notifications about your account security</small></span><span class="switch"><input type="checkbox" id="accountSecurity"><span class="track"></span></span></label>
+      </div>
+
+      <!-- Marketing (both) -->
+      <div class="card pref-card">
+        <div class="pref-head"><div class="pref-icon pi-plum"><i class="fas fa-bullhorn"></i></div><div><h5>Marketing &amp; promotional</h5><p>Optional communications from OppoGlobe</p></div></div>
+        <label class="pref-item"><span class="pref-text"><strong>Marketing emails</strong><small>Receive promotional emails and special offers</small></span><span class="switch"><input type="checkbox" id="marketingEmails"><span class="track"></span></span></label>
+        <label class="pref-item"><span class="pref-text"><strong>System maintenance alerts</strong><small>Notifications about platform maintenance and updates</small></span><span class="switch"><input type="checkbox" id="systemMaintenance"><span class="track"></span></span></label>
+      </div>
+
+      <div class="save-bar">
+        <button type="button" class="btn-pill btn-jade" onclick="savePreferences()"><i class="fas fa-floppy-disk"></i> Save all preferences</button>
+        <button type="button" class="btn-pill btn-outline" onclick="resetToDefaults()"><i class="fas fa-rotate-left"></i> Reset to defaults</button>
+      </div>
     </div>
+  </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        let currentUserType = '';
-        let currentPreferences = {};
+  <!-- ===== RIGHT RAIL ===== -->
+  <div class="rail-right">
+    <div class="card card-pad">
+      <div class="card-title" style="margin-bottom:8px;"><span class="t"><i class="fas fa-lightbulb"></i>Tip</span></div>
+      <p class="tip-text">Keep account security alerts switched on. They tell you straight away about sign-ins and password changes.</p>
+    </div>
+  </div>
+</div>
 
-        // Navigation functions
-        function toggleProfileDropdown() {
-            document.getElementById("profileMenu").classList.toggle("show");
-        }
+<!-- ===== MOBILE BOTTOM NAV ===== -->
+<nav class="bottom-nav" aria-label="Mobile navigation">
+  <a href="/" class="bn-item"><i class="fas fa-house"></i><span>Home</span></a>
+  <a href="/dashboard" class="bn-item"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
+  <a href="/applications/" class="bn-item"><i class="fas fa-file-lines"></i><span>Jobs</span></a>
+  <a href="/preferences/" class="bn-item active"><i class="fas fa-gear"></i><span>Prefs</span></a>
+</nav>
 
-        document.addEventListener("click", function(e) {
-            const menu = document.getElementById("profileMenu");
-            const avatar = document.querySelector(".profile-avatar-small");
-            if (avatar && menu && !avatar.contains(e.target) && !menu.contains(e.target)) {
-                menu.classList.remove("show");
-            }
-        });
+<div class="toast-stack" id="toastStack"></div>
 
-        // Load preferences when page loads
-        document.addEventListener('DOMContentLoaded', function() {
-            loadPreferences();
-        });
+<script>
+let currentUserType = '';
+let currentPreferences = {};
 
-        async function loadPreferences() {
-            try {
-                const response = await fetch('/api/notifications/preferences/');
-                const data = await response.json();
-                
-                if (data.success) {
-                    currentUserType = data.user_type;
-                    currentPreferences = data.preferences;
-                    updateUIForUserType();
-                    populatePreferencesForm(data.preferences);
-                    showToast('Preferences loaded successfully!', 'success');
-                } else {
-                    throw new Error(data.error || 'Failed to load preferences');
-                }
-            } catch (error) {
-                console.error('Error loading preferences:', error);
-                showToast('Error loading preferences. Using defaults.', 'error');
-                loadDefaultPreferences();
-            }
-        }
+/* ===== UI UTILITIES ===== */
+function toggleDropdown(id){
+  const menu=document.getElementById(id); if(!menu) return;
+  const open=!menu.classList.contains('show');
+  document.querySelectorAll('.dropdown-panel').forEach(m=>m.classList.remove('show'));
+  if(open) menu.classList.add('show');
+}
+document.addEventListener('click',e=>{ if(!e.target.closest('.rel')) document.querySelectorAll('.dropdown-panel').forEach(m=>m.classList.remove('show')); });
+function setRailOpen(open){
+  const rail=document.getElementById('railBody'), overlay=document.getElementById('railOverlay'), toggle=document.querySelector('.rail-toggle');
+  if(!rail||!overlay) return;
+  open=Boolean(open && window.matchMedia('(max-width:959px)').matches);
+  rail.classList.toggle('open',open); overlay.classList.toggle('active',open);
+  toggle?.setAttribute('aria-expanded',String(open)); document.body.classList.toggle('rail-is-open',open);
+}
+function toggleRail(){ setRailOpen(!document.getElementById('railBody')?.classList.contains('open')); }
+function closeRail(){ setRailOpen(false); }
+window.addEventListener('resize',()=>{ if(window.innerWidth>=960) closeRail(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeRail(); });
 
-        function updateUIForUserType() {
-            const userTypeIndicator = document.getElementById('userTypeIndicator');
-            const description = document.getElementById('preferencesDescription');
-            
-            if (currentUserType === 'applicant') {
-                userTypeIndicator.innerHTML = 'Applicant Account <span class="user-type-badge badge-applicant">Applicant</span>';
-                description.textContent = 'Manage how and when you receive notifications about your job applications and opportunities.';
-                
-                // Show applicant sections, hide business sections
-                document.querySelectorAll('.applicant-only').forEach(el => el.style.display = 'block');
-                document.querySelectorAll('.business-only').forEach(el => el.style.display = 'none');
-                
-            } else if (currentUserType === 'business') {
-                userTypeIndicator.innerHTML = 'Business Account <span class="user-type-badge badge-business">Business</span>';
-                description.textContent = 'Manage how and when you receive notifications about your job postings and candidates.';
-                
-                // Show business sections, hide applicant sections
-                document.querySelectorAll('.business-only').forEach(el => el.style.display = 'block');
-                document.querySelectorAll('.applicant-only').forEach(el => el.style.display = 'none');
-            }
-        }
+function escapeHtml(v){ return String(v==null?'':v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;"); }
+function showToast(message,type){
+  const stack=document.getElementById('toastStack'); if(!stack) return;
+  const icons={success:'fa-circle-check',error:'fa-circle-exclamation',info:'fa-circle-info'};
+  const el=document.createElement('div'); el.className='toast-item '+(type||'info');
+  el.innerHTML=`<i class="fas ${icons[type]||icons.info}"></i><span>${escapeHtml(message)}</span><button type="button" onclick="this.parentElement.remove()">&times;</button>`;
+  stack.appendChild(el); setTimeout(()=>el.remove(),4500);
+}
+function getCSRFToken(){ const m=document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/); return m?decodeURIComponent(m[1]):null; }
+function showLogin(){ window.location.href='/?showLogin=true'; }
+function showSignup(){ window.location.href='/?showSignup=true'; }
 
-        function populatePreferencesForm(preferences) {
-            // Common preferences for both user types
-            document.getElementById('emailNotifications').checked = preferences.email_notifications !== false;
-            document.getElementById('inAppNotifications').checked = preferences.in_app_notifications !== false;
-            document.getElementById('profileReminders').checked = preferences.profile_reminders !== false;
-            document.getElementById('accountSecurity').checked = preferences.account_security !== false;
-            document.getElementById('marketingEmails').checked = preferences.marketing_emails || false;
-            document.getElementById('systemMaintenance').checked = preferences.system_maintenance !== false;
+/* ===== PREFERENCES ===== */
+document.addEventListener('DOMContentLoaded',loadPreferences);
 
-            if (currentUserType === 'applicant') {
-                // Applicant-specific preferences
-                document.getElementById('applicationUpdates').checked = preferences.application_updates !== false;
-                document.getElementById('interviewInvites').checked = preferences.interview_invites !== false;
-                document.getElementById('jobAlerts').checked = preferences.job_alerts !== false;
-                document.getElementById('savedSearchAlerts').checked = preferences.saved_search_alerts !== false;
-            } else if (currentUserType === 'business') {
-                // Business-specific preferences
-                document.getElementById('newApplications').checked = preferences.new_applications !== false;
-                document.getElementById('jobExpiryAlerts').checked = preferences.job_expiry_alerts !== false;
-                document.getElementById('candidateUpdates').checked = preferences.candidate_updates !== false;
-            }
-        }
+async function loadPreferences(){
+  try{
+    const response=await fetch('/api/notifications/preferences/');
+    const data=await response.json();
+    if(data.success){
+      currentUserType=data.user_type; currentPreferences=data.preferences;
+      updateUIForUserType(); populatePreferencesForm(data.preferences);
+    }else throw new Error(data.error||'Failed to load preferences');
+  }catch(error){
+    console.error('Error loading preferences:',error);
+    showToast('Error loading preferences. Using defaults.','error');
+    document.getElementById('userTypeIndicator').innerHTML='<i class="fas fa-triangle-exclamation"></i> Defaults loaded';
+    loadDefaultPreferences();
+  }
+}
 
-        function getFormData() {
-            const baseData = {
-                email_notifications: document.getElementById('emailNotifications').checked,
-                in_app_notifications: document.getElementById('inAppNotifications').checked,
-                profile_reminders: document.getElementById('profileReminders').checked,
-                account_security: document.getElementById('accountSecurity').checked,
-                marketing_emails: document.getElementById('marketingEmails').checked,
-                system_maintenance: document.getElementById('systemMaintenance').checked
-            };
+function updateUIForUserType(){
+  const indicator=document.getElementById('userTypeIndicator'), desc=document.getElementById('preferencesDescription');
+  const hero=document.getElementById('pageHero'), chip=document.getElementById('headerRoleChip');
+  if(currentUserType==='applicant'){
+    indicator.innerHTML='<i class="fas fa-user"></i> Applicant account';
+    desc.textContent='Manage how and when you receive notifications about your job applications and opportunities.';
+    document.querySelectorAll('.applicant-only').forEach(el=>el.style.display='block');
+    document.querySelectorAll('.business-only').forEach(el=>el.style.display='none');
+  }else if(currentUserType==='business'){
+    indicator.innerHTML='<i class="fas fa-building"></i> Business account';
+    desc.textContent='Manage how and when you receive notifications about your job postings and candidates.';
+    hero.classList.add('biz');
+    if(chip){ chip.className='role-chip biz'; chip.innerHTML='<i class="fas fa-building"></i> Business'; }
+    document.querySelectorAll('.business-only').forEach(el=>el.style.display='block');
+    document.querySelectorAll('.applicant-only').forEach(el=>el.style.display='none');
+  }
+}
 
-            if (currentUserType === 'applicant') {
-                baseData.application_updates = document.getElementById('applicationUpdates').checked;
-                baseData.interview_invites = document.getElementById('interviewInvites').checked;
-                baseData.job_alerts = document.getElementById('jobAlerts').checked;
-                baseData.saved_search_alerts = document.getElementById('savedSearchAlerts').checked;
-            } else if (currentUserType === 'business') {
-                baseData.new_applications = document.getElementById('newApplications').checked;
-                baseData.job_expiry_alerts = document.getElementById('jobExpiryAlerts').checked;
-                baseData.candidate_updates = document.getElementById('candidateUpdates').checked;
-            }
+function populatePreferencesForm(p){
+  document.getElementById('emailNotifications').checked=p.email_notifications!==false;
+  document.getElementById('inAppNotifications').checked=p.in_app_notifications!==false;
+  document.getElementById('profileReminders').checked=p.profile_reminders!==false;
+  document.getElementById('accountSecurity').checked=p.account_security!==false;
+  document.getElementById('marketingEmails').checked=p.marketing_emails||false;
+  document.getElementById('systemMaintenance').checked=p.system_maintenance!==false;
+  if(currentUserType==='applicant'){
+    document.getElementById('applicationUpdates').checked=p.application_updates!==false;
+    document.getElementById('interviewInvites').checked=p.interview_invites!==false;
+    document.getElementById('jobAlerts').checked=p.job_alerts!==false;
+    document.getElementById('savedSearchAlerts').checked=p.saved_search_alerts!==false;
+  }else if(currentUserType==='business'){
+    document.getElementById('newApplications').checked=p.new_applications!==false;
+    document.getElementById('jobExpiryAlerts').checked=p.job_expiry_alerts!==false;
+    document.getElementById('candidateUpdates').checked=p.candidate_updates!==false;
+  }
+}
 
-            return baseData;
-        }
+function getFormData(){
+  const data={
+    email_notifications:document.getElementById('emailNotifications').checked,
+    in_app_notifications:document.getElementById('inAppNotifications').checked,
+    profile_reminders:document.getElementById('profileReminders').checked,
+    account_security:document.getElementById('accountSecurity').checked,
+    marketing_emails:document.getElementById('marketingEmails').checked,
+    system_maintenance:document.getElementById('systemMaintenance').checked
+  };
+  if(currentUserType==='applicant'){
+    data.application_updates=document.getElementById('applicationUpdates').checked;
+    data.interview_invites=document.getElementById('interviewInvites').checked;
+    data.job_alerts=document.getElementById('jobAlerts').checked;
+    data.saved_search_alerts=document.getElementById('savedSearchAlerts').checked;
+  }else if(currentUserType==='business'){
+    data.new_applications=document.getElementById('newApplications').checked;
+    data.job_expiry_alerts=document.getElementById('jobExpiryAlerts').checked;
+    data.candidate_updates=document.getElementById('candidateUpdates').checked;
+  }
+  return data;
+}
 
-        function loadDefaultPreferences() {
-            // Set all checkboxes to true by default
-            const checkboxes = document.querySelectorAll('.form-check-input');
-            checkboxes.forEach(checkbox => {
-                checkbox.checked = true;
-            });
-        }
+function loadDefaultPreferences(){
+  document.querySelectorAll('.switch input[type="checkbox"]').forEach(cb=>{ cb.checked=true; });
+}
 
-        async function savePreferences() {
-            const formData = getFormData();
-            
-            try {
-                const response = await fetch('/api/notifications/preferences/', {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': getCSRFToken()
-                    },
-                    body: JSON.stringify(formData)
-                });
+async function savePreferences(){
+  const formData=getFormData();
+  try{
+    const response=await fetch('/api/notifications/preferences/',{method:'PUT',headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()},body:JSON.stringify(formData)});
+    const data=await response.json();
+    if(data.success){ showToast('Preferences saved successfully!','success'); currentPreferences=data.preferences||formData; }
+    else showToast('Error saving preferences: '+(data.error||'Please try again'),'error');
+  }catch(error){ console.error('Error saving preferences:',error); showToast('Error saving preferences. Please try again.','error'); }
+}
 
-                const data = await response.json();
+function resetToDefaults(){
+  if(confirm('Are you sure you want to reset all preferences to their default values?')){
+    loadDefaultPreferences(); showToast('Preferences reset to defaults. Remember to save.','info');
+  }
+}
+</script>
 
-                if (data.success) {
-                    showToast('Preferences saved successfully!', 'success');
-                    currentPreferences = data.preferences || formData;
-                } else {
-                    showToast('Error saving preferences: ' + (data.error || 'Please try again'), 'error');
-                }
-            } catch (error) {
-                console.error('Error saving preferences:', error);
-                showToast('Error saving preferences. Please try again.', 'error');
-            }
-        }
-
-        function resetToDefaults() {
-            if (confirm('Are you sure you want to reset all preferences to their default values?')) {
-                loadDefaultPreferences();
-                showToast('Preferences reset to defaults', 'info');
-            }
-        }
-
-        function showToast(message, type) {
-            const toast = document.createElement('div');
-            toast.className = `toast align-items-center text-white bg-${type === 'success' ? 'success' : type === 'error' ? 'danger' : 'info'} border-0 position-fixed top-0 end-0 m-3`;
-            toast.style.zIndex = '9999';
-            toast.innerHTML = `
-                <div class="d-flex">
-                    <div class="toast-body">
-                        ${message}
-                    </div>
-                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-                </div>
-            `;
-            
-            document.body.appendChild(toast);
-            const bsToast = new bootstrap.Toast(toast);
-            bsToast.show();
-            
-            toast.addEventListener('hidden.bs.toast', () => {
-                document.body.removeChild(toast);
-            });
-        }
-
-        function getCSRFToken() {
-            const name = 'csrftoken';
-            let cookieValue = null;
-            if (document.cookie && document.cookie !== '') {
-                const cookies = document.cookie.split(';');
-                for (let i = 0; i < cookies.length; i++) {
-                    const cookie = cookies[i].trim();
-                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                        break;
-                    }
-                }
-            }
-            return cookieValue;
-        }
-    </script>
-
-  <script src="/static/hiring/js/notifications-global.js" defer></script>
+<script src="/static/hiring/js/notifications-global.js" defer></script>
+<script id="og-unified-theme-runtime">(function(){
+var KEY='og_home_appearance_choice';var mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
+function choice(){try{return localStorage.getItem(KEY)||'light'}catch(e){return 'light'}}
+function apply(){var p=choice(),dark=p==='dark'||(p==='system'&&mq&&mq.matches),v=dark?'dark':'light',r=document.documentElement;r.setAttribute('data-og-theme',v);r.setAttribute('data-theme',v);r.style.colorScheme=v;if(document.body){document.body.setAttribute('data-og-theme',v);document.body.setAttribute('data-theme',v)}var b=document.getElementById('og-global-theme-toggle');if(b){b.textContent=dark?'☀':'☾';b.title=dark?'Switch to light theme':'Switch to dark theme';b.setAttribute('aria-label',b.title)}}
+function init(){apply();if(document.getElementById('og-global-theme-toggle'))return;var b=document.createElement('button');b.type='button';b.id='og-global-theme-toggle';b.className='og-global-theme-toggle';b.setAttribute('aria-label','Toggle light and dark theme');b.addEventListener('click',function(){var p=document.documentElement.getAttribute('data-og-theme')==='dark'?'light':'dark';try{localStorage.setItem(KEY,p)}catch(e){}apply();window.dispatchEvent(new CustomEvent('og:themechange',{detail:{theme:p}}))});document.body.appendChild(b);apply()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+window.addEventListener('storage',function(e){if(e.key===KEY)apply()});if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply)}
+})();</script>
 </body>
 </html>
