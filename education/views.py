@@ -12,6 +12,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from django.db.models import Q
+from django.http import Http404
 from datetime import datetime
 from django.contrib.auth import get_user_model
 import pandas as pd
@@ -781,7 +782,7 @@ def apply_university(request, university_id=None):
                 
         except Exception as e:
             messages.error(request, f'Error saving application: {str(e)}')
-            return redirect('education_apply_university', university_id=university.id)
+            return redirect('education_apply_university_with_id', university_id=university.id)
     
     draft_data = {}
     if existing_app and existing_app.status == 'draft':

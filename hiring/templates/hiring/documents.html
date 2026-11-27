@@ -2,1244 +2,775 @@
 <html lang="en">
 <head>
 <script id="og-unified-theme-boot">(function(){try{var p=localStorage.getItem('og_home_appearance_choice')||'light';var dark=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.setAttribute('data-og-theme',dark?'dark':'light');document.documentElement.setAttribute('data-theme',dark?'dark':'light');document.documentElement.style.colorScheme=dark?'dark':'light';}catch(e){}})();</script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Documents - JobPortal</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-    <style>
-        /* Top Navbar */
-        .header-area {
-            background-color: #fff;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 999;
-        }
-        .main-nav {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 15px 0;
-        }
-        .logo img {
-            max-height: 40px;
-        }
-
-        /* Desktop Sidebar */
-        .desktop-sidebar {
-            width: 250px;
-            background: white;
-            height: calc(100vh - 80px);
-            position: fixed;
-            top: 80px;
-            left: 0;
-            padding: 20px;
-            border-right: 1px solid #eee;
-            box-shadow: 2px 0 5px rgba(0,0,0,0.05);
-            overflow-y: auto;
-        }
-
-        .desktop-sidebar a {
-            display: block;
-            padding: 12px 10px;
-            color: #333;
-            text-decoration: none;
-            margin-bottom: 8px;
-            border-radius: 8px;
-            font-weight: 500;
-            transition: all 0.3s;
-        }
-
-        .desktop-sidebar a:hover,
-        .desktop-sidebar a.active {
-            background-color: rgba(255, 88, 158, 0.1);
-            color: #1f6f5c;
-        }
-
-        /* Hide sidebar on mobile */
-        @media (max-width: 991px) {
-            .desktop-sidebar {
-                display: none;
-            }
-        }
-
-        /* Push page content right on desktop */
-        @media (min-width: 992px) {
-            body {
-                padding-left: 270px !important;
-            }
-        }
-
-        /* Mobile Bottom Navbar */
-        .mobile-bottom-nav {
-            display: none;
-        }
-
-        @media (max-width: 991px) {
-            .mobile-bottom-nav {
-                display: flex;
-                position: fixed;
-                bottom: 0;
-                left: 0;
-                right: 0;
-                height: 65px;
-                background: white;
-                border-top: 1px solid #ddd;
-                justify-content: space-around;
-                align-items: center;
-                z-index: 9999;
-                padding-bottom: env(safe-area-inset-bottom);
-            }
-            .mobile-bottom-nav a {
-                text-align: center;
-                color: #333;
-                font-size: 14px;
-                text-decoration: none;
-                flex: 1;
-                padding: 10px 5px;
-            }
-            .mobile-bottom-nav i {
-                font-size: 20px;
-                display: block;
-                margin-bottom: 3px;
-            }
-            .mobile-bottom-nav a.active {
-                color: #1f6f5c;
-            }
-        }
-
-        /* Body padding adjustments */
-        body {
-            padding-top: 80px;
-            background-color: #f8f9fa;
-            padding-bottom: 80px;
-        }
-
-        /* Top Right Navigation */
-        .nav-icons {
-            display: flex;
-            list-style: none;
-            gap: 20px;
-            align-items: center;
-            margin: 0;
-            padding: 0;
-        }
-
-        .nav-icons a {
-            font-size: 20px;
-            color: #555;
-            transition: 0.2s;
-            text-decoration: none;
-        }
-
-        .nav-icons a:hover {
-            color: #1f6f5c;
-            transform: translateY(-2px);
-        }
-
-        /* Profile Dropdown */
-        .profile-dropdown {
-            position: relative;
-        }
-
-        .profile-avatar-small {
-            width: 35px;
-            height: 35px;
-            background: linear-gradient(135deg, #1f6f5c 0%, #ff136f 100%);
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .profile-menu {
-            position: absolute;
-            top: 50px;
-            right: 0;
-            width: 220px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
-            padding: 10px 0;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(10px);
-            transition: all 0.25s ease;
-            z-index: 1000;
-        }
-
-        .profile-menu.show {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0px);
-        }
-
-        .profile-menu a {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 20px;
-            color: #444;
-            text-decoration: none;
-            transition: 0.2s;
-        }
-
-        .profile-menu a:hover {
-            background: #f5f7fa;
-            color: #1f6f5c;
-        }
-
-        .profile-divider {
-            height: 1px;
-            background: #eee;
-            margin: 8px 0;
-        }
-
-        /* Fixed Three Dot Menu */
-        .three-dot-menu {
-            position: relative;
-            cursor: pointer;
-        }
-
-        .three-dot-menu i {
-            font-size: 22px;
-            color: #555;
-            padding: 8px;
-            border-radius: 50%;
-            transition: all 0.3s ease;
-        }
-
-        .three-dot-menu i:hover {
-            background-color: #f0f0f0;
-            color: #1f6f5c;
-        }
-
-        .three-dot-menu .menu-content {
-            position: absolute;
-            right: 0;
-            top: 45px;
-            background: #fff;
-            width: 200px;
-            padding: 8px 0;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(-10px);
-            transition: all 0.3s ease;
-            z-index: 1000;
-        }
-
-        .three-dot-menu:hover .menu-content {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
-        }
-
-        .three-dot-menu .menu-content a {
-            display: flex;
-            align-items: center;
-            padding: 10px 15px;
-            text-decoration: none;
-            color: #444;
-            transition: all 0.2s ease;
-            border: none;
-            background: none;
-            width: 100%;
-        }
-
-        .three-dot-menu .menu-content a:hover {
-            background: rgba(255, 88, 158, 0.1);
-            color: #1f6f5c;
-        }
-
-        .three-dot-menu .menu-content a i {
-            margin-right: 10px;
-            font-size: 16px;
-            width: 16px;
-            text-align: center;
-            padding: 0;
-            background: none;
-        }
-
-        /* Documents-specific styles */
-        .documents-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 40px 0;
-            border-radius: 10px;
-            margin-bottom: 30px;
-        }
-        .document-card {
-            border: none;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            margin-bottom: 20px;
-            border-radius: 10px;
-            transition: all 0.3s;
-            border-left: 4px solid #1f6f5c;
-        }
-        .document-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
-        }
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-            color: #6c757d;
-        }
-        .empty-state i {
-            font-size: 64px;
-            margin-bottom: 20px;
-            color: #dee2e6;
-        }
-        .btn-primary {
-            background: linear-gradient(135deg, #1f6f5c 0%, #ff136f 100%);
-            border: none;
-        }
-        .btn-primary:hover {
-            background: linear-gradient(135deg, #ff136f 0%, #1f6f5c 100%);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 10px rgba(255, 88, 158, 0.3);
-        }
-        .document-icon {
-            font-size: 24px;
-            margin-right: 10px;
-            color: #1f6f5c;
-        }
-
-        /* Business Documents View Styles */
-        .business-documents-view {
-            padding: 20px 0;
-        }
-
-        .applications-list {
-            display: grid;
-            gap: 15px;
-            margin-bottom: 30px;
-        }
-
-        .application-card {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px;
-            border: 1px solid #ddd;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            background: white;
-        }
-
-        .application-card:hover {
-            background-color: #f8f9fa;
-            border-color: #007bff;
-            transform: translateY(-2px);
-        }
-
-        .application-info h6 {
-            margin: 0;
-            color: #333;
-            font-weight: 600;
-        }
-
-        .status-badge {
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-            text-transform: capitalize;
-        }
-
-        .status-submitted { background-color: #fff3cd; color: #856404; }
-        .status-under_review { background-color: #d1ecf1; color: #0c5460; }
-        .status-shortlisted { background-color: #d4edda; color: #155724; }
-        .status-interview { background-color: #cce7ff; color: #004085; }
-        .status-successful { background-color: #d4edda; color: #155724; }
-        .status-unsuccessful { background-color: #f8d7da; color: #721c24; }
-
-        .selected-applicant-documents {
-            margin-top: 30px;
-            padding: 25px;
-            border: 1px solid #e9ecef;
-            border-radius: 10px;
-            background: white;
-        }
-
-        .selected-applicant-header {
-            margin-bottom: 25px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid #e9ecef;
-        }
-
-        .documents-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 20px;
-        }
-
-        .document-card.business-view {
-            display: flex;
-            align-items: center;
-            padding: 20px;
-            border: 1px solid #e9ecef;
-            border-radius: 10px;
-            background: white;
-            transition: all 0.3s ease;
-        }
-
-        .document-card.business-view:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-
-        .document-icon-large {
-            font-size: 32px;
-            color: #dc3545;
-            margin-right: 15px;
-        }
-
-        .document-details {
-            flex: 1;
-        }
-
-        .document-details h6 {
-            margin: 0 0 8px 0;
-            color: #333;
-            font-weight: 600;
-        }
-
-        .document-type {
-            color: #6c757d;
-            font-size: 14px;
-            margin: 0 0 5px 0;
-        }
-
-        .upload-date {
-            color: #6c757d;
-            font-size: 12px;
-            margin: 0;
-        }
-
-        .no-documents {
-            text-align: center;
-            padding: 60px 20px;
-            color: #6c757d;
-            grid-column: 1 / -1;
-        }
-
-        .loading-spinner {
-            text-align: center;
-            padding: 40px;
-            color: #007bff;
-        }
-
-        .document-indicator .badge {
-            font-size: 12px;
-            padding: 6px 12px;
-        }
-
-        .back-button {
-            margin-bottom: 20px;
-        }
-
-        .applicant-profile-info {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
-
-        .profile-completeness {
-            display: inline-block;
-            padding: 4px 8px;
-            background: #e9ecef;
-            border-radius: 4px;
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        .profile-completeness.high { background: #d4edda; color: #155724; }
-        .profile-completeness.medium { background: #fff3cd; color: #856404; }
-        .profile-completeness.low { background: #f8d7da; color: #721c24; }
-    </style>
-<style id="og-unified-theme-styles">
-/* OppoGlobe shared theme adapter: preserves existing layout and category accent colours. */
-html[data-og-theme="dark"]{color-scheme:dark;
- --paper:#101714;--surface:#19231e;--surface-2:#202d26;--surface-alt:#202d26;
- --ink:#edf5ef;--ink-soft:#b9c8be;--ink-faint:#8eaa98;--line:#34453a;--line-soft:#2b3b31;
- --bg:#101714;--background:#101714;--card-bg:#19231e;--text:#edf5ef;--text-muted:#b9c8be;
- --border:#34453a;--white:#19231e;--light:#202d26;--muted:#b9c8be;
- --jade-wash:#223a2d;--shadow-sm:0 1px 3px rgba(0,0,0,.15);--shadow-md:0 8px 25px rgba(0,0,0,.2);
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>My Documents - OppoGlobe</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS — same system as home / profile / dashboard
+   ============================================================ */
+:root{
+  --ink:#16241F; --ink-soft:#5B6660; --ink-faint:#8B958F;
+  --paper:#F6F7F5; --surface:#FFFFFF; --line:#E4E7E2; --line-soft:#EEF0ED;
+  --jade:#1F6F5C; --jade-deep:#154F41; --jade-wash:#E7F1EC;
+  --coral:#FF6B4A; --coral-deep:#E24E2F; --coral-wash:#FFEAE3;
+  --gold:#E8A93B; --gold-wash:#FBF0DA;
+  --plum:#7A5AA3; --plum-wash:#F1EBF9;
+  --sky:#2E8BC0; --sky-wash:#E7F3FA;
+  --danger:#D64545; --success:#2C9A5B;
+  --coral-ink:#E24E2F; --plum-ink:#7A5AA3; --sky-ink:#2E8BC0; --gold-ink:#9c7719;
+  --st-blue-bg:#e3f2fd;   --st-blue-fg:#1976d2;
+  --st-amber-bg:#fff3e0;  --st-amber-fg:#b45f06;
+  --st-green-bg:#dcf3e5;  --st-green-fg:#237a47;
+  --st-purple-bg:#f3e5f5; --st-purple-fg:#7b1fa2;
+  --st-red-bg:#fbe1e1;    --st-red-fg:#b93030;
+  --st-grey-bg:#eceeea;   --st-grey-fg:#5B6660;
+  --radius-xs:8px; --radius-sm:12px; --radius-md:16px; --radius-lg:22px; --radius-pill:999px;
+  --shadow-sm:0 1px 3px rgba(22,36,31,.06), 0 1px 2px rgba(22,36,31,.04);
+  --shadow-md:0 8px 24px rgba(22,36,31,.08);
+  --shadow-lg:0 20px 48px rgba(22,36,31,.14);
+  --font-display:'Fraunces', Georgia, serif;
+  --font-body:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono:'JetBrains Mono', 'SF Mono', monospace;
+  --ease:cubic-bezier(.34,1.2,.4,1);
+  --header-h:64px; --bottom-nav-h:66px; --safe-b:env(safe-area-inset-bottom, 0px);
 }
-html[data-og-theme="dark"] body{background-color:var(--paper);color:var(--ink)}
-html[data-og-theme="dark"] :is(input,select,textarea){color-scheme:dark}
-html[data-og-theme="dark"] :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){background-color:#202d26;color:#edf5ef;border-color:#405347}
-html[data-og-theme="dark"] :is(input,textarea)::placeholder{color:#9eb1a3;opacity:1}
-html[data-og-theme="dark"] :is(.card,.modal-content,.dropdown-menu,.list-group-item,.offcanvas,.accordion-item,.table,.table-responsive){background-color:#19231e;color:#edf5ef;border-color:#34453a}
-html[data-og-theme="dark"] :is(.bg-white,.bg-light){background-color:#19231e!important;color:#edf5ef}
-html[data-og-theme="dark"] :is(.text-dark,.text-black){color:#edf5ef!important}
-html[data-og-theme="dark"] :is(.text-muted,.text-secondary){color:#b9c8be!important}
-html[data-og-theme="dark"] :is(.border,.border-bottom,.border-top){border-color:#34453a!important}
-html[data-og-theme="dark"] :is(.table,.table-striped){--bs-table-bg:#19231e;--bs-table-color:#edf5ef;--bs-table-border-color:#34453a;--bs-table-striped-bg:#223027;--bs-table-striped-color:#edf5ef}
-html[data-og-theme="dark"] :is(.form-control,.form-select){background-color:#202d26;color:#edf5ef;border-color:#405347}
-html[data-og-theme="dark"] :is(.modal-backdrop){background:#000}
-/* Do not globally override category colours, images, gradients, or buttons. */
-.og-global-theme-toggle{position:fixed;right:16px;bottom:16px;z-index:9000;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#dfe7e1);background:var(--surface,#fff);color:var(--ink,#16241f);box-shadow:0 2px 10px rgba(0,0,0,.10);cursor:pointer;font:600 18px/1 system-ui;opacity:.9}
-.og-global-theme-toggle:hover,.og-global-theme-toggle:focus-visible{opacity:1;outline:2px solid #1f6f5c;outline-offset:2px}
-@media(max-width:768px){.og-global-theme-toggle{right:12px;bottom:calc(82px + env(safe-area-inset-bottom,0px));width:36px;height:36px;font-size:16px}}
-@media(prefers-reduced-motion:reduce){.og-global-theme-toggle{transition:none}}
-</style>
+html[data-og-theme="dark"],html[data-theme="dark"],body[data-theme="dark"],body[data-og-theme="dark"],html.dark,body.dark,html.theme-dark,body.theme-dark{
+  --paper:#101714;--surface:#19221e;--line:#34433b;--line-soft:#2a3730;
+  --ink:#edf4ef;--ink-soft:#bdc9c0;--ink-faint:#a0b2a6;
+  --jade-wash:#254438;--jade-deep:#8dd5b7;
+  --plum-wash:#352942;--gold-wash:#3c3321;--sky-wash:#1e3541;--coral-wash:#42281f;
+  --coral-ink:#ff9a80;--plum-ink:#c9aef0;--sky-ink:#77c3ea;--gold-ink:#f2c46e;
+  --st-blue-bg:#1e3541;--st-blue-fg:#8fd0f2;
+  --st-amber-bg:#3c3321;--st-amber-fg:#f2c46e;
+  --st-green-bg:#1f3a2b;--st-green-fg:#86dba6;
+  --st-purple-bg:#352942;--st-purple-fg:#cfb3f2;
+  --st-red-bg:#422525;--st-red-fg:#f5a3a3;
+  --st-grey-bg:#2a3730;--st-grey-fg:#bdc9c0;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.35);--shadow-md:0 8px 24px rgba(0,0,0,.4);--shadow-lg:0 20px 48px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth; -webkit-text-size-adjust:100%; overflow-x:hidden; width:100%;}
+body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-body); font-size:16px; line-height:1.5; padding-top:var(--header-h); min-height:100vh; overflow-x:hidden; width:100%;}
+a{color:inherit; text-decoration:none;}
+button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit;}
+:focus-visible{outline:2.5px solid var(--jade); outline-offset:2px; border-radius:6px;}
+h1,h2,h3,h4,h5,h6{font-family:var(--font-display); margin:0; letter-spacing:-.01em;}
+.hidden{display:none !important;}
 
-<!-- OppoGlobe navbar consistency layer: preserve page-specific links and handlers -->
-<style id="og-unified-navbar-style">
-/* Keep existing structure and interaction, remove the old glowing/blurred treatment. */
-:root { --og-nav-bg: #ffffff; --og-nav-fg: #16241f; --og-nav-muted: #5b6660; --og-nav-border: #e4e7e2; --og-nav-active: #1f6f5c; }
-html[data-theme="dark"],html[data-og-theme="dark"],html.dark,body.dark,body[data-theme="dark"] { --og-nav-bg:#17231f; --og-nav-fg:#f0f4f1; --og-nav-muted:#a9b8b0; --og-nav-border:#34453d; --og-nav-active:#68c4a0; }
-/* Specific navigation containers only, not content cards or unrelated headers. */
-:where(.header-area,.main-nav,.top-nav,.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.og-bottom-dock,.mobile-nav,.dock,.og-header,.og-top,.og-nav,.rail-body,.sidebar-nav) {
-  -webkit-backdrop-filter:none!important; backdrop-filter:none!important;
-  box-shadow:none!important;
-}
-:where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.og-bottom-dock,.mobile-nav,.dock) {
-  background:var(--og-nav-bg)!important; color:var(--og-nav-fg)!important;
-  border-color:var(--og-nav-border)!important;
-}
-:where(.header-area,.top-nav,.og-header,.og-top) {
-  border-color:var(--og-nav-border)!important;
-}
-:where(.header-area,.main-nav,.top-nav,.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.og-bottom-dock,.mobile-nav,.dock,.og-header,.og-top,.og-nav,.sidebar-nav) :where(a,button) {
-  text-shadow:none!important; filter:none!important;
-  transition:background-color .18s ease,color .18s ease,border-color .18s ease!important;
-}
-:where(.header-area,.main-nav,.top-nav,.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.og-bottom-dock,.mobile-nav,.dock,.og-header,.og-top,.og-nav,.sidebar-nav) :where(a,button):focus-visible {
-  outline:2px solid var(--og-nav-active)!important; outline-offset:3px;
-}
-:where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.og-bottom-dock,.mobile-nav,.dock) :where(a,button) {
-  box-shadow:none!important;
-}
-:where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.og-bottom-dock,.mobile-nav,.dock) :where(a,button):where(:hover,:focus-visible) {
-  background:transparent!important; color:var(--og-nav-active)!important;
-}
-@media(prefers-reduced-motion:reduce){
- :where(.header-area,.main-nav,.top-nav,.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.og-bottom-dock,.mobile-nav,.dock,.og-header,.og-top,.og-nav,.sidebar-nav) :where(a,button){transition:none!important}
-}
-</style>
-<style id="og-depth-refinement-2026">
+/* ============================================================
+   HEADER
+   ============================================================ */
+.header-area{position:fixed; inset:0 0 auto 0; height:var(--header-h); background:var(--surface); border-bottom:1px solid var(--line); z-index:3000; display:flex; align-items:center;}
+.header-inner{width:100%; max-width:1400px; margin:0 auto; min-width:0; padding:0 clamp(10px,3vw,24px); display:flex; align-items:center; justify-content:space-between; gap:clamp(4px,1.5vw,10px); position:relative;}
+.brand{display:flex; align-items:center; gap:9px; flex-shrink:0; min-width:0;}
+.brand-mark{width:34px; height:34px; border-radius:10px; flex-shrink:0; background:linear-gradient(135deg,#1F6F5C,#154F41); display:flex; align-items:center; justify-content:center; color:#fff; font-family:var(--font-display); font-weight:700; font-size:17px;}
+.brand-word{font-family:var(--font-display); font-weight:600; font-size:clamp(15px,4vw,20px); color:var(--ink); white-space:nowrap;}
+.nav-icons{display:flex; align-items:center; gap:clamp(1px,1vw,4px); list-style:none; margin:0; padding:0; min-width:0;}
+.nav-icons > li{flex-shrink:0;}
+.icon-btn{position:relative; width:40px; height:40px; border-radius:var(--radius-pill); display:flex; align-items:center; justify-content:center; color:var(--ink-soft); font-size:17px; transition:background .15s, color .15s;}
+.icon-btn:hover{background:var(--jade-wash); color:var(--jade-deep);}
+.role-chip{font-size:11px; font-weight:600; padding:4px 11px; border-radius:var(--radius-pill); background:var(--jade-wash); color:var(--jade-deep); white-space:nowrap;}
+.role-chip.biz{background:var(--plum-wash); color:var(--plum-ink);}
+.avatar-btn{width:36px; height:36px; border-radius:50%; position:relative; background:linear-gradient(135deg,var(--coral),var(--gold)); color:#fff; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center;}
+.status-dot{position:absolute; bottom:-1px; right:-1px; width:10px; height:10px; border-radius:50%; background:var(--success); border:2px solid var(--surface);}
+.rel{position:relative; flex-shrink:0;}
+.dropdown-panel{position:absolute; top:calc(100% + 10px); right:0; width:220px; max-width:calc(100vw - 20px); background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-lg); padding:6px; opacity:0; visibility:hidden; transform:translateY(6px) scale(.98); transition:opacity .16s var(--ease), visibility .16s var(--ease), transform .16s var(--ease); transform-origin:top right; pointer-events:none; z-index:9999;}
+.dropdown-panel.show{opacity:1; visibility:visible; pointer-events:auto; transform:none;}
+.dropdown-panel a{display:flex; align-items:center; gap:10px; width:100%; padding:9px 10px; border-radius:var(--radius-sm); font-size:13.5px; color:var(--ink);}
+.dropdown-panel a:hover{background:var(--paper);}
+.dropdown-panel i{width:18px; color:var(--ink-faint); text-align:center;}
+.dropdown-divider{height:1px; background:var(--line-soft); margin:5px 6px;}
+@media (max-width:560px){ .header-inner{padding:0 8px;} .role-chip{display:none;} .icon-btn{width:34px; height:34px; font-size:14.5px;} .avatar-btn{width:30px; height:30px; font-size:12px;} }
+@media (max-width:420px){ .brand-word{display:none;} .nav-icons{gap:0;} .dropdown-panel{width:min(220px,calc(100vw - 16px));} }
 
-/* OPPOGLOBE 2026 | page-depth design refinement; preserves existing markup and handlers */
-:root{--og-jade:#1f6f5c;--og-jade-soft:#e6f3ec;--og-paper:#f5f7f4;--og-surface:#fff;--og-ink:#172820;--og-muted:#65746c;--og-stroke:#dce5de;--og-radius:18px;--og-elevation:0 8px 26px rgba(14,44,29,.055)}
-html[data-theme="dark"],html[data-og-theme="dark"]{--og-jade:#65c4a0;--og-jade-soft:#20392f;--og-paper:#101713;--og-surface:#1a2620;--og-ink:#eff5f0;--og-muted:#a3b6aa;--og-stroke:#34483c;--og-elevation:none}
-/* quiet navigation shared with the homepage and profile */
-:where(.header-area,.main-nav,.top-nav,.topbar,.navbar,.site-header,.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.mobile-nav,.desktop-sidebar,.rail,.sidebar){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
-:where(.header-area,.top-nav,.topbar,.navbar,.site-header,.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.mobile-nav){border-color:var(--og-stroke)!important}
-:where(.header-area,.main-nav,.top-nav,.topbar,.navbar,.site-header,.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.mobile-nav) :where(a,button){text-shadow:none!important;box-shadow:none!important;filter:none!important;transition:color .16s ease,background-color .16s ease,border-color .16s ease}
-:where(.header-area,.main-nav,.top-nav,.topbar,.navbar,.site-header,.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.mobile-nav) :where(a,button):focus-visible{outline:2px solid var(--og-jade)!important;outline-offset:2px}
-/* old pink/rose active navigation is replaced with quiet jade */
-:where(.desktop-sidebar,.sidebar,.rail,.main-nav,.mobile-bottom-nav,.bottom-nav) :where(a,button).active{color:var(--og-jade)!important;background:var(--og-jade-soft)!important}
-/* dimensionality through borders, spacing and typography rather than blur */
-:where(.card,.info-card,.detail-card,.stat-card,.feature-card,.content-card,.dashboard-card,.form-card,.panel,.section-card){border-color:var(--og-stroke);backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-:where(input,select,textarea){max-width:100%;color:var(--og-ink)}
-:where(button,a,input,select,textarea):focus-visible{outline-color:var(--og-jade)}
-@media(max-width:767px){:where(.card,.info-card,.detail-card,.stat-card,.feature-card,.content-card,.dashboard-card,.form-card,.panel,.section-card){min-width:0} :where(.row,.grid,.cards-grid){min-width:0}}
-/* Jobs: crisp listings, legible status and calm application surfaces */
-:where(.job-card,.application-card,.vacancy-card,.job-listing){background:var(--og-surface)!important;color:var(--og-ink)!important;border:1px solid var(--og-stroke)!important;border-radius:17px!important;box-shadow:var(--og-elevation)!important;backdrop-filter:none!important}
-:where(.job-card,.application-card,.vacancy-card) :where(h2,h3,h4){letter-spacing:-.02em}
-</style>
-<style id="og-unified-design-system">
-/* OPPOGLOBE DESIGN SYSTEM — scoped non-destructive polish, v2026-11 */
-:root{--og-unified-green:#1f6f5c;--og-unified-green-bright:#2c9275;--og-unified-paper:#f6f7f5;--og-unified-surface:#fff;--og-unified-ink:#16241f;--og-unified-border:#dfe8e2;--og-unified-muted:#61736b;--og-unified-radius:16px;}
-html[data-og-theme="dark"],html[data-theme="dark"]{--og-unified-paper:#0e1513;--og-unified-surface:#19231f;--og-unified-ink:#ecf5ef;--og-unified-border:#31443a;--og-unified-muted:#a7bdb0;--og-unified-green:#55c49a;color-scheme:dark;}
-html[data-og-theme="light"],html[data-theme="light"]{color-scheme:light;}
-/* The chrome is shared; individual content sections keep their own layouts. */
-body{accent-color:var(--og-unified-green);}
-:where(.header-area,.og-header,.site-header,.topbar,.top-nav,.navbar,.main-header){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;}
-:where(.header-area,.og-header,.site-header,.topbar,.top-nav,.navbar,.main-header) :where(.nav-icons a,.nav-icons button,.icon-btn,.og-icon-btn,.nav-link,.menu-toggle,.hamburger,.theme-toggle){box-shadow:none!important;text-shadow:none!important;filter:none!important;transition:color .18s ease,background-color .18s ease,border-color .18s ease!important;}
-:where(.header-area,.og-header,.site-header,.topbar,.top-nav,.navbar,.main-header) :where(.nav-icons a,.nav-icons button,.icon-btn,.og-icon-btn,.nav-link,.menu-toggle,.hamburger):hover{background:color-mix(in srgb,var(--og-unified-green) 9%,transparent)!important;color:var(--og-unified-green)!important;}
-:where(.header-area,.og-header,.site-header,.topbar,.top-nav,.navbar,.main-header) :where(.nav-icons a,.nav-icons button,.icon-btn,.og-icon-btn,.nav-link,.menu-toggle,.hamburger):focus-visible{outline:2px solid var(--og-unified-green)!important;outline-offset:3px;}
-:where(.brand-word,.og-brand-name,.brand-name,.logo-text){letter-spacing:-.035em;font-weight:800;}
-:where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.bottom-navigation){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;}
-:where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.bottom-navigation) a{box-shadow:none!important;text-shadow:none!important;}
-:where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.bottom-navigation) a:focus-visible{outline:2px solid var(--og-unified-green);outline-offset:-3px;}
-:where(button,input,select,textarea,a){-webkit-tap-highlight-color:transparent;}
-:where(input,textarea,select):focus-visible{outline-color:var(--og-unified-green);}
-/* Use solid readable surfaces, but don't flatten per-module content styling. */
-html[data-og-theme="dark"] :where(.header-area,.og-header,.site-header,.topbar,.top-nav,.main-header),html[data-theme="dark"] :where(.header-area,.og-header,.site-header,.topbar,.top-nav,.main-header){background:#131e19!important;color:var(--og-unified-ink)!important;border-color:var(--og-unified-border)!important;}
-html[data-og-theme="dark"] :where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.bottom-navigation),html[data-theme="dark"] :where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.bottom-navigation){background:#131e19!important;color:var(--og-unified-ink)!important;border-color:var(--og-unified-border)!important;}
-html[data-og-theme="dark"] :where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.bottom-navigation) a,html[data-theme="dark"] :where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.bottom-navigation) a{color:var(--og-unified-muted)!important;}
-html[data-og-theme="dark"] :where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.bottom-navigation) a.active,html[data-theme="dark"] :where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.bottom-navigation) a.active{color:var(--og-unified-green)!important;background:transparent!important;}
-html[data-og-theme="dark"] :where(.card,.panel,.sidebar-card,.job-card,.property-card,.education-card,.application-card,.paper-card,.bursary-card,.university-card,.school-card,.modal-content,.dropdown-menu,.filter-card,.form-card),html[data-theme="dark"] :where(.card,.panel,.sidebar-card,.job-card,.property-card,.education-card,.application-card,.paper-card,.bursary-card,.university-card,.school-card,.modal-content,.dropdown-menu,.filter-card,.form-card){background-color:var(--og-unified-surface)!important;border-color:var(--og-unified-border)!important;color:var(--og-unified-ink)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
-html[data-og-theme="dark"] :where(input:not([type=checkbox]):not([type=radio]),textarea,select),html[data-theme="dark"] :where(input:not([type=checkbox]):not([type=radio]),textarea,select){background-color:#202e27!important;border-color:var(--og-unified-border)!important;color:var(--og-unified-ink)!important;}
-html[data-og-theme="dark"] :where(input,textarea)::placeholder,html[data-theme="dark"] :where(input,textarea)::placeholder{color:#a6b7ad!important;opacity:1;}
-html[data-og-theme="dark"] :where(.text-muted,.muted,.helper-text,.form-text,.card-subtitle),html[data-theme="dark"] :where(.text-muted,.muted,.helper-text,.form-text,.card-subtitle){color:var(--og-unified-muted)!important;}
-html[data-og-theme="dark"] :where(.card,.panel,.sidebar-card,.job-card,.property-card,.education-card,.application-card,.paper-card,.bursary-card,.university-card,.school-card) :where(h1,h2,h3,h4,h5,h6),html[data-theme="dark"] :where(.card,.panel,.sidebar-card,.job-card,.property-card,.education-card,.application-card,.paper-card,.bursary-card,.university-card,.school-card) :where(h1,h2,h3,h4,h5,h6){color:var(--og-unified-ink);}
-@media(max-width:767px){:where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.bottom-navigation) a{min-height:44px;touch-action:manipulation;} :where(.header-area,.og-header,.site-header,.topbar,.top-nav,.navbar,.main-header) :where(button,a){touch-action:manipulation;}}
-@media(prefers-reduced-motion:reduce){:where(.header-area,.og-header,.site-header,.topbar,.top-nav,.navbar,.main-header) :where(a,button){transition:none!important;}}
-</style>
-<style id="og-deep-design-2026">
+/* ============================================================
+   LAYOUT + RAIL
+   ============================================================ */
+.shell{max-width:1240px; margin:0 auto; padding:16px clamp(10px,2.5vw,20px) calc(var(--bottom-nav-h) + 28px); display:grid; grid-template-columns:minmax(0,1fr); gap:16px;}
+@media (min-width:960px){ .shell{grid-template-columns:220px minmax(0,1fr); padding-bottom:28px;} }
+.rail-left,.main{min-width:0;}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-sm); min-width:0;}
+.card-pad{padding:18px;}
+.rail-toggle{display:flex; align-items:center; gap:8px; width:100%; padding:11px 14px; margin-bottom:10px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-sm); font-weight:600; font-size:13.5px; box-shadow:var(--shadow-sm);}
+.rail-toggle i{color:var(--coral);}
+@media (min-width:960px){ .rail-toggle{display:none;} .rail-left .rail-body{position:sticky; top:calc(var(--header-h) + 16px);} }
+.rail-overlay{position:fixed; inset:0; background:rgba(8,14,11,.55); z-index:3500; display:none;}
+.rail-overlay.active{display:block;}
+.rail-mobile-head{display:none;}
+.rail-title{font-family:var(--font-display); font-weight:600; font-size:15px; margin-bottom:10px; display:flex; align-items:center; gap:8px;}
+.rail-title i{color:var(--coral); font-size:13px;}
+.quick-btn{display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border-radius:var(--radius-sm); color:var(--ink-soft); font-weight:500; font-size:13.5px; text-align:left; transition:background .15s, color .15s, transform .15s; margin-bottom:3px;}
+.quick-btn:hover{background:var(--jade-wash); color:var(--jade-deep); transform:translateX(2px);}
+.quick-btn i{width:18px; text-align:center; color:var(--jade-deep);}
+.quick-btn.active{background:var(--jade); color:#fff; font-weight:600;}
+.quick-btn.active i{color:#fff;}
+@media (max-width:959px){
+  .rail-body{position:fixed; top:0; left:0; width:min(280px,84vw); max-width:calc(100vw - 40px); height:100dvh; z-index:3501; background:var(--surface); padding:12px 14px 16px; overflow-y:auto; transform:translateX(-110%); transition:transform .24s ease; box-shadow:6px 0 40px rgba(0,0,0,.2);}
+  .rail-body.open{transform:none;}
+  .rail-mobile-head{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px;}
+  .rail-close{width:42px; height:42px; display:grid; place-items:center; border:1px solid var(--line); border-radius:12px; background:var(--paper); font-size:18px;}
+  body.rail-is-open{overflow:hidden;}
+}
 
-/* Shared visual contract, scoped to recognizable surfaces */
-:where(.header-area,.topbar,.top-nav,.navbar,.main-nav,.site-header,.header){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-:where(.header-area,.topbar,.top-nav,.navbar,.main-nav,.site-header,.header) :where(a,button){text-shadow:none!important;filter:none!important}
-:where(.header-area,.topbar,.top-nav,.navbar,.main-nav,.site-header,.header) :where(a,button):focus-visible{outline:2px solid #35a27e;outline-offset:3px}
-:where(.card,.panel,.form-section,.form-card,.modal-content,.dropdown-menu,.dropdown-panel){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-:where(input,select,textarea){max-width:100%;min-width:0}
-:where(button,a,input,select,textarea):focus-visible{outline:2px solid #3b9d7d;outline-offset:2px}
-@media(max-width:767px){:where(.container,.main-content,.page-content,.content-area){max-width:100%}:where(.table-responsive,.table-container){max-width:100%;overflow-x:auto}:where(.modal-dialog,.modal-content){max-width:calc(100vw - 24px)}}
-html[data-og-theme="dark"] :where(.card,.panel,.form-section,.form-card,.modal-content,.dropdown-menu,.dropdown-panel),html[data-theme="dark"] :where(.card,.panel,.form-section,.form-card,.modal-content,.dropdown-menu,.dropdown-panel){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* ============================================================
+   HERO
+   ============================================================ */
+.dash-hero{position:relative; overflow:hidden; isolation:isolate; border-radius:var(--radius-lg); padding:clamp(20px,4vw,30px); color:#fff; background:linear-gradient(135deg,#1F6F5C 0%,#154F41 100%); box-shadow:var(--shadow-md); margin-bottom:16px; display:flex; flex-wrap:wrap; gap:18px 28px; align-items:center; justify-content:space-between;}
+.dash-hero.biz{background:linear-gradient(135deg,#7A5AA3 0%,#4f3573 100%);}
+.dash-hero::before,.dash-hero::after{content:''; position:absolute; border-radius:50%; background:rgba(255,255,255,.07); z-index:-1;}
+.dash-hero::before{width:260px; height:260px; right:-70px; top:-110px;}
+.dash-hero::after{width:170px; height:170px; right:90px; bottom:-100px; background:rgba(255,255,255,.05);}
+.hero-copy{min-width:0; flex:1 1 280px;}
+.hero-eyebrow{font-size:11px; letter-spacing:.09em; text-transform:uppercase; font-weight:700; opacity:.78; margin:0 0 6px;}
+.dash-hero h1{font-size:clamp(22px,4.2vw,32px); font-weight:600; line-height:1.15; display:flex; align-items:center; gap:12px;}
+.hero-sub{font-size:13.5px; opacity:.88; margin:8px 0 0; max-width:52ch;}
+.hero-btn{display:inline-flex; align-items:center; gap:8px; padding:11px 22px; margin-top:16px; border-radius:var(--radius-pill); font-weight:700; font-size:13px; background:#fff; color:#154F41; transition:transform .15s, opacity .15s;}
+.hero-btn:hover{opacity:.92; transform:translateY(-1px);}
+.hero-stats{display:flex; gap:10px; flex-wrap:wrap;}
+.hero-stat{background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.26); border-radius:var(--radius-md); padding:12px 18px; min-width:92px; text-align:center;}
+.hero-stat b{display:block; font-family:var(--font-mono); font-size:22px; line-height:1;}
+.hero-stat small{display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:.07em; opacity:.82; margin-top:6px; font-weight:700;}
+@media (max-width:560px){ .hero-stats{width:100%;} .hero-stat{flex:1; min-width:0; padding:10px 8px;} }
 
+/* ============================================================
+   TOOLBAR / CHIPS / BUTTONS
+   ============================================================ */
+.toolbar{display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:14px;}
+.chips{display:flex; gap:7px; overflow-x:auto; padding:2px 2px 6px; flex:1 1 380px; min-width:0; scrollbar-width:none;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{display:inline-flex; align-items:center; gap:7px; padding:7px 14px; border-radius:99px; border:1px solid var(--line); background:var(--surface); color:var(--ink-soft); font-size:12px; font-weight:700; white-space:nowrap; transition:border-color .15s, color .15s, background .15s;}
+.chip:hover{border-color:var(--jade); color:var(--jade-deep);}
+.chip.active{background:var(--jade); border-color:var(--jade); color:#fff;}
+.chip .n{font-family:var(--font-mono); font-size:10.5px; padding:1px 7px; border-radius:99px; background:var(--paper); color:var(--ink-soft);}
+.chip.active .n{background:rgba(255,255,255,.22); color:#fff;}
+.search-wrap{position:relative; flex:0 1 260px; min-width:180px;}
+.search-wrap i{position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--ink-faint); font-size:13px; pointer-events:none;}
+.search-wrap input{width:100%; padding:10px 12px 10px 36px; border:1px solid var(--line); border-radius:99px; font-size:13.5px; background:var(--surface); font-family:inherit; color:var(--ink); min-height:42px;}
+.search-wrap input:focus{outline:none; border-color:var(--jade);}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:10px 18px; border-radius:var(--radius-pill); font-weight:700; font-size:12.5px; min-height:42px; background:var(--jade); color:#fff; border:1px solid transparent; transition:background .15s, border-color .15s, color .15s;}
+.btn:hover{background:var(--jade-deep); color:#fff;}
+html[data-og-theme="dark"] .btn:hover{background:#2a8a73;}
+.btn.soft{background:var(--paper); color:var(--ink); border-color:var(--line);}
+.btn.soft:hover{border-color:var(--jade); color:var(--jade-deep); background:var(--paper);}
+.btn.sm{min-height:36px; padding:7px 14px; font-size:12px;}
+.btn.danger-soft{background:var(--st-red-bg); color:var(--st-red-fg);}
+.btn.danger-soft:hover{background:var(--danger); color:#fff;}
+.btn:disabled{opacity:.55; pointer-events:none;}
+
+/* ============================================================
+   DOCUMENT CARDS (applicant + business)
+   ============================================================ */
+.docs-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr)); gap:14px;}
+.doc-card{padding:16px; display:flex; flex-direction:column; gap:14px; transition:transform .18s var(--ease), box-shadow .18s var(--ease), border-color .18s;}
+.doc-card:hover{transform:translateY(-3px); box-shadow:var(--shadow-md); border-color:var(--jade);}
+.doc-top{display:flex; gap:13px; align-items:flex-start; min-width:0;}
+.doc-ic{width:46px; height:46px; border-radius:14px; display:grid; place-items:center; font-size:19px; flex-shrink:0;}
+.tone-jade{background:var(--jade-wash); color:var(--jade-deep);}
+.tone-gold{background:var(--gold-wash); color:var(--gold-ink);}
+.tone-plum{background:var(--plum-wash); color:var(--plum-ink);}
+.tone-sky{background:var(--sky-wash); color:var(--sky-ink);}
+.tone-coral{background:var(--coral-wash); color:var(--coral-ink);}
+.tone-grey{background:var(--st-grey-bg); color:var(--st-grey-fg);}
+.doc-info{min-width:0; flex:1;}
+.doc-name{font-weight:700; font-size:14px; overflow-wrap:anywhere; line-height:1.3;}
+.doc-type{font-size:12px; color:var(--ink-faint); margin-top:2px;}
+.doc-date{font-size:11.5px; color:var(--ink-faint); display:flex; align-items:center; gap:6px;}
+.doc-actions{display:flex; gap:8px; margin-top:auto;}
+.doc-actions .btn{flex:1;}
+.doc-actions .btn.icon{flex:0 0 42px; padding:0;}
+
+.state{display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:48px 20px; background:var(--surface); border:1px dashed var(--line); border-radius:var(--radius-md); color:var(--ink-faint);}
+.state i{font-size:2.4rem; color:var(--jade); opacity:.35; margin-bottom:12px;}
+.state h3{font-size:18px; color:var(--ink); font-weight:600;}
+.state p{font-size:13px; margin:5px 0 16px; max-width:44ch;}
+.alert-err{display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:14px 16px; border-radius:var(--radius-sm); background:var(--st-red-bg); color:var(--st-red-fg); font-size:13.5px; font-weight:600;}
+.alert-err .btn{margin-left:auto;}
+.skel{border-radius:8px; background:linear-gradient(90deg,var(--line-soft) 25%,var(--line) 50%,var(--line-soft) 75%); background-size:200% 100%; animation:shimmer 1.3s linear infinite;}
+@keyframes shimmer{to{background-position:-200% 0;}}
+.skel-card{padding:16px; display:flex; gap:13px;}
+.skel-card .a{width:46px; height:46px; border-radius:14px; flex-shrink:0;}
+.skel-card .col{flex:1;} .skel-card .b{height:13px; width:60%; margin-bottom:9px;} .skel-card .c{height:10px; width:35%;}
+
+/* ============================================================
+   BUSINESS: APPLICATIONS LIST + SELECTED APPLICANT
+   ============================================================ */
+.apps-list{display:grid; gap:12px;}
+.app-card{display:flex; gap:14px; align-items:center; padding:16px 18px; cursor:pointer; transition:transform .18s var(--ease), box-shadow .18s var(--ease), border-color .18s; text-align:left; width:100%; color:inherit;}
+.app-card:hover,.app-card:focus-visible{transform:translateY(-2px); box-shadow:var(--shadow-md); border-color:var(--plum);}
+.user-avatar{width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg,var(--coral),var(--gold)); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:17px; flex-shrink:0;}
+.app-info{flex:1; min-width:0;}
+.app-name{font-family:var(--font-display); font-weight:600; font-size:16.5px; overflow-wrap:anywhere;}
+.app-email{font-size:12.5px; color:var(--ink-faint); overflow-wrap:anywhere;}
+.app-meta{display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:8px; font-size:12px; color:var(--ink-soft);}
+.app-meta span{display:inline-flex; align-items:center; gap:6px;}
+.app-meta i{color:var(--coral); font-size:11px;}
+.app-end{display:flex; flex-direction:column; align-items:flex-end; gap:8px; flex-shrink:0;}
+.pill{display:inline-block; font-size:10.5px; font-weight:700; padding:3px 11px; border-radius:99px; white-space:nowrap; text-transform:uppercase; letter-spacing:.03em;}
+.pill.blue{background:var(--st-blue-bg); color:var(--st-blue-fg);}
+.pill.amber{background:var(--st-amber-bg); color:var(--st-amber-fg);}
+.pill.green{background:var(--st-green-bg); color:var(--st-green-fg);}
+.pill.purple{background:var(--st-purple-bg); color:var(--st-purple-fg);}
+.pill.red{background:var(--st-red-bg); color:var(--st-red-fg);}
+.pill.grey{background:var(--st-grey-bg); color:var(--st-grey-fg);}
+.meter{display:flex; align-items:center; gap:8px;}
+.meter-track{width:70px; height:6px; border-radius:99px; background:var(--line-soft); overflow:hidden;}
+.meter-fill{height:100%; border-radius:99px;}
+.meter-fill.high{background:var(--success);} .meter-fill.medium{background:var(--gold);} .meter-fill.low{background:var(--danger);}
+.meter small{font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);}
+@media (max-width:640px){
+  .app-card{flex-wrap:wrap;}
+  .app-end{flex-direction:row; width:100%; justify-content:space-between; align-items:center; padding-left:60px;}
+}
+
+.back-btn{margin-bottom:14px;}
+.applicant-head{padding:20px; margin-bottom:14px;}
+.applicant-head h2{font-size:clamp(19px,3vw,24px); font-weight:600; overflow-wrap:anywhere;}
+.applicant-head .sub{font-size:13px; color:var(--ink-soft); margin-top:3px;}
+.info-chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+.info-chip{display:inline-flex; align-items:center; gap:8px; padding:7px 13px; border-radius:99px; background:var(--paper); border:1px solid var(--line); font-size:12px; color:var(--ink-soft); overflow-wrap:anywhere;}
+.info-chip i{color:var(--coral);}
+.info-chip b{color:var(--ink); font-weight:600;}
+
+/* ============================================================
+   MODAL (upload) — form is a flex column, footer pinned
+   ============================================================ */
+.modal-veil{position:fixed; inset:0; background:rgba(8,14,11,.55); display:none; align-items:center; justify-content:center; z-index:4000; padding:16px;}
+.modal-veil.show{display:flex;}
+.modal-box{background:var(--surface); border-radius:var(--radius-lg); width:100%; max-width:480px; max-height:90vh; max-height:90dvh; display:flex; flex-direction:column; box-shadow:var(--shadow-lg); overflow:hidden;}
+.modal-box form{display:flex; flex-direction:column; flex:1; min-height:0;}
+.modal-box-head{padding:16px 20px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:12px; flex-shrink:0;}
+.modal-box-head h5{font-size:17px; font-weight:600; margin:0;}
+.x-close{width:36px; height:36px; border-radius:50%; background:var(--paper); color:var(--ink-faint); font-size:18px; line-height:1; flex-shrink:0; border:1px solid var(--line);}
+.modal-box-body{flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:20px; background:var(--paper); display:grid; gap:16px;}
+.modal-box-foot{padding:12px 20px calc(12px + var(--safe-b)); border-top:1px solid var(--line); background:var(--surface); display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; flex-shrink:0;}
+.field{display:flex; flex-direction:column; gap:6px; min-width:0;}
+.field label{font-size:11.5px; font-weight:700; color:var(--ink-soft);}
+.field select{width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:var(--radius-xs); font-size:13.5px; background:var(--surface); font-family:inherit; color:var(--ink); min-height:44px;}
+.field select:focus{outline:none; border-color:var(--jade);}
+.dropzone{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:6px; padding:26px 16px; border:2px dashed var(--line); border-radius:var(--radius-md); background:var(--surface); cursor:pointer; transition:border-color .15s, background .15s;}
+.dropzone:hover,.dropzone.drag{border-color:var(--jade); background:var(--jade-wash);}
+.dropzone i{font-size:26px; color:var(--jade-deep);}
+.dropzone strong{font-size:13.5px;}
+.dropzone span{font-size:11.5px; color:var(--ink-faint);}
+.dropzone input{position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer;}
+.dropzone .picked{font-size:13px; font-weight:700; color:var(--jade-deep); overflow-wrap:anywhere;}
+@media (max-width:640px){ .modal-veil{padding:8px;} .modal-box{max-height:94vh; max-height:94dvh; border-radius:var(--radius-md);} .modal-box-body{padding:15px;} .modal-box-foot .btn{flex:1;} }
+
+/* ============================================================
+   TOAST / BOTTOM NAV / THEME BUTTON
+   ============================================================ */
+.toast-stack{position:fixed; top:calc(var(--header-h) + 8px); right:12px; z-index:11000; display:flex; flex-direction:column; gap:6px; max-width:calc(100vw - 24px);}
+.toast-item{min-width:230px; max-width:350px; padding:11px 13px; border-radius:var(--radius-sm); box-shadow:var(--shadow-lg); color:#fff; font-size:12.5px; display:flex; align-items:center; gap:10px; animation:slidein .2s var(--ease);}
+.toast-item.success{background:#1F6F5C;} .toast-item.error{background:#D64545;} .toast-item.info{background:#2E8BC0;}
+.toast-item button{margin-left:auto; color:rgba(255,255,255,.85); font-size:16px;}
+@keyframes slidein{from{transform:translateX(30px); opacity:0;} to{transform:none; opacity:1;}}
+.bottom-nav{position:fixed; left:10px; right:10px; bottom:calc(8px + var(--safe-b)); height:var(--bottom-nav-h); z-index:1400; background:var(--surface); border:1px solid var(--line); border-radius:22px; box-shadow:0 6px 22px rgba(0,0,0,.14); display:grid; grid-template-columns:repeat(4,1fr); align-items:center; isolation:isolate; overflow:hidden;}
+@media (min-width:960px){ .bottom-nav{display:none;} }
+.bn-item{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; color:var(--ink-faint); font-size:9.5px; height:100%; font-weight:600; min-width:0; border-radius:14px; padding:6px 2px; transition:background .15s,color .15s;}
+.bn-item i{font-size:18px;}
+.bn-item:hover,.bn-item.active{background:var(--jade-wash); color:var(--jade-deep);}
+.og-global-theme-toggle{position:fixed; right:16px; bottom:16px; z-index:9000; display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:50%; border:1px solid var(--line); background:var(--surface); color:var(--ink); box-shadow:var(--shadow-sm); cursor:pointer; font:600 18px/1 system-ui; opacity:.92;}
+.og-global-theme-toggle:hover,.og-global-theme-toggle:focus-visible{opacity:1; outline:2px solid var(--jade); outline-offset:2px;}
+@media (max-width:959px){ .og-global-theme-toggle{right:12px; bottom:calc(var(--bottom-nav-h) + 20px + var(--safe-b)); width:36px; height:36px; font-size:16px;} }
+@media (prefers-reduced-motion:reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
 </style>
 </head>
 <body>
-    {% load api_utils %}
-    {% api_js_functions %}
-    <!-- Top Navigation -->
-    <header class="header-area">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <nav class="main-nav">
-                        <a href="/" class="logo">
-                            <img src="/static/images/logo.png" alt="JobPortal" style="max-height: 40px;">
-                        </a>
+{% load api_utils %}
+{% api_js_functions %}
 
-                        <!-- Top Right Icons -->
-                        <ul class="nav-icons">
-                            <li>
-                                <a href="/" title="Home">
-                                    <i class="fas fa-home"></i>
-                                </a>
-                            </li>
-
-                            <li>
-                                <a href="/#job-listings" title="Browse Jobs">
-                                    <i class="fas fa-search"></i>
-                                </a>
-                            </li>
-
-                            {% if user.is_authenticated %}
-                            <li>
-                                <a href="/dashboard" title="Dashboard">
-                                    <i class="fas fa-th-large"></i>
-                                </a>
-                            </li>
-
-                            <!-- Profile Dropdown Icon -->
-                            <li class="profile-dropdown">
-                                <div class="profile-avatar-small" onclick="toggleProfileDropdown()">
-                                    {{ user.username|first|upper }}
-                                </div>
-
-                                <div class="profile-menu" id="profileMenu">
-                                    <a href="/profile/"><i class="fas fa-user"></i> Profile</a>
-                                    <a href="/applications/"><i class="fas fa-file-alt"></i> Applications</a>
-                                    <div class="profile-divider"></div>
-
-                                    <a href="/api/alerts/"><i class="fas fa-bell"></i> Alerts</a>
-                                    <a href="/preferences/"><i class="fas fa-cog"></i> Preferences</a>
-
-                                    <div class="profile-divider"></div>
-
-                                    <a href="/logout/"><i class="fas fa-sign-out-alt"></i> Logout</a>
-                                </div>
-                            </li>
-                            <li>
-                              <a href="/messaging/">
-                                <i class="fas fa-comment-dots"></i>
-                              </a>
-                            </li>  
-                            <li>
-                                <div class="three-dot-menu">
-                                    <i class="bi bi-three-dots-vertical"></i>
-                                    <div class="menu-content">
-                                        <a href="/profile/skills/"><i class="fas fa-cogs"></i> Skills</a>
-                                        <a href="/profile/employment/"><i class="fas fa-briefcase"></i> Employment</a>
-                                        <a href="/profile/education/"><i class="fas fa-graduation-cap"></i> Education</a>
-                                        <a href="/profile/documents/"><i class="fas fa-file-upload"></i> Documents</a>
-                                    </div>
-                                </div>
-                            </li>
-
-                            {% else %}
-                            <li>
-                                <a href="#" onclick="showLogin()" title="Login">
-                                    <i class="fas fa-sign-in-alt"></i>
-                                </a>
-                            </li>
-
-                            <li>
-                                <a href="#" onclick="showSignup()" title="Sign Up">
-                                    <i class="fas fa-user-plus"></i>
-                                </a>
-                            </li>
-                            {% endif %}
-                        </ul>
-                    </nav>
-                </div>
-            </div>
+<!-- ===== HEADER ===== -->
+<header class="header-area">
+  <div class="header-inner">
+    <a href="/" class="brand"><span class="brand-mark">O</span><span class="brand-word">OppoGlobe</span></a>
+    <ul class="nav-icons">
+      <li><a href="/" class="icon-btn" aria-label="Home"><i class="fas fa-house"></i></a></li>
+      <li><a href="/#job-listings" class="icon-btn" aria-label="Browse jobs"><i class="fas fa-magnifying-glass"></i></a></li>
+      {% if user.is_authenticated %}
+      <li><a href="/dashboard" class="icon-btn" aria-label="Dashboard"><i class="fas fa-table-cells-large"></i></a></li>
+      {% if user.user_type == 'admin' or user.is_superuser %}<li><span class="role-chip biz"><i class="fas fa-building"></i> Business</span></li>{% endif %}
+      <li><a href="/messaging/" class="icon-btn" aria-label="Messages"><i class="fas fa-comment-dots"></i></a></li>
+      <li class="rel">
+        <button class="avatar-btn" aria-label="Account menu" onclick="toggleDropdown('profileMenu')">{{ user.username|first|upper }}<span class="status-dot"></span></button>
+        <div class="dropdown-panel" id="profileMenu">
+          <a href="/profile/"><i class="fas fa-user"></i> Profile</a>
+          {% if user.user_type == 'admin' or user.is_superuser %}
+          <a href="/admin-portal/applications/"><i class="fas fa-file-lines"></i> Applications</a>
+          {% else %}
+          <a href="/applications/"><i class="fas fa-file-lines"></i> Applications</a>
+          {% endif %}
+          <div class="dropdown-divider"></div>
+          <a href="/api/alerts/"><i class="fas fa-bell"></i> Alerts</a>
+          <a href="/preferences/"><i class="fas fa-gear"></i> Preferences</a>
+          <div class="dropdown-divider"></div>
+          <a href="/logout/"><i class="fas fa-arrow-right-from-bracket"></i> Log out</a>
         </div>
-    </header>
+      </li>
+      {% if user.user_type == 'applicant' %}
+      <li class="rel">
+        <button class="icon-btn" aria-label="More" onclick="toggleDropdown('moreMenu')"><i class="fas fa-ellipsis-vertical"></i></button>
+        <div class="dropdown-panel" id="moreMenu">
+          <a href="/profile/skills/"><i class="fas fa-gears"></i> Skills</a>
+          <a href="/profile/employment/"><i class="fas fa-briefcase"></i> Employment</a>
+          <a href="/profile/education/"><i class="fas fa-graduation-cap"></i> Education</a>
+          <a href="/profile/documents/"><i class="fas fa-file-arrow-up"></i> Documents</a>
+        </div>
+      </li>
+      {% endif %}
+      {% else %}
+      <li><a href="#" class="icon-btn" onclick="showLogin();return false;" aria-label="Login"><i class="fas fa-right-to-bracket"></i></a></li>
+      <li><a href="#" class="icon-btn" onclick="showSignup();return false;" aria-label="Sign up"><i class="fas fa-user-plus"></i></a></li>
+      {% endif %}
+    </ul>
+  </div>
+</header>
 
-    <!-- Desktop Sidebar -->
-    <div class="desktop-sidebar">
-        <a href="/profile/"><i class="fas fa-user"></i> My Profile</a>
-        <a href="/applications/"><i class="fas fa-file-alt"></i> Applications</a>
-        <a href="/profile/skills/"><i class="fas fa-cogs"></i> Skills</a>
-        <a href="/profile/employment/"><i class="fas fa-briefcase"></i> Employment</a>
-        <a href="/profile/education/"><i class="fas fa-graduation-cap"></i> Education</a>
-        <a href="/profile/documents/" class="active"><i class="fas fa-file-upload"></i> Documents</a>
+<div class="rail-overlay" id="railOverlay" onclick="closeRail()"></div>
+
+<div class="shell">
+  <!-- ===== LEFT RAIL ===== -->
+  <div class="rail-left">
+    <button type="button" class="rail-toggle" aria-controls="railBody" aria-expanded="false" onclick="toggleRail()"><i class="fas fa-bars"></i> Menu</button>
+    <div class="rail-body" id="railBody" aria-label="Page menu">
+      <div class="rail-mobile-head"><strong>Menu</strong><button type="button" class="rail-close" aria-label="Close menu" onclick="closeRail()"><i class="fas fa-xmark"></i></button></div>
+      <div class="card card-pad">
+        <div class="rail-title"><i class="fas fa-compass"></i>Navigate</div>
+        {% if user.user_type == 'admin' or user.is_superuser %}
+          <a href="/dashboard" class="quick-btn"><i class="fas fa-table-cells-large"></i>Dashboard</a>
+          <a href="/admin-portal/jobs/" class="quick-btn"><i class="fas fa-briefcase"></i>Jobs</a>
+          <a href="/admin-portal/applications/" class="quick-btn"><i class="fas fa-file-lines"></i>Applications</a>
+          <a href="/profile/documents/" class="quick-btn active"><i class="fas fa-file-arrow-up"></i>Applicant documents</a>
+          <a href="/admin-portal/analytics/" class="quick-btn"><i class="fas fa-chart-column"></i>Analytics</a>
+        {% else %}
+          <a href="/profile/" class="quick-btn"><i class="fas fa-user"></i>My profile</a>
+          <a href="/applications/" class="quick-btn"><i class="fas fa-file-lines"></i>Applications</a>
+          <a href="/profile/skills/" class="quick-btn"><i class="fas fa-gears"></i>Skills</a>
+          <a href="/profile/employment/" class="quick-btn"><i class="fas fa-briefcase"></i>Employment</a>
+          <a href="/profile/education/" class="quick-btn"><i class="fas fa-graduation-cap"></i>Education</a>
+          <a href="/profile/documents/" class="quick-btn active"><i class="fas fa-file-arrow-up"></i>Documents</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MAIN ===== -->
+  <main class="main">
+
+    <!-- ================= APPLICANT VIEW ================= -->
+    <div id="applicantView" class="hidden">
+      <section class="dash-hero">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">Your profile</p>
+          <h1><i class="fas fa-file-arrow-up"></i> My documents</h1>
+          <p class="hero-sub">Manage your CV, certificates and other important documents.</p>
+          <button type="button" class="hero-btn" onclick="showUploadModal()"><i class="fas fa-upload"></i> Upload document</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><b id="statDocs">0</b><small>Documents</small></div>
+          <div class="hero-stat"><b id="statCv">—</b><small>CV uploaded</small></div>
+        </div>
+      </section>
+
+      <div class="toolbar"><div class="chips" id="typeChips" role="tablist" aria-label="Filter by document type"></div></div>
+
+      <div id="documentsContainer">
+        <div class="docs-grid">
+          <div class="card skel-card"><div class="skel a"></div><div class="col"><div class="skel b"></div><div class="skel c"></div></div></div>
+          <div class="card skel-card"><div class="skel a"></div><div class="col"><div class="skel b"></div><div class="skel c"></div></div></div>
+        </div>
+      </div>
     </div>
 
-    <!-- Main Content -->
-    <div class="container mt-4">
-        <!-- Applicant View -->
-        <div id="applicantView" style="display: none;">
-            <!-- Documents Header -->
-            <div class="documents-header">
-                <div class="row align-items-center">
-                    <div class="col-md-8">
-                        <h1 class="display-5">My Documents</h1>
-                        <p class="lead">Manage your CV, certificates, and other important documents</p>
-                    </div>
-                    <div class="col-md-4 text-end">
-                        <button class="btn btn-light btn-lg" onclick="showUploadModal()">
-                            <i class="fas fa-upload me-2"></i>Upload Document
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Documents Grid -->
-            <div class="row" id="documentsContainer">
-                <div class="col-12">
-                    <div class="text-center py-4">
-                        <div class="spinner-border" role="status">
-                            <span class="visually-hidden">Loading documents...</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <!-- ================= BUSINESS VIEW ================= -->
+    <div id="businessView" class="hidden">
+      <section class="dash-hero biz">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">Hiring</p>
+          <h1><i class="fas fa-folder-open"></i> Applicant documents</h1>
+          <p class="hero-sub">View documents submitted by applicants to your job listings.</p>
         </div>
-
-        <!-- Business View -->
-        <div id="businessView" style="display: none;">
-            <div class="business-documents-view">
-                <div class="business-documents-header">
-                    <h1 class="display-5 mb-3">Applicant Documents</h1>
-                    <p class="lead text-muted">View documents submitted by applicants to your job listings</p>
-                </div>
-
-                <!-- Applications List -->
-                <div class="applications-section">
-                    <h4 class="mb-4">Applications</h4>
-                    <div class="applications-list" id="applicationsList">
-                        <div class="text-center py-4">
-                            <div class="spinner-border" role="status">
-                                <span class="visually-hidden">Loading applications...</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Selected Applicant Documents -->
-                <div id="selectedApplicantSection" style="display: none;">
-                    <div class="selected-applicant-documents">
-                        <div class="selected-applicant-header">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <div>
-                                    <h4 id="applicantName">Applicant Documents</h4>
-                                    <p class="text-muted mb-2" id="jobTitle">Job: Loading...</p>
-                                    <div class="applicant-profile-info">
-                                        <small><strong>Email:</strong> <span id="applicantEmail">Loading...</span></small>
-                                        <span class="mx-2">•</span>
-                                        <small><strong>Profile Completeness:</strong> <span id="profileCompleteness">Loading...</span></small>
-                                        <span class="mx-2">•</span>
-                                        <small><strong>Applied:</strong> <span id="appliedDate">Loading...</span></small>
-                                    </div>
-                                </div>
-                                <button class="btn btn-outline-secondary btn-sm back-button" onclick="backToApplications()">
-                                    <i class="fas fa-arrow-left me-1"></i>Back to Applications
-                                </button>
-                            </div>
-                        </div>
-
-                        <div id="applicantDocumentsContainer">
-                            <div class="loading-spinner">
-                                <i class="fas fa-spinner fa-spin me-2"></i> Loading documents...
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><b id="bizStatApps">0</b><small>Applications</small></div>
+          <div class="hero-stat"><b id="bizStatWith">0</b><small>With documents</small></div>
         </div>
+      </section>
+
+      <div class="applications-section">
+        <div class="toolbar">
+          <div class="chips" id="bizChips" role="tablist" aria-label="Filter applications"></div>
+          <div class="search-wrap"><i class="fas fa-magnifying-glass"></i><input type="search" id="bizSearch" placeholder="Search applicants or jobs…" aria-label="Search applications"></div>
+        </div>
+        <div class="apps-list" id="applicationsList">
+          <div class="card skel-card"><div class="skel a" style="border-radius:50%;"></div><div class="col"><div class="skel b"></div><div class="skel c"></div></div></div>
+          <div class="card skel-card"><div class="skel a" style="border-radius:50%;"></div><div class="col"><div class="skel b"></div><div class="skel c"></div></div></div>
+        </div>
+      </div>
+
+      <div id="selectedApplicantSection" class="hidden">
+        <button type="button" class="btn soft sm back-btn" onclick="backToApplications()"><i class="fas fa-arrow-left"></i> Back to applications</button>
+        <div class="card applicant-head">
+          <h2 id="applicantName">Applicant documents</h2>
+          <div class="sub" id="jobTitle">Job: Loading...</div>
+          <div class="info-chips">
+            <span class="info-chip"><i class="fas fa-envelope"></i><b id="applicantEmail">Loading...</b></span>
+            <span class="info-chip"><i class="fas fa-chart-simple"></i>Profile completeness: <b id="profileCompleteness">Loading...</b></span>
+            <span class="info-chip"><i class="fas fa-calendar"></i>Applied: <b id="appliedDate">Loading...</b></span>
+          </div>
+        </div>
+        <div id="applicantDocumentsContainer"></div>
+      </div>
     </div>
 
-    <!-- Mobile Bottom Navbar -->
-    <div class="mobile-bottom-nav">
-        <a href="/"><i class="fas fa-home"></i>Home</a>
-        <a href="/dashboard"><i class="fas fa-tachometer-alt"></i>Dashboard</a>
-        <a href="/applications/"><i class="fas fa-file-alt"></i>Jobs</a>
-        <a href="/profile/documents/" class="active"><i class="fas fa-file-upload"></i>Docs</a>
-    </div>
+  </main>
+</div>
 
-    <!-- Upload Document Modal -->
-    <div class="modal fade" id="uploadModal">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Upload Document</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="uploadForm" enctype="multipart/form-data">
-                        <div class="mb-3">
-                            <label class="form-label">Document Type</label>
-                            <select class="form-select" name="document_type" required>
-                                <option value="">Select Document Type</option>
-                                <option value="cv">CV / Resume</option>
-                                <option value="cover_letter">Cover Letter</option>
-                                <option value="certificate">Certificate</option>
-                                <option value="transcript">Academic Transcript</option>
-                                <option value="id">ID Document</option>
-                                <option value="other">Other</option>
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Select File</label>
-                            <input type="file" class="form-control" name="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required>
-                            <div class="form-text">Allowed formats: PDF, DOC, DOCX, JPG, JPEG, PNG (Max 5MB)</div>
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="fas fa-upload me-2"></i>Upload Document
-                        </button>
-                    </form>
-                </div>
-            </div>
+<!-- ===== MOBILE BOTTOM NAV ===== -->
+<nav class="bottom-nav">
+  <a href="/" class="bn-item"><i class="fas fa-house"></i><span>Home</span></a>
+  <a href="/dashboard" class="bn-item"><i class="fas fa-table-cells-large"></i><span>Dashboard</span></a>
+  {% if user.user_type == 'admin' or user.is_superuser %}
+  <a href="/admin-portal/applications/" class="bn-item"><i class="fas fa-file-lines"></i><span>Applications</span></a>
+  {% else %}
+  <a href="/applications/" class="bn-item"><i class="fas fa-file-lines"></i><span>Jobs</span></a>
+  {% endif %}
+  <a href="/profile/documents/" class="bn-item active"><i class="fas fa-file-arrow-up"></i><span>Docs</span></a>
+</nav>
+
+<div class="toast-stack" id="toastContainer"></div>
+
+<!-- ===== UPLOAD DOCUMENT MODAL ===== -->
+<div class="modal-veil" id="uploadModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+    <div class="modal-box-head"><h5 id="uploadTitle">Upload document</h5><button type="button" class="x-close" onclick="closeUploadModal()" aria-label="Close">&times;</button></div>
+    <form id="uploadForm" enctype="multipart/form-data">
+      <div class="modal-box-body">
+        <div class="field">
+          <label for="docType">Document type</label>
+          <select id="docType" name="document_type" required>
+            <option value="">Select document type</option>
+            <option value="cv">CV / Resume</option>
+            <option value="cover_letter">Cover letter</option>
+            <option value="certificate">Certificate</option>
+            <option value="transcript">Academic transcript</option>
+            <option value="id">ID document</option>
+            <option value="other">Other</option>
+          </select>
         </div>
-    </div>
+        <div class="field">
+          <label>File</label>
+          <label class="dropzone" id="dropzone">
+            <i class="fas fa-cloud-arrow-up"></i>
+            <strong id="dropTitle">Choose a file or drag it here</strong>
+            <span id="dropHint">PDF, DOC, DOCX, JPG, JPEG, PNG (max 5MB)</span>
+            <input type="file" id="docFile" name="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required>
+          </label>
+        </div>
+      </div>
+      <div class="modal-box-foot">
+        <button type="button" class="btn soft" onclick="closeUploadModal()">Cancel</button>
+        <button type="submit" class="btn" id="uploadSubmitBtn"><i class="fas fa-upload"></i> Upload document</button>
+      </div>
+    </form>
+  </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        // Global variables
-        let currentUserType = '{{ user.user_type }}'; // This comes from Django context
-        let selectedApplication = null;
+<script>
+let currentUserType = '{{ user.user_type }}'; // from Django context
+const IS_SUPER = {% if user.is_superuser %}true{% else %}false{% endif %};
+let selectedApplication = null;
+let myDocs = [], typeFilter = 'all';
+let bizApps = [], bizFilter = 'all';
+const MAX_BYTES = 5 * 1024 * 1024;
 
-        // Initialize page based on user type
-        document.addEventListener('DOMContentLoaded', function() {
-            initializePage();
-        });
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+function $(id){ return document.getElementById(id); }
+function escapeHtml(v){ if (v === null || v === undefined) return ''; return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
+function fmtDate(s){ if (!s) return '—'; const d = new Date(s); return isNaN(d) ? '—' : d.toLocaleDateString(); }
+function pct(v){ const n = Number(v); return isNaN(n) ? 0 : Math.max(0, Math.min(100, n)); }
+function getCSRFToken(){
+  const m = document.cookie.split(';').map(c => c.trim()).find(c => c.startsWith('csrftoken='));
+  return m ? decodeURIComponent(m.substring('csrftoken='.length)) : null;
+}
+function showAlert(message, type){
+  const c = $('toastContainer');
+  const el = document.createElement('div'); el.className = 'toast-item ' + (type === 'success' ? 'success' : type === 'info' ? 'info' : 'error');
+  const i = document.createElement('i'); i.className = 'fas ' + (type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation');
+  const t = document.createElement('span'); t.textContent = message;
+  const x = document.createElement('button'); x.innerHTML = '&times;'; x.setAttribute('aria-label','Dismiss'); x.onclick = () => el.remove();
+  el.append(i, t, x); c.appendChild(el); setTimeout(() => el.remove(), 5000);
+}
+function toggleDropdown(id){
+  const m = $(id); if (!m) return;
+  const open = !m.classList.contains('show');
+  document.querySelectorAll('.dropdown-panel').forEach(x => x.classList.remove('show'));
+  if (open) m.classList.add('show');
+}
+document.addEventListener('click', e => { if (!e.target.closest('.rel')) document.querySelectorAll('.dropdown-panel').forEach(x => x.classList.remove('show')); });
+function setRail(open){
+  $('railBody').classList.toggle('open', open);
+  $('railOverlay').classList.toggle('active', open);
+  document.body.classList.toggle('rail-is-open', open);
+  const t = document.querySelector('.rail-toggle'); if (t) t.setAttribute('aria-expanded', String(open));
+}
+function toggleRail(){ setRail(!$('railBody').classList.contains('open')); }
+function closeRail(){ setRail(false); }
+function showLogin(){ window.location.href = '/?showLogin=true'; }
+function showSignup(){ window.location.href = '/?showSignup=true'; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ closeRail(); closeUploadModal(); document.querySelectorAll('.dropdown-panel').forEach(x => x.classList.remove('show')); } });
 
-        function initializePage() {
-            if (currentUserType === 'applicant') {
-                document.getElementById('applicantView').style.display = 'block';
-                document.getElementById('businessView').style.display = 'none';
-                loadApplicantDocuments();
-            } else if (currentUserType === 'admin') {
-                document.getElementById('applicantView').style.display = 'none';
-                document.getElementById('businessView').style.display = 'block';
-                loadBusinessApplications();
-            }
-        }
+/* ============================================================
+   SHARED HELPERS
+   ============================================================ */
+const DOC_TYPES = {
+  cv:           { label:'CV / Resume',         icon:'fa-file-lines',   tone:'jade' },
+  cover_letter: { label:'Cover letter',        icon:'fa-envelope',     tone:'sky' },
+  certificate:  { label:'Certificate',         icon:'fa-award',        tone:'gold' },
+  transcript:   { label:'Academic transcript', icon:'fa-graduation-cap', tone:'plum' },
+  id:           { label:'ID document',         icon:'fa-id-card',      tone:'coral' },
+  other:        { label:'Other document',      icon:'fa-file',         tone:'grey' }
+};
+function getDocumentIcon(t){ return (DOC_TYPES[t] || { icon:'fa-file' }).icon; }
+function formatDocumentType(t){ return (DOC_TYPES[t] || { label: t || 'Document' }).label; }
+function docTone(t){ return (DOC_TYPES[t] || { tone:'grey' }).tone; }
+function getCompletenessClass(c){ return c >= 80 ? 'high' : c >= 50 ? 'medium' : 'low'; }
+function statusPill(s){ return { submitted:'blue', under_review:'amber', shortlisted:'green', interview:'purple', successful:'green', unsuccessful:'red' }[s] || 'grey'; }
+function loadingCards(n){ return '<div class="docs-grid">' + Array.from({length:n}).map(() => '<div class="card skel-card"><div class="skel a"></div><div class="col"><div class="skel b"></div><div class="skel c"></div></div></div>').join('') + '</div>'; }
 
-        // ========== APPLICANT FUNCTIONS ==========
-        function loadApplicantDocuments() {
-            fetch('/api/profile/documents/')
-                .then(response => response.json())
-                .then(data => {
-                    const container = document.getElementById('documentsContainer');
-                    
-                    if (data.success && data.documents && data.documents.length > 0) {
-                        container.innerHTML = data.documents.map(doc => `
-                            <div class="col-md-6 col-lg-4">
-                                <div class="card document-card">
-                                    <div class="card-body">
-                                        <div class="d-flex align-items-start mb-3">
-                                            <i class="fas ${getDocumentIcon(doc.document_type)} document-icon"></i>
-                                            <div class="flex-grow-1">
-                                                <h6 class="card-title mb-1">${escapeHtml(doc.file_name)}</h6>
-                                                <small class="text-muted">
-                                                    ${formatDocumentType(doc.document_type)}
-                                                </small>
-                                            </div>
-                                        </div>
-                                        <p class="card-text small text-muted mb-3">
-                                            Uploaded: ${new Date(doc.uploaded_at).toLocaleDateString()}
-                                        </p>
-                                        <div class="d-flex gap-2">
-                                            <a href="${doc.file}" class="btn btn-outline-primary btn-sm flex-fill" target="_blank">
-                                                <i class="fas fa-download me-1"></i>Download
-                                            </a>
-                                            <button class="btn btn-outline-danger btn-sm" onclick="deleteDocument('${doc.id}')">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        `).join('');
-                    } else {
-                        container.innerHTML = `
-                            <div class="col-12">
-                                <div class="empty-state">
-                                    <i class="fas fa-file-upload"></i>
-                                    <h3>No Documents Yet</h3>
-                                    <p class="mb-4">Upload your CV, certificates, and other important documents to complete your profile.</p>
-                                    <button class="btn btn-primary btn-lg" onclick="showUploadModal()">
-                                        <i class="fas fa-upload me-2"></i>Upload Your First Document
-                                    </button>
-                                </div>
-                            </div>
-                        `;
-                    }
-                })
-                .catch(error => {
-                    console.error('Error loading documents:', error);
-                    document.getElementById('documentsContainer').innerHTML = `
-                        <div class="col-12">
-                            <div class="alert alert-danger">
-                                <i class="fas fa-exclamation-triangle me-2"></i>
-                                Error loading documents. Please try again.
-                            </div>
-                        </div>
-                    `;
-                });
-        }
+function initializePage(){
+  if (currentUserType === 'admin' || IS_SUPER){
+    $('businessView').classList.remove('hidden');
+    loadBusinessApplications();
+  } else {
+    $('applicantView').classList.remove('hidden');
+    loadApplicantDocuments();
+  }
+}
+document.addEventListener('DOMContentLoaded', initializePage);
 
-        // ========== BUSINESS FUNCTIONS ==========
-        function loadBusinessApplications() {
-            fetch('/api/business/applications/documents/')
-                .then(response => response.json())
-                .then(data => {
-                    const container = document.getElementById('applicationsList');
-                    
-                    if (data.success && data.applications && data.applications.length > 0) {
-                        container.innerHTML = data.applications.map(app => `
-                            <div class="application-card" onclick="selectApplication('${app.application_id}')">
-                                <div class="application-info">
-                                    <h6>${escapeHtml(app.applicant.first_name)} ${escapeHtml(app.applicant.last_name)}</h6>
-                                    <p class="text-muted mb-1">${escapeHtml(app.applicant.email)}</p>
-                                    <p class="mb-1"><strong>Job:</strong> ${escapeHtml(app.job_listing.title)}</p>
-                                    <p class="mb-1"><strong>Applied:</strong> ${new Date(app.applied_date).toLocaleDateString()}</p>
-                                    <p class="mb-0"><strong>Status:</strong> 
-                                        <span class="status-badge status-${app.application_status}">
-                                            ${app.application_status.replace('_', ' ')}
-                                        </span>
-                                    </p>
-                                </div>
-                                <div class="document-indicator">
-                                    ${app.has_documents ? 
-                                        `<span class="badge bg-success">${app.document_count} document(s)</span>` :
-                                        `<span class="badge bg-secondary">No documents</span>`
-                                    }
-                                    <div class="mt-2">
-                                        <span class="profile-completeness ${getCompletenessClass(app.applicant.profile_completeness)}">
-                                            ${app.applicant.profile_completeness}% Complete
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        `).join('');
-                    } else {
-                        container.innerHTML = `
-                            <div class="col-12">
-                                <div class="empty-state">
-                                    <i class="fas fa-file-alt"></i>
-                                    <h3>No Applications Yet</h3>
-                                    <p class="mb-4">When applicants apply to your job listings, their documents will appear here.</p>
-                                </div>
-                            </div>
-                        `;
-                    }
-                })
-                .catch(error => {
-                    console.error('Error loading applications:', error);
-                    document.getElementById('applicationsList').innerHTML = `
-                        <div class="col-12">
-                            <div class="alert alert-danger">
-                                <i class="fas fa-exclamation-triangle me-2"></i>
-                                Error loading applications. Please try again.
-                            </div>
-                        </div>
-                    `;
-                });
-        }
+/* ============================================================
+   APPLICANT
+   ============================================================ */
+function loadApplicantDocuments(){
+  fetch('/api/profile/documents/')
+    .then(r => r.json())
+    .then(data => {
+      myDocs = (data.success && data.documents) ? data.documents : [];
+      $('statDocs').textContent = myDocs.length;
+      $('statCv').textContent = myDocs.some(d => d.document_type === 'cv') ? 'Yes' : 'No';
+      renderTypeChips();
+      renderMyDocs();
+    })
+    .catch(err => {
+      console.error('Error loading documents:', err);
+      $('documentsContainer').innerHTML = `<div class="alert-err"><i class="fas fa-triangle-exclamation"></i> Error loading documents. Please try again.<button type="button" class="btn soft sm" onclick="retryApplicant()">Retry</button></div>`;
+    });
+}
+function retryApplicant(){ $('documentsContainer').innerHTML = loadingCards(2); loadApplicantDocuments(); }
 
-        function selectApplication(applicationId) {
-            // Find the application data
-            fetch('/api/business/applications/documents/')
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success && data.applications) {
-                        selectedApplication = data.applications.find(app => app.application_id === applicationId);
-                        if (selectedApplication) {
-                            showApplicantDocuments(selectedApplication);
-                        }
-                    }
-                })
-                .catch(error => {
-                    console.error('Error selecting application:', error);
-                    showAlert('Error loading application details', 'error');
-                });
-        }
+function renderTypeChips(){
+  const counts = {}; myDocs.forEach(d => { counts[d.document_type] = (counts[d.document_type] || 0) + 1; });
+  if (typeFilter !== 'all' && !counts[typeFilter]) typeFilter = 'all';
+  const chips = [{ key:'all', label:'All', n:myDocs.length }].concat(Object.keys(DOC_TYPES).filter(k => counts[k]).map(k => ({ key:k, label:DOC_TYPES[k].label, n:counts[k] })));
+  $('typeChips').innerHTML = myDocs.length ? chips.map(c => `<button type="button" class="chip ${typeFilter === c.key ? 'active' : ''}" data-filter="${c.key}">${escapeHtml(c.label)} <span class="n">${c.n}</span></button>`).join('') : '';
+}
+$('typeChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; typeFilter = b.dataset.filter; renderTypeChips(); renderMyDocs(); });
 
-        function showApplicantDocuments(application) {
-            // Update header information
-            document.getElementById('applicantName').textContent = 
-                `${application.applicant.first_name} ${application.applicant.last_name}'s Documents`;
-            document.getElementById('jobTitle').textContent = `Job: ${application.job_listing.title}`;
-            document.getElementById('applicantEmail').textContent = application.applicant.email;
-            document.getElementById('profileCompleteness').textContent = `${application.applicant.profile_completeness}%`;
-            document.getElementById('appliedDate').textContent = new Date(application.applied_date).toLocaleDateString();
+function renderMyDocs(){
+  const c = $('documentsContainer');
+  if (!myDocs.length){
+    c.innerHTML = `<div class="state"><i class="fas fa-file-arrow-up"></i><h3>No documents yet</h3><p>Upload your CV, certificates and other important documents to complete your profile.</p><button type="button" class="btn" onclick="showUploadModal()"><i class="fas fa-upload"></i> Upload your first document</button></div>`;
+    return;
+  }
+  const list = myDocs.filter(d => typeFilter === 'all' || d.document_type === typeFilter);
+  c.innerHTML = '<div class="docs-grid">' + list.map(doc => `
+    <article class="card doc-card">
+      <div class="doc-top">
+        <div class="doc-ic tone-${docTone(doc.document_type)}"><i class="fas ${getDocumentIcon(doc.document_type)}"></i></div>
+        <div class="doc-info"><div class="doc-name">${escapeHtml(doc.file_name)}</div><div class="doc-type">${escapeHtml(formatDocumentType(doc.document_type))}</div></div>
+      </div>
+      <div class="doc-date"><i class="far fa-clock"></i> Uploaded ${escapeHtml(fmtDate(doc.uploaded_at))}</div>
+      <div class="doc-actions">
+        <a href="${escapeHtml(doc.file)}" class="btn soft sm" target="_blank" rel="noopener"><i class="fas fa-download"></i> Download</a>
+        <button type="button" class="btn danger-soft sm icon" aria-label="Delete document" onclick="deleteDocument('${escapeHtml(doc.id)}')"><i class="fas fa-trash"></i></button>
+      </div>
+    </article>`).join('') + '</div>';
+}
 
-            // Show loading state
-            const container = document.getElementById('applicantDocumentsContainer');
-            container.innerHTML = `
-                <div class="loading-spinner">
-                    <i class="fas fa-spinner fa-spin me-2"></i> Loading documents...
-                </div>
-            `;
+/* ---- Upload modal ---- */
+function showUploadModal(){ $('uploadModal').classList.add('show'); document.body.style.overflow = 'hidden'; }
+function closeUploadModal(){ const m = $('uploadModal'); if (!m) return; m.classList.remove('show'); document.body.style.overflow = ''; }
+$('uploadModal').addEventListener('click', e => { if (e.target === $('uploadModal')) closeUploadModal(); });
 
-            // Load documents
-            fetch(`/api/business/applications/${application.application_id}/documents/`)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        if (data.documents && data.documents.length > 0) {
-                            container.innerHTML = `
-                                <div class="documents-grid">
-                                    ${data.documents.map(doc => `
-                                        <div class="document-card business-view">
-                                            <div class="document-icon-large">
-                                                <i class="fas ${getDocumentIcon(doc.document_type)}"></i>
-                                            </div>
-                                            <div class="document-details">
-                                                <h6>${escapeHtml(doc.file_name)}</h6>
-                                                <p class="document-type">${formatDocumentType(doc.document_type)}</p>
-                                                <p class="upload-date">Uploaded: ${new Date(doc.uploaded_at).toLocaleDateString()}</p>
-                                            </div>
-                                            <div class="document-actions">
-                                                <a href="${doc.file}" target="_blank" class="btn btn-sm btn-primary mb-1">
-                                                    <i class="fas fa-eye me-1"></i>View
-                                                </a>
-                                                <a href="${doc.file}?download=true" class="btn btn-sm btn-outline-primary">
-                                                    <i class="fas fa-download me-1"></i>Download
-                                                </a>
-                                            </div>
-                                        </div>
-                                    `).join('')}
-                                </div>
-                            `;
-                        } else {
-                            container.innerHTML = `
-                                <div class="no-documents">
-                                    <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
-                                    <h5>No Documents Available</h5>
-                                    <p class="text-muted">This applicant hasn't uploaded any documents yet.</p>
-                                </div>
-                            `;
-                        }
-                    } else {
-                        throw new Error(data.error || 'Failed to load documents');
-                    }
-                })
-                .catch(error => {
-                    console.error('Error loading applicant documents:', error);
-                    container.innerHTML = `
-                        <div class="alert alert-danger">
-                            <i class="fas fa-exclamation-triangle me-2"></i>
-                            Error loading documents. Please try again.
-                        </div>
-                    `;
-                });
+function resetDropzone(){ $('dropTitle').textContent = 'Choose a file or drag it here'; $('dropHint').textContent = 'PDF, DOC, DOCX, JPG, JPEG, PNG (max 5MB)'; $('dropzone').classList.remove('drag'); }
+$('docFile').addEventListener('change', function(){
+  const f = this.files[0];
+  if (!f){ resetDropzone(); return; }
+  if (f.size > MAX_BYTES){ showAlert('File is too large. Maximum size is 5MB.', 'error'); this.value = ''; resetDropzone(); return; }
+  $('dropTitle').innerHTML = '<span class="picked">' + escapeHtml(f.name) + '</span>';
+  $('dropHint').textContent = (f.size / 1024 / 1024).toFixed(2) + ' MB · click to change';
+});
+['dragenter','dragover'].forEach(ev => $('dropzone').addEventListener(ev, e => { e.preventDefault(); $('dropzone').classList.add('drag'); }));
+['dragleave','drop'].forEach(ev => $('dropzone').addEventListener(ev, () => $('dropzone').classList.remove('drag')));
 
-            // Show the selected applicant section
-            document.getElementById('selectedApplicantSection').style.display = 'block';
-            document.querySelector('.applications-section').style.display = 'none';
-        }
+$('uploadForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  const formData = new FormData(this);
+  const btn = $('uploadSubmitBtn'), original = btn.innerHTML;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading…'; btn.disabled = true;
 
-        function backToApplications() {
-            document.getElementById('selectedApplicantSection').style.display = 'none';
-            document.querySelector('.applications-section').style.display = 'block';
-            selectedApplication = null;
-        }
+  fetch('/api/profile/documents/', { method:'POST', headers:{ 'X-CSRFToken': getCSRFToken() }, body: formData })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success){
+        closeUploadModal(); this.reset(); resetDropzone();
+        loadApplicantDocuments();
+        showAlert('Document uploaded successfully!', 'success');
+      } else {
+        let msg = 'Error uploading document: ';
+        msg += data.errors ? Object.values(data.errors).join(', ') : 'Please try again.';
+        showAlert(msg, 'error');
+      }
+    })
+    .catch(err => { console.error('Error:', err); showAlert('Error uploading document. Please try again.', 'error'); })
+    .finally(() => { btn.innerHTML = original; btn.disabled = false; });
+});
 
-        // ========== SHARED FUNCTIONS ==========
-        function getDocumentIcon(type) {
-            const icons = {
-                'cv': 'fa-file-alt',
-                'cover_letter': 'fa-envelope',
-                'certificate': 'fa-award',
-                'transcript': 'fa-graduation-cap',
-                'id': 'fa-id-card',
-                'other': 'fa-file'
-            };
-            return icons[type] || 'fa-file';
-        }
+function deleteDocument(documentId){
+  if (!confirm('Are you sure you want to delete this document? This action cannot be undone.')) return;
+  fetch(`/api/profile/documents/${documentId}/`, { method:'DELETE', headers:{ 'X-CSRFToken': getCSRFToken() } })
+    .then(r => { if (!r.ok) throw new Error('Delete failed'); loadApplicantDocuments(); showAlert('Document deleted successfully!', 'success'); })
+    .catch(err => { console.error('Error:', err); showAlert('Error deleting document. Please try again.', 'error'); });
+}
 
-        function formatDocumentType(type) {
-            const types = {
-                'cv': 'CV / Resume',
-                'cover_letter': 'Cover Letter',
-                'certificate': 'Certificate',
-                'transcript': 'Academic Transcript',
-                'id': 'ID Document',
-                'other': 'Other Document'
-            };
-            return types[type] || type;
-        }
+/* ============================================================
+   BUSINESS
+   ============================================================ */
+function loadBusinessApplications(){
+  fetch('/api/business/applications/documents/')
+    .then(r => r.json())
+    .then(data => {
+      bizApps = (data.success && data.applications) ? data.applications : [];
+      $('bizStatApps').textContent = bizApps.length;
+      $('bizStatWith').textContent = bizApps.filter(a => a.has_documents).length;
+      renderBizChips();
+      renderBizApps();
+    })
+    .catch(err => {
+      console.error('Error loading applications:', err);
+      $('applicationsList').innerHTML = `<div class="alert-err"><i class="fas fa-triangle-exclamation"></i> Error loading applications. Please try again.<button type="button" class="btn soft sm" onclick="retryBiz()">Retry</button></div>`;
+    });
+}
+function retryBiz(){ $('applicationsList').innerHTML = '<div class="card skel-card"><div class="skel a" style="border-radius:50%;"></div><div class="col"><div class="skel b"></div><div class="skel c"></div></div></div>'; loadBusinessApplications(); }
 
-        function getCompletenessClass(completeness) {
-            if (completeness >= 80) return 'high';
-            if (completeness >= 50) return 'medium';
-            return 'low';
-        }
+function renderBizChips(){
+  const withDocs = bizApps.filter(a => a.has_documents).length;
+  const chips = [{ key:'all', label:'All', n:bizApps.length }, { key:'with', label:'With documents', n:withDocs }, { key:'without', label:'No documents', n:bizApps.length - withDocs }];
+  $('bizChips').innerHTML = bizApps.length ? chips.map(c => `<button type="button" class="chip ${bizFilter === c.key ? 'active' : ''}" data-filter="${c.key}">${c.label} <span class="n">${c.n}</span></button>`).join('') : '';
+}
+$('bizChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; bizFilter = b.dataset.filter; renderBizChips(); renderBizApps(); });
+$('bizSearch').addEventListener('input', renderBizApps);
 
-        function showUploadModal() {
-            const modal = new bootstrap.Modal(document.getElementById('uploadModal'));
-            modal.show();
-        }
+function renderBizApps(){
+  const c = $('applicationsList');
+  if (!bizApps.length){
+    c.innerHTML = `<div class="state"><i class="fas fa-file-lines"></i><h3>No applications yet</h3><p>When applicants apply to your job listings, their documents will appear here.</p></div>`;
+    return;
+  }
+  const q = ($('bizSearch').value || '').trim().toLowerCase();
+  let list = bizApps.filter(a => bizFilter === 'all' || (bizFilter === 'with' ? a.has_documents : !a.has_documents));
+  if (q) list = list.filter(a => [a.applicant && a.applicant.first_name, a.applicant && a.applicant.last_name, a.applicant && a.applicant.email, a.job_listing && a.job_listing.title].some(v => String(v || '').toLowerCase().includes(q)));
+  if (!list.length){ c.innerHTML = `<div class="state"><i class="fas fa-filter"></i><h3>No matching applications</h3><p>Try a different filter or search term.</p></div>`; return; }
 
-        // Handle upload form submission (for applicants)
-        document.getElementById('uploadForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const formData = new FormData(this);
-            
-            // Show loading state
-            const submitBtn = this.querySelector('button[type="submit"]');
-            const originalText = submitBtn.innerHTML;
-            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Uploading...';
-            submitBtn.disabled = true;
+  c.innerHTML = list.map(app => {
+    const ap = app.applicant || {}, job = app.job_listing || {};
+    const name = `${ap.first_name || ''} ${ap.last_name || ''}`.trim() || ap.email || 'Applicant';
+    const comp = pct(ap.profile_completeness);
+    const status = String(app.application_status || '');
+    return `
+    <button type="button" class="card app-card" data-app="${escapeHtml(app.application_id)}">
+      <div class="user-avatar">${escapeHtml(name.charAt(0).toUpperCase())}</div>
+      <div class="app-info">
+        <div class="app-name">${escapeHtml(name)}</div>
+        <div class="app-email">${escapeHtml(ap.email)}</div>
+        <div class="app-meta">
+          <span><i class="fas fa-briefcase"></i>${escapeHtml(job.title)}</span>
+          <span><i class="fas fa-calendar"></i>Applied ${escapeHtml(fmtDate(app.applied_date))}</span>
+        </div>
+      </div>
+      <div class="app-end">
+        <span class="pill ${statusPill(status)}">${escapeHtml(status.replace(/_/g, ' '))}</span>
+        ${app.has_documents ? `<span class="pill green">${escapeHtml(app.document_count)} document(s)</span>` : '<span class="pill grey">No documents</span>'}
+        <div class="meter"><div class="meter-track"><div class="meter-fill ${getCompletenessClass(comp)}" style="width:${comp}%"></div></div><small>${comp}%</small></div>
+      </div>
+    </button>`;
+  }).join('');
+}
+$('applicationsList').addEventListener('click', e => { const b = e.target.closest('[data-app]'); if (b) selectApplication(b.dataset.app); });
 
-            fetch('/api/profile/documents/', {
-                method: 'POST',
-                headers: {
-                    'X-CSRFToken': getCSRFToken()
-                },
-                body: formData
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    bootstrap.Modal.getInstance(document.getElementById('uploadModal')).hide();
-                    this.reset();
-                    loadApplicantDocuments(); // Reload documents list
-                    showAlert('Document uploaded successfully!', 'success');
-                } else {
-                    let errorMessage = 'Error uploading document: ';
-                    if (data.errors) {
-                        errorMessage += Object.values(data.errors).join(', ');
-                    } else {
-                        errorMessage += 'Please try again.';
-                    }
-                    showAlert(errorMessage, 'error');
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                showAlert('Error uploading document. Please try again.', 'error');
-            })
-            .finally(() => {
-                submitBtn.innerHTML = originalText;
-                submitBtn.disabled = false;
-            });
-        });
+function selectApplication(applicationId){
+  // use the list we already loaded (no need to refetch everything)
+  selectedApplication = bizApps.find(a => String(a.application_id) === String(applicationId));
+  if (selectedApplication) showApplicantDocuments(selectedApplication);
+  else showAlert('Error loading application details', 'error');
+}
 
-        function deleteDocument(documentId) {
-            if (confirm('Are you sure you want to delete this document? This action cannot be undone.')) {
-                fetch(`/api/profile/documents/${documentId}/`, {
-                    method: 'DELETE',
-                    headers: {
-                        'X-CSRFToken': getCSRFToken()
-                    }
-                })
-                .then(response => {
-                    if (response.ok) {
-                        loadApplicantDocuments();
-                        showAlert('Document deleted successfully!', 'success');
-                    } else {
-                        throw new Error('Delete failed');
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    showAlert('Error deleting document. Please try again.', 'error');
-                });
-            }
-        }
+function showApplicantDocuments(application){
+  const ap = application.applicant || {}, job = application.job_listing || {};
+  $('applicantName').textContent = `${ap.first_name || ''} ${ap.last_name || ''}'s documents`;
+  $('jobTitle').textContent = `Job: ${job.title || ''}`;
+  $('applicantEmail').textContent = ap.email || '—';
+  $('profileCompleteness').textContent = `${pct(ap.profile_completeness)}%`;
+  $('appliedDate').textContent = fmtDate(application.applied_date);
 
-        // ========== UTILITY FUNCTIONS ==========
-        function showAlert(message, type) {
-            // Create alert element
-            const alertDiv = document.createElement('div');
-            alertDiv.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show position-fixed`;
-            alertDiv.style.cssText = 'top: 100px; right: 20px; z-index: 1060; min-width: 300px;';
-            alertDiv.innerHTML = `
-                <i class="fas fa-${type === 'success' ? 'check' : 'exclamation-triangle'} me-2"></i>
-                ${message}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            `;
-            
-            document.body.appendChild(alertDiv);
-            
-            // Auto remove after 5 seconds
-            setTimeout(() => {
-                if (alertDiv.parentElement) {
-                    alertDiv.remove();
-                }
-            }, 5000);
-        }
+  const container = $('applicantDocumentsContainer');
+  container.innerHTML = loadingCards(2);
 
-        function getCSRFToken() {
-            const name = 'csrftoken';
-            let cookieValue = null;
-            if (document.cookie && document.cookie !== '') {
-                const cookies = document.cookie.split(';');
-                for (let i = 0; i < cookies.length; i++) {
-                    const cookie = cookies[i].trim();
-                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                        break;
-                    }
-                }
-            }
-            return cookieValue;
-        }
+  $('selectedApplicantSection').classList.remove('hidden');
+  document.querySelector('.applications-section').classList.add('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 
-        function escapeHtml(unsafe) {
-            if (unsafe === null || unsafe === undefined) return '';
-            return unsafe
-                .toString()
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
-        }
+  fetch(`/api/business/applications/${application.application_id}/documents/`)
+    .then(r => r.json())
+    .then(data => {
+      if (!data.success) throw new Error(data.error || 'Failed to load documents');
+      if (data.documents && data.documents.length){
+        container.innerHTML = '<div class="docs-grid">' + data.documents.map(doc => `
+          <article class="card doc-card">
+            <div class="doc-top">
+              <div class="doc-ic tone-${docTone(doc.document_type)}"><i class="fas ${getDocumentIcon(doc.document_type)}"></i></div>
+              <div class="doc-info"><div class="doc-name">${escapeHtml(doc.file_name)}</div><div class="doc-type">${escapeHtml(formatDocumentType(doc.document_type))}</div></div>
+            </div>
+            <div class="doc-date"><i class="far fa-clock"></i> Uploaded ${escapeHtml(fmtDate(doc.uploaded_at))}</div>
+            <div class="doc-actions">
+              <a href="${escapeHtml(doc.file)}" target="_blank" rel="noopener" class="btn sm"><i class="fas fa-eye"></i> View</a>
+              <a href="${escapeHtml(doc.file)}?download=true" class="btn soft sm"><i class="fas fa-download"></i> Download</a>
+            </div>
+          </article>`).join('') + '</div>';
+      } else {
+        container.innerHTML = `<div class="state"><i class="fas fa-folder-open"></i><h3>No documents available</h3><p>This applicant hasn't uploaded any documents yet.</p></div>`;
+      }
+    })
+    .catch(err => {
+      console.error('Error loading applicant documents:', err);
+      container.innerHTML = `<div class="alert-err"><i class="fas fa-triangle-exclamation"></i> Error loading documents. Please try again.</div>`;
+    });
+}
 
-        // Simple navigation functions
-        function toggleProfileDropdown() {
-            document.getElementById("profileMenu").classList.toggle("show");
-        }
+function backToApplications(){
+  $('selectedApplicantSection').classList.add('hidden');
+  document.querySelector('.applications-section').classList.remove('hidden');
+  selectedApplication = null;
+}
+</script>
 
-        // Close dropdown on click outside
-        document.addEventListener("click", function(e) {
-            const menu = document.getElementById("profileMenu");
-            const avatar = document.querySelector(".profile-avatar-small");
-            const threeDotMenu = document.querySelector(".three-dot-menu");
-
-            if (avatar && menu && !avatar.contains(e.target) && !menu.contains(e.target)) {
-                menu.classList.remove("show");
-            }
-        });
-    </script>
-
-  <script src="/static/hiring/js/notifications-global.js" defer></script>
+<script src="/static/hiring/js/notifications-global.js" defer></script>
 <script id="og-unified-theme-runtime">(function(){
 var KEY='og_home_appearance_choice';var mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
 function choice(){try{return localStorage.getItem(KEY)||'light'}catch(e){return 'light'}}
