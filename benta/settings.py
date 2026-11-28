@@ -803,7 +803,8 @@ TEMPLATES = [
                 'django.template.context_processors.media',
 
                 'core.context_processors.google_maps_api_key',
-
+                
+                'core.context_processors.branding',
             ],
 
         },
