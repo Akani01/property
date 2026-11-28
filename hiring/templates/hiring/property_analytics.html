@@ -1,1175 +1,427 @@
-<!DOCTYPE html>
+{% load l10n %}<!DOCTYPE html>
 <html lang="en">
 <head>
-<script id="og-unified-theme-boot">(function(){try{var p=localStorage.getItem('og_home_appearance_choice')||'light';var dark=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.setAttribute('data-og-theme',dark?'dark':'light');document.documentElement.setAttribute('data-theme',dark?'dark':'light');document.documentElement.style.colorScheme=dark?'dark':'light';}catch(e){}})();</script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OppoGlobe - Property Analytics</title>
-    {% include 'partials/brand_head.html' %}
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        /* ===== ROOT VARIABLES ===== */
-        :root {
-            --primary: #1a73e8;
-            --primary-dark: #1557b0;
-            --primary-light: #e8f0fe;
-            --secondary: #34a853;
-            --accent: #ea4335;
-            --warning: #fbbc04;
-            --dark: #202124;
-            --gray: #5f6368;
-            --light-gray: #f1f3f4;
-            --border: #dadce0;
-            --shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
-            --shadow-hover: 0 4px 12px rgba(0,0,0,0.15);
-            --radius: 12px;
-            --radius-sm: 8px;
-            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        /* ===== RESET & BASE ===== */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            background: #f8f9fa;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            padding-top: 72px;
-            padding-bottom: 40px;
-            color: var(--dark);
-            line-height: 1.6;
-        }
-
-        a { text-decoration: none; color: inherit; }
-        button { cursor: pointer; border: none; background: none; }
-        img { max-width: 100%; }
-
-        /* ===== HEADER ===== */
-        .header {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 1000;
-            background: rgba(255,255,255,0.92);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border);
-            padding: 0 24px;
-            height: 64px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .header-brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 700;
-            font-size: 20px;
-            color: var(--primary);
-        }
-
-        .header-brand img {
-            height: 36px;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .header-actions .btn-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--gray);
-            transition: var(--transition);
-            position: relative;
-        }
-
-        .header-actions .btn-icon:hover {
-            background: var(--light-gray);
-            color: var(--primary);
-        }
-
-        .user-badge {
-            padding: 4px 14px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-            background: #fce8e6;
-            color: var(--accent);
-        }
-
-        .avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 600;
-            font-size: 14px;
-            color: white;
-            background: linear-gradient(135deg, var(--primary), #4285f4);
-            cursor: pointer;
-            transition: var(--transition);
-            flex-shrink: 0;
-        }
-
-        .avatar:hover {
-            transform: scale(1.05);
-            box-shadow: 0 2px 8px rgba(26,115,232,0.3);
-        }
-
-        .avatar.business {
-            background: linear-gradient(135deg, #ea4335, #fbbc04);
-        }
-
-        /* ===== DROPDOWNS ===== */
-        .dropdown-container { position: relative; }
-        
-        .dropdown-menu-custom {
-            position: absolute;
-            top: calc(100% + 8px);
-            right: 0;
-            min-width: 220px;
-            background: white;
-            border-radius: var(--radius);
-            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
-            padding: 8px 0;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(-8px) scale(0.98);
-            transition: var(--transition);
-            z-index: 1000;
-            border: 1px solid var(--border);
-        }
-
-        .dropdown-menu-custom.show {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0) scale(1);
-        }
-
-        .dropdown-menu-custom .dropdown-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 20px;
-            color: var(--dark);
-            font-size: 14px;
-            transition: var(--transition);
-            border: none;
-            background: none;
-            width: 100%;
-            text-align: left;
-        }
-
-        .dropdown-menu-custom .dropdown-item:hover {
-            background: var(--light-gray);
-            color: var(--primary);
-        }
-
-        .dropdown-menu-custom .dropdown-item i {
-            width: 20px;
-            color: var(--gray);
-            font-size: 16px;
-        }
-
-        .dropdown-menu-custom .dropdown-divider {
-            height: 1px;
-            background: var(--border);
-            margin: 6px 16px;
-        }
-
-        /* ===== SIDEBAR NAV ===== */
-        .sidebar-nav {
-            position: fixed;
-            left: 0;
-            top: 50%;
-            transform: translateY(-50%);
-            background: white;
-            border-radius: 0 var(--radius) var(--radius) 0;
-            box-shadow: var(--shadow);
-            padding: 12px 8px;
-            display: none;
-            flex-direction: column;
-            gap: 4px;
-            z-index: 900;
-            border: 1px solid var(--border);
-            border-left: none;
-        }
-
-        @media (min-width: 992px) {
-            .sidebar-nav { display: flex; }
-            body { padding-left: 80px; }
-        }
-
-        .sidebar-nav .nav-link {
-            width: 44px;
-            height: 44px;
-            border-radius: var(--radius-sm);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--gray);
-            transition: var(--transition);
-            position: relative;
-        }
-
-        .sidebar-nav .nav-link:hover {
-            background: var(--primary-light);
-            color: var(--primary);
-        }
-
-        .sidebar-nav .nav-link.active {
-            background: var(--primary);
-            color: white;
-        }
-
-        .sidebar-nav .nav-link .tooltip-text {
-            position: absolute;
-            left: calc(100% + 12px);
-            top: 50%;
-            transform: translateY(-50%);
-            background: var(--dark);
-            color: white;
-            padding: 4px 12px;
-            border-radius: 4px;
-            font-size: 12px;
-            white-space: nowrap;
-            opacity: 0;
-            visibility: hidden;
-            transition: var(--transition);
-        }
-
-        .sidebar-nav .nav-link:hover .tooltip-text {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        /* ===== MAIN LAYOUT ===== */
-        .main-layout {
-            max-width: 1360px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
-        /* ===== PAGE HEADER ===== */
-        .page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 24px;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        .page-header h1 {
-            font-size: 24px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin: 0;
-        }
-
-        .page-header h1 i {
-            color: var(--primary);
-        }
-
-        .page-header .subtitle {
-            color: var(--gray);
-            font-size: 14px;
-            font-weight: 400;
-        }
-
-        /* ===== STATS CARDS ===== */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
-            margin-bottom: 24px;
-        }
-
-        .stats-card {
-            background: white;
-            border-radius: var(--radius);
-            border: 1px solid var(--border);
-            padding: 20px;
-            transition: var(--transition);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .stats-card:hover {
-            box-shadow: var(--shadow-hover);
-            transform: translateY(-2px);
-        }
-
-        .stats-card .stats-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: var(--radius-sm);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            margin-bottom: 12px;
-        }
-
-        .stats-card .stats-icon.blue { background: #e3f2fd; color: #1976d2; }
-        .stats-card .stats-icon.green { background: #e8f5e9; color: #2e7d32; }
-        .stats-card .stats-icon.orange { background: #fff3e0; color: #e65100; }
-        .stats-card .stats-icon.purple { background: #f3e5f5; color: #6a1b9a; }
-
-        .stats-card .stats-label {
-            font-size: 13px;
-            color: var(--gray);
-            font-weight: 500;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-        }
-
-        .stats-card .stats-number {
-            font-size: 28px;
-            font-weight: 700;
-            margin-top: 4px;
-        }
-
-        .stats-card .stats-number.blue { color: #1976d2; }
-        .stats-card .stats-number.green { color: #2e7d32; }
-        .stats-card .stats-number.orange { color: #e65100; }
-        .stats-card .stats-number.purple { color: #6a1b9a; }
-
-        .stats-card .stats-change {
-            font-size: 13px;
-            margin-top: 4px;
-        }
-
-        .stats-card .stats-change.up { color: var(--secondary); }
-        .stats-card .stats-change.down { color: var(--accent); }
-
-        /* ===== CHARTS ===== */
-        .charts-grid {
-            display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 20px;
-            margin-bottom: 24px;
-        }
-
-        .chart-card {
-            background: white;
-            border-radius: var(--radius);
-            border: 1px solid var(--border);
-            padding: 20px;
-            transition: var(--transition);
-        }
-
-        .chart-card:hover {
-            box-shadow: var(--shadow-hover);
-        }
-
-        .chart-card .chart-title {
-            font-weight: 600;
-            font-size: 16px;
-            margin-bottom: 16px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .chart-card .chart-title i {
-            color: var(--primary);
-        }
-
-        .chart-card canvas {
-            width: 100% !important;
-            max-height: 280px;
-        }
-
-        @media (max-width: 992px) {
-            .charts-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        /* ===== PROPERTY LIST ===== */
-        .property-list-wrap {
-            background: white;
-            border-radius: var(--radius);
-            border: 1px solid var(--border);
-            overflow: hidden;
-        }
-
-        .property-list-wrap .list-header {
-            padding: 16px 20px;
-            background: var(--light-gray);
-            border-bottom: 1px solid var(--border);
-            font-weight: 600;
-            display: grid;
-            grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
-            gap: 12px;
-            font-size: 13px;
-            color: var(--gray);
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-        }
-
-        .property-list-wrap .list-item {
-            padding: 14px 20px;
-            border-bottom: 1px solid var(--border);
-            display: grid;
-            grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
-            gap: 12px;
-            align-items: center;
-            transition: var(--transition);
-        }
-
-        .property-list-wrap .list-item:last-child {
-            border-bottom: none;
-        }
-
-        .property-list-wrap .list-item:hover {
-            background: var(--primary-light);
-        }
-
-        .property-list-wrap .list-item .property-name {
-            font-weight: 500;
-        }
-
-        .property-list-wrap .list-item .property-name small {
-            display: block;
-            font-weight: 400;
-            color: var(--gray);
-            font-size: 13px;
-        }
-
-        .property-list-wrap .list-item .stat-value {
-            font-weight: 600;
-        }
-
-        .property-list-wrap .list-item .stat-value.views { color: var(--primary); }
-        .property-list-wrap .list-item .stat-value.bookings { color: var(--secondary); }
-        .property-list-wrap .list-item .stat-value.revenue { color: var(--warning); }
-        .property-list-wrap .list-item .stat-value.conversion { color: var(--accent); }
-
-        .progress-bar-custom {
-            width: 100%;
-            height: 6px;
-            background: var(--light-gray);
-            border-radius: 10px;
-            overflow: hidden;
-            margin-top: 4px;
-        }
-
-        .progress-bar-custom .progress-fill {
-            height: 100%;
-            border-radius: 10px;
-            transition: var(--transition);
-        }
-
-        .progress-bar-custom .progress-fill.blue { background: var(--primary); }
-        .progress-bar-custom .progress-fill.green { background: var(--secondary); }
-        .progress-bar-custom .progress-fill.orange { background: var(--warning); }
-        .progress-bar-custom .progress-fill.purple { background: #6a1b9a; }
-
-        /* ===== EMPTY STATE ===== */
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-            background: white;
-            border-radius: var(--radius);
-            border: 1px solid var(--border);
-        }
-
-        .empty-state i {
-            font-size: 56px;
-            color: var(--border);
-            margin-bottom: 16px;
-        }
-
-        .empty-state h4 {
-            color: var(--dark);
-            margin-bottom: 4px;
-        }
-
-        .empty-state p {
-            color: var(--gray);
-            font-size: 14px;
-            margin-bottom: 16px;
-        }
-
-        /* ===== TOAST ===== */
-        .toast-container {
-            position: fixed;
-            top: 80px;
-            right: 20px;
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .toast-item {
-            padding: 12px 20px;
-            border-radius: var(--radius-sm);
-            color: white;
-            font-size: 14px;
-            animation: slideIn 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 280px;
-            box-shadow: var(--shadow-hover);
-        }
-
-        .toast-item.success { background: var(--secondary); }
-        .toast-item.error { background: var(--accent); }
-        .toast-item.info { background: var(--primary); }
-
-        .toast-item .close-toast {
-            margin-left: auto;
-            background: none;
-            border: none;
-            color: rgba(255,255,255,0.7);
-            font-size: 18px;
-            cursor: pointer;
-        }
-
-        .toast-item .close-toast:hover { color: white; }
-
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateX(60px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-
-        /* ===== MOBILE BOTTOM NAV ===== */
-        .mobile-nav {
-            display: none;
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: white;
-            border-top: 1px solid var(--border);
-            padding: 6px 0 env(safe-area-inset-bottom);
-            z-index: 999;
-            justify-content: space-around;
-            align-items: center;
-        }
-
-        @media (max-width: 992px) {
-            .mobile-nav { display: flex; }
-            body { padding-bottom: 72px; }
-        }
-
-        .mobile-nav a {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2px;
-            font-size: 10px;
-            color: var(--gray);
-            padding: 4px 12px;
-            transition: var(--transition);
-            border: none;
-            background: none;
-        }
-
-        .mobile-nav a i { font-size: 20px; }
-        .mobile-nav a.active { color: var(--primary); }
-        .mobile-nav a:hover { color: var(--primary); }
-
-        /* ===== RESPONSIVE ===== */
-        @media (max-width: 768px) {
-            .property-list-wrap .list-header,
-            .property-list-wrap .list-item {
-                grid-template-columns: 1fr 1fr;
-                gap: 8px;
-            }
-            .property-list-wrap .list-header .hide-mobile,
-            .property-list-wrap .list-item .hide-mobile {
-                display: none;
-            }
-        }
-
-        @media (max-width: 576px) {
-            .header { padding: 0 12px; }
-            .header-brand { font-size: 16px; }
-            .header-brand img { height: 28px; }
-            .page-header h1 { font-size: 20px; }
-            .stats-grid { grid-template-columns: 1fr 1fr; }
-            .stats-card .stats-number { font-size: 22px; }
-            .toast-item { min-width: auto; width: calc(100vw - 40px); }
-            .main-layout { padding: 0 12px; }
-            .property-list-wrap .list-header,
-            .property-list-wrap .list-item {
-                grid-template-columns: 1fr;
-                gap: 4px;
-            }
-            .property-list-wrap .list-header {
-                display: none;
-            }
-            .property-list-wrap .list-item {
-                padding: 12px 16px;
-            }
-            .property-list-wrap .list-item .property-name {
-                font-size: 15px;
-            }
-        }
-    </style>
-<style id="og-unified-theme-styles">
-/* OppoGlobe shared theme adapter: preserves existing layout and category accent colours. */
-html[data-og-theme="dark"]{color-scheme:dark;
- --paper:#101714;--surface:#19231e;--surface-2:#202d26;--surface-alt:#202d26;
- --ink:#edf5ef;--ink-soft:#b9c8be;--ink-faint:#8eaa98;--line:#34453a;--line-soft:#2b3b31;
- --bg:#101714;--background:#101714;--card-bg:#19231e;--text:#edf5ef;--text-muted:#b9c8be;
- --border:#34453a;--white:#19231e;--light:#202d26;--muted:#b9c8be;
- --jade-wash:#223a2d;--shadow-sm:0 1px 3px rgba(0,0,0,.15);--shadow-md:0 8px 25px rgba(0,0,0,.2);
+<script>(function(){try{var p=localStorage.getItem('og_home_appearance_choice')||'light';var d=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);var r=document.documentElement;r.setAttribute('data-og-theme',d?'dark':'light');r.setAttribute('data-theme',d?'dark':'light');r.style.colorScheme=d?'dark':'light';}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Property Analytics - OppoGlobe</title>
+{% include 'partials/brand_head.html' %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --ink:#16241F; --ink-soft:#5B6660; --ink-faint:#8B958F;
+  --paper:#F6F7F5; --surface:#FFFFFF; --line:#E4E7E2; --line-soft:#EEF0ED;
+  --jade:#1F6F5C; --jade-deep:#154F41; --jade-wash:#E7F1EC;
+  --coral:#FF6B4A; --gold:#E8A93B; --gold-wash:#FBF0DA;
+  --plum:#7A5AA3; --plum-wash:#F1EBF9; --sky:#2E8BC0; --sky-wash:#E7F3FA;
+  --danger:#D64545; --success:#2C9A5B;
+  --radius-xs:8px; --radius-sm:12px; --radius-md:16px;
+  --shadow-sm:0 1px 3px rgba(22,36,31,.06),0 1px 2px rgba(22,36,31,.04);
+  --shadow-md:0 8px 24px rgba(22,36,31,.08);
+  --shadow-lg:0 20px 48px rgba(22,36,31,.14);
+  --font-display:'Fraunces',Georgia,serif;
+  --font-body:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  --font-mono:'JetBrains Mono','SF Mono',monospace;
+  --ease:cubic-bezier(.34,1.2,.4,1);
+  --header-h:64px; --bottom-nav-h:66px; --rail-w:212px;
 }
-html[data-og-theme="dark"] body{background-color:var(--paper);color:var(--ink)}
-html[data-og-theme="dark"] :is(input,select,textarea){color-scheme:dark}
-html[data-og-theme="dark"] :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){background-color:#202d26;color:#edf5ef;border-color:#405347}
-html[data-og-theme="dark"] :is(input,textarea)::placeholder{color:#9eb1a3;opacity:1}
-html[data-og-theme="dark"] :is(.card,.modal-content,.dropdown-menu,.list-group-item,.offcanvas,.accordion-item,.table,.table-responsive){background-color:#19231e;color:#edf5ef;border-color:#34453a}
-html[data-og-theme="dark"] :is(.bg-white,.bg-light){background-color:#19231e!important;color:#edf5ef}
-html[data-og-theme="dark"] :is(.text-dark,.text-black){color:#edf5ef!important}
-html[data-og-theme="dark"] :is(.text-muted,.text-secondary){color:#b9c8be!important}
-html[data-og-theme="dark"] :is(.border,.border-bottom,.border-top){border-color:#34453a!important}
-html[data-og-theme="dark"] :is(.table,.table-striped){--bs-table-bg:#19231e;--bs-table-color:#edf5ef;--bs-table-border-color:#34453a;--bs-table-striped-bg:#223027;--bs-table-striped-color:#edf5ef}
-html[data-og-theme="dark"] :is(.form-control,.form-select){background-color:#202d26;color:#edf5ef;border-color:#405347}
-html[data-og-theme="dark"] :is(.modal-backdrop){background:#000}
-/* Do not globally override category colours, images, gradients, or buttons. */
-.og-global-theme-toggle{position:fixed;right:16px;bottom:16px;z-index:9000;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#dfe7e1);background:var(--surface,#fff);color:var(--ink,#16241f);box-shadow:0 2px 10px rgba(0,0,0,.10);cursor:pointer;font:600 18px/1 system-ui;opacity:.9}
-.og-global-theme-toggle:hover,.og-global-theme-toggle:focus-visible{opacity:1;outline:2px solid #1f6f5c;outline-offset:2px}
-@media(max-width:768px){.og-global-theme-toggle{right:12px;bottom:calc(82px + env(safe-area-inset-bottom,0px));width:36px;height:36px;font-size:16px}}
-@media(prefers-reduced-motion:reduce){.og-global-theme-toggle{transition:none}}
-</style>
+html[data-og-theme="dark"],html[data-theme="dark"]{
+  --paper:#101714; --surface:#19221e; --line:#34433b; --line-soft:#2a3730;
+  --ink:#edf4ef; --ink-soft:#bdc9c0; --ink-faint:#a0b2a6;
+  --jade-wash:#254438; --jade-deep:#8dd5b7; --plum-wash:#352942; --gold-wash:#3c3321; --sky-wash:#1e3541;
+  --shadow-sm:none; --shadow-md:none; color-scheme:dark;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden}
+body{font-family:var(--font-body);background:var(--paper);color:var(--ink);padding-top:var(--header-h);padding-bottom:32px;overflow-x:hidden;line-height:1.5}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;border:none;background:none;font-family:inherit}
+h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.01em}
+:focus-visible{outline:2.5px solid var(--jade)!important;outline-offset:2px;border-radius:6px}
 
-<!-- OppoGlobe navbar consistency layer: preserve page-specific links and handlers -->
-<style id="og-unified-navbar-style">
-/* Keep existing structure and interaction, remove the old glowing/blurred treatment. */
-:root { --og-nav-bg: #ffffff; --og-nav-fg: #16241f; --og-nav-muted: #5b6660; --og-nav-border: #e4e7e2; --og-nav-active: #1f6f5c; }
-html[data-theme="dark"],html[data-og-theme="dark"],html.dark,body.dark,body[data-theme="dark"] { --og-nav-bg:#17231f; --og-nav-fg:#f0f4f1; --og-nav-muted:#a9b8b0; --og-nav-border:#34453d; --og-nav-active:#68c4a0; }
-/* Specific navigation containers only, not content cards or unrelated headers. */
-:where(.header-area,.main-nav,.top-nav,.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.og-bottom-dock,.mobile-nav,.dock,.og-header,.og-top,.og-nav,.rail-body,.sidebar-nav) {
-  -webkit-backdrop-filter:none!important; backdrop-filter:none!important;
-  box-shadow:none!important;
-}
-:where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.og-bottom-dock,.mobile-nav,.dock) {
-  background:var(--og-nav-bg)!important; color:var(--og-nav-fg)!important;
-  border-color:var(--og-nav-border)!important;
-}
-:where(.header-area,.top-nav,.og-header,.og-top) {
-  border-color:var(--og-nav-border)!important;
-}
-:where(.header-area,.main-nav,.top-nav,.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.og-bottom-dock,.mobile-nav,.dock,.og-header,.og-top,.og-nav,.sidebar-nav) :where(a,button) {
-  text-shadow:none!important; filter:none!important;
-  transition:background-color .18s ease,color .18s ease,border-color .18s ease!important;
-}
-:where(.header-area,.main-nav,.top-nav,.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.og-bottom-dock,.mobile-nav,.dock,.og-header,.og-top,.og-nav,.sidebar-nav) :where(a,button):focus-visible {
-  outline:2px solid var(--og-nav-active)!important; outline-offset:3px;
-}
-:where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.og-bottom-dock,.mobile-nav,.dock) :where(a,button) {
-  box-shadow:none!important;
-}
-:where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.og-bottom-dock,.mobile-nav,.dock) :where(a,button):where(:hover,:focus-visible) {
-  background:transparent!important; color:var(--og-nav-active)!important;
-}
-@media(prefers-reduced-motion:reduce){
- :where(.header-area,.main-nav,.top-nav,.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.og-bottom-dock,.mobile-nav,.dock,.og-header,.og-top,.og-nav,.sidebar-nav) :where(a,button){transition:none!important}
-}
-</style>
-<style id="og-depth-refinement-2026">
+/* Header */
+.header-area{position:fixed;inset:0 0 auto 0;height:var(--header-h);background:var(--surface);border-bottom:1px solid var(--line);z-index:3000;display:flex;align-items:center}
+.header-inner{width:100%;max-width:1400px;margin:0 auto;padding:0 clamp(10px,3vw,24px);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:9px;color:var(--ink)}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--jade),var(--jade-deep));display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-display);font-weight:700;font-size:17px}
+.brand-word{font-family:var(--font-display);font-weight:600;font-size:clamp(15px,4vw,20px);white-space:nowrap}
+.nav-icons{display:flex;align-items:center;gap:4px;list-style:none}
+.icon-btn{width:40px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:var(--ink-soft);font-size:17px}
+.icon-btn:hover{background:var(--jade-wash);color:var(--jade-deep)}
+.role-chip{font-size:11px;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--plum-wash);color:var(--plum);white-space:nowrap}
+.avatar-btn{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--coral),var(--gold));color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;position:relative}
+.status-dot{position:absolute;bottom:-1px;right:-1px;width:10px;height:10px;border-radius:50%;background:var(--success);border:2px solid var(--surface)}
+.rel{position:relative}
+.dropdown-panel{position:absolute;top:calc(100% + 10px);right:0;width:220px;max-width:calc(100vw - 20px);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-lg);padding:6px;opacity:0;visibility:hidden;transform:translateY(6px) scale(.98);transition:all .16s var(--ease);transform-origin:top right;pointer-events:none;z-index:9999}
+.dropdown-panel.show{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+.dropdown-panel a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--radius-sm);font-size:13.5px;color:var(--ink)}
+.dropdown-panel a:hover{background:var(--paper)}
+.dropdown-panel i{width:18px;color:var(--ink-faint);text-align:center}
+.dropdown-divider{height:1px;background:var(--line-soft);margin:5px 6px}
+.me-1{margin-right:4px}
+@media(max-width:560px){.role-chip{display:none}.icon-btn{width:34px;height:34px;font-size:14.5px}.avatar-btn{width:30px;height:30px;font-size:12px}}
+@media(max-width:420px){.brand-word{display:none}}
 
-/* OPPOGLOBE 2026 | page-depth design refinement; preserves existing markup and handlers */
-:root{--og-jade:#1f6f5c;--og-jade-soft:#e6f3ec;--og-paper:#f5f7f4;--og-surface:#fff;--og-ink:#172820;--og-muted:#65746c;--og-stroke:#dce5de;--og-radius:18px;--og-elevation:0 8px 26px rgba(14,44,29,.055)}
-html[data-theme="dark"],html[data-og-theme="dark"]{--og-jade:#65c4a0;--og-jade-soft:#20392f;--og-paper:#101713;--og-surface:#1a2620;--og-ink:#eff5f0;--og-muted:#a3b6aa;--og-stroke:#34483c;--og-elevation:none}
-/* quiet navigation shared with the homepage and profile */
-:where(.header-area,.main-nav,.top-nav,.topbar,.navbar,.site-header,.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.mobile-nav,.desktop-sidebar,.rail,.sidebar){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
-:where(.header-area,.top-nav,.topbar,.navbar,.site-header,.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.mobile-nav){border-color:var(--og-stroke)!important}
-:where(.header-area,.main-nav,.top-nav,.topbar,.navbar,.site-header,.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.mobile-nav) :where(a,button){text-shadow:none!important;box-shadow:none!important;filter:none!important;transition:color .16s ease,background-color .16s ease,border-color .16s ease}
-:where(.header-area,.main-nav,.top-nav,.topbar,.navbar,.site-header,.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.mobile-nav) :where(a,button):focus-visible{outline:2px solid var(--og-jade)!important;outline-offset:2px}
-/* old pink/rose active navigation is replaced with quiet jade */
-:where(.desktop-sidebar,.sidebar,.rail,.main-nav,.mobile-bottom-nav,.bottom-nav) :where(a,button).active{color:var(--og-jade)!important;background:var(--og-jade-soft)!important}
-/* dimensionality through borders, spacing and typography rather than blur */
-:where(.card,.info-card,.detail-card,.stat-card,.feature-card,.content-card,.dashboard-card,.form-card,.panel,.section-card){border-color:var(--og-stroke);backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-:where(input,select,textarea){max-width:100%;color:var(--og-ink)}
-:where(button,a,input,select,textarea):focus-visible{outline-color:var(--og-jade)}
-@media(max-width:767px){:where(.card,.info-card,.detail-card,.stat-card,.feature-card,.content-card,.dashboard-card,.form-card,.panel,.section-card){min-width:0} :where(.row,.grid,.cards-grid){min-width:0}}
-/* Property: editorial listing photography and readable information panels */
-:where(.property-card,.listing-card,.room-card,.booking-card){background:var(--og-surface)!important;color:var(--og-ink)!important;border:1px solid var(--og-stroke)!important;border-radius:20px!important;overflow:hidden;backdrop-filter:none!important;box-shadow:var(--og-elevation)!important}
-:where(.property-card,.listing-card,.room-card) img{object-fit:cover}
-:where(.property-card,.listing-card,.room-card) :where(h2,h3,h4){letter-spacing:-.025em}
-</style>
-<style id="og-unified-design-system">
-/* OPPOGLOBE DESIGN SYSTEM — scoped non-destructive polish, v2026-11 */
-:root{--og-unified-green:#1f6f5c;--og-unified-green-bright:#2c9275;--og-unified-paper:#f6f7f5;--og-unified-surface:#fff;--og-unified-ink:#16241f;--og-unified-border:#dfe8e2;--og-unified-muted:#61736b;--og-unified-radius:16px;}
-html[data-og-theme="dark"],html[data-theme="dark"]{--og-unified-paper:#0e1513;--og-unified-surface:#19231f;--og-unified-ink:#ecf5ef;--og-unified-border:#31443a;--og-unified-muted:#a7bdb0;--og-unified-green:#55c49a;color-scheme:dark;}
-html[data-og-theme="light"],html[data-theme="light"]{color-scheme:light;}
-/* The chrome is shared; individual content sections keep their own layouts. */
-body{accent-color:var(--og-unified-green);}
-:where(.header-area,.og-header,.site-header,.topbar,.top-nav,.navbar,.main-header){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;}
-:where(.header-area,.og-header,.site-header,.topbar,.top-nav,.navbar,.main-header) :where(.nav-icons a,.nav-icons button,.icon-btn,.og-icon-btn,.nav-link,.menu-toggle,.hamburger,.theme-toggle){box-shadow:none!important;text-shadow:none!important;filter:none!important;transition:color .18s ease,background-color .18s ease,border-color .18s ease!important;}
-:where(.header-area,.og-header,.site-header,.topbar,.top-nav,.navbar,.main-header) :where(.nav-icons a,.nav-icons button,.icon-btn,.og-icon-btn,.nav-link,.menu-toggle,.hamburger):hover{background:color-mix(in srgb,var(--og-unified-green) 9%,transparent)!important;color:var(--og-unified-green)!important;}
-:where(.header-area,.og-header,.site-header,.topbar,.top-nav,.navbar,.main-header) :where(.nav-icons a,.nav-icons button,.icon-btn,.og-icon-btn,.nav-link,.menu-toggle,.hamburger):focus-visible{outline:2px solid var(--og-unified-green)!important;outline-offset:3px;}
-:where(.brand-word,.og-brand-name,.brand-name,.logo-text){letter-spacing:-.035em;font-weight:800;}
-:where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.bottom-navigation){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;}
-:where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.bottom-navigation) a{box-shadow:none!important;text-shadow:none!important;}
-:where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.bottom-navigation) a:focus-visible{outline:2px solid var(--og-unified-green);outline-offset:-3px;}
-:where(button,input,select,textarea,a){-webkit-tap-highlight-color:transparent;}
-:where(input,textarea,select):focus-visible{outline-color:var(--og-unified-green);}
-/* Use solid readable surfaces, but don't flatten per-module content styling. */
-html[data-og-theme="dark"] :where(.header-area,.og-header,.site-header,.topbar,.top-nav,.main-header),html[data-theme="dark"] :where(.header-area,.og-header,.site-header,.topbar,.top-nav,.main-header){background:#131e19!important;color:var(--og-unified-ink)!important;border-color:var(--og-unified-border)!important;}
-html[data-og-theme="dark"] :where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.bottom-navigation),html[data-theme="dark"] :where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.bottom-navigation){background:#131e19!important;color:var(--og-unified-ink)!important;border-color:var(--og-unified-border)!important;}
-html[data-og-theme="dark"] :where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.bottom-navigation) a,html[data-theme="dark"] :where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.bottom-navigation) a{color:var(--og-unified-muted)!important;}
-html[data-og-theme="dark"] :where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.bottom-navigation) a.active,html[data-theme="dark"] :where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.bottom-navigation) a.active{color:var(--og-unified-green)!important;background:transparent!important;}
-html[data-og-theme="dark"] :where(.card,.panel,.sidebar-card,.job-card,.property-card,.education-card,.application-card,.paper-card,.bursary-card,.university-card,.school-card,.modal-content,.dropdown-menu,.filter-card,.form-card),html[data-theme="dark"] :where(.card,.panel,.sidebar-card,.job-card,.property-card,.education-card,.application-card,.paper-card,.bursary-card,.university-card,.school-card,.modal-content,.dropdown-menu,.filter-card,.form-card){background-color:var(--og-unified-surface)!important;border-color:var(--og-unified-border)!important;color:var(--og-unified-ink)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
-html[data-og-theme="dark"] :where(input:not([type=checkbox]):not([type=radio]),textarea,select),html[data-theme="dark"] :where(input:not([type=checkbox]):not([type=radio]),textarea,select){background-color:#202e27!important;border-color:var(--og-unified-border)!important;color:var(--og-unified-ink)!important;}
-html[data-og-theme="dark"] :where(input,textarea)::placeholder,html[data-theme="dark"] :where(input,textarea)::placeholder{color:#a6b7ad!important;opacity:1;}
-html[data-og-theme="dark"] :where(.text-muted,.muted,.helper-text,.form-text,.card-subtitle),html[data-theme="dark"] :where(.text-muted,.muted,.helper-text,.form-text,.card-subtitle){color:var(--og-unified-muted)!important;}
-html[data-og-theme="dark"] :where(.card,.panel,.sidebar-card,.job-card,.property-card,.education-card,.application-card,.paper-card,.bursary-card,.university-card,.school-card) :where(h1,h2,h3,h4,h5,h6),html[data-theme="dark"] :where(.card,.panel,.sidebar-card,.job-card,.property-card,.education-card,.application-card,.paper-card,.bursary-card,.university-card,.school-card) :where(h1,h2,h3,h4,h5,h6){color:var(--og-unified-ink);}
-@media(max-width:767px){:where(.bottom-nav,.mobile-bottom-nav,.og-bottom-nav,.bottom-navigation) a{min-height:44px;touch-action:manipulation;} :where(.header-area,.og-header,.site-header,.topbar,.top-nav,.navbar,.main-header) :where(button,a){touch-action:manipulation;}}
-@media(prefers-reduced-motion:reduce){:where(.header-area,.og-header,.site-header,.topbar,.top-nav,.navbar,.main-header) :where(a,button){transition:none!important;}}
-</style>
-<style id="og-deep-design-2026">
+/* Side rail (desktop) */
+.biz-rail{display:none}
+@media(min-width:960px){
+  .biz-rail{display:block;position:fixed;top:calc(var(--header-h) + 16px);left:max(16px,calc((100vw - 1400px)/2 + 16px));width:var(--rail-w);z-index:900;max-height:calc(100vh - var(--header-h) - 32px);overflow-y:auto}
+  body{padding-left:calc(var(--rail-w) + 40px)}
+}
+.biz-rail .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);padding:16px;margin-bottom:12px}
+.biz-rail .card-title{font-family:var(--font-display);font-weight:600;font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+.biz-rail .card-title i{color:var(--coral);font-size:14px}
+.quick-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;margin-bottom:5px;border-radius:var(--radius-sm);background:var(--paper);color:var(--ink);font-weight:500;font-size:13.5px;transition:background .15s,transform .15s}
+.quick-btn:hover{transform:translateX(2px);color:var(--jade-deep)}
+.quick-btn i{width:18px;color:var(--jade);text-align:center}
+.quick-btn.active{background:var(--jade);color:#fff}
+.quick-btn.active i{color:#fff}
 
-/* Shared visual contract, scoped to recognizable surfaces */
-:where(.header-area,.topbar,.top-nav,.navbar,.main-nav,.site-header,.header){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-:where(.header-area,.topbar,.top-nav,.navbar,.main-nav,.site-header,.header) :where(a,button){text-shadow:none!important;filter:none!important}
-:where(.header-area,.topbar,.top-nav,.navbar,.main-nav,.site-header,.header) :where(a,button):focus-visible{outline:2px solid #35a27e;outline-offset:3px}
-:where(.card,.panel,.form-section,.form-card,.modal-content,.dropdown-menu,.dropdown-panel){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-:where(input,select,textarea){max-width:100%;min-width:0}
-:where(button,a,input,select,textarea):focus-visible{outline:2px solid #3b9d7d;outline-offset:2px}
-@media(max-width:767px){:where(.container,.main-content,.page-content,.content-area){max-width:100%}:where(.table-responsive,.table-container){max-width:100%;overflow-x:auto}:where(.modal-dialog,.modal-content){max-width:calc(100vw - 24px)}}
-html[data-og-theme="dark"] :where(.card,.panel,.form-section,.form-card,.modal-content,.dropdown-menu,.dropdown-panel),html[data-theme="dark"] :where(.card,.panel,.form-section,.form-card,.modal-content,.dropdown-menu,.dropdown-panel){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* Bottom nav (mobile) */
+.bottom-nav{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));height:var(--bottom-nav-h);z-index:1300;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:0 6px 22px rgba(0,0,0,.14);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;overflow:hidden}
+@media(min-width:960px){.bottom-nav{display:none}}
+@media(max-width:959px){body{padding-bottom:calc(var(--bottom-nav-h) + 28px)}}
+.bn-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink-faint);font-size:9.5px;font-weight:600;height:100%;border-radius:14px}
+.bn-item i{font-size:18px}
+.bn-item.active,.bn-item:hover{background:var(--jade-wash);color:var(--jade-deep)}
 
-/* Property pages: visual listing cards and crisp booking forms */
-:where(.property-card,.listing-card,.room-card,.booking-card,.property-form,.form-section,.amenity-card,.stat-card){border-radius:18px!important;box-shadow:0 3px 16px rgba(12,34,23,.05)}
-:where(.property-card,.listing-card,.room-card) img{object-fit:cover}
-:where(.property-card,.listing-card){overflow:hidden;transition:transform .18s ease}
-:where(.property-card,.listing-card):hover{transform:translateY(-2px)}
+/* Page */
+.main-layout{max-width:1180px;margin:0 auto;padding:16px clamp(10px,2.5vw,20px)}
+.page-header{background:linear-gradient(135deg,var(--jade),var(--jade-deep));color:#fff;border-radius:var(--radius-md);padding:24px clamp(16px,4vw,30px);margin-bottom:16px;box-shadow:var(--shadow-md);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.page-header h1{font-size:clamp(19px,3vw,24px);font-weight:600;color:#fff;display:flex;align-items:center;gap:14px}
+.page-header-icon{width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.35);border-radius:50%}
+.page-header .subtitle{display:block;margin-top:2px;font-family:var(--font-body);font-size:13px;font-weight:400;color:rgba(255,255,255,.85)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn-pill{padding:9px 18px;border-radius:999px;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:7px;border:1.5px solid transparent;white-space:nowrap;transition:all .18s ease}
+.btn-pill.white{background:#fff;color:var(--jade-deep)}
+.btn-pill.white:hover{opacity:.92}
+.btn-pill.ghost{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.4)}
+.btn-pill.jade{background:var(--jade);color:#fff}
+.btn-pill.jade:hover{background:var(--jade-deep)}
 
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+.stats-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);padding:18px;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.stats-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.stats-card::before{content:'';position:absolute;left:18px;top:0;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--accent,var(--jade))}
+.stats-card.sky{--accent:var(--sky)}.stats-card.jade{--accent:var(--jade)}.stats-card.gold{--accent:var(--gold)}.stats-card.plum{--accent:var(--plum)}
+.stats-icon{width:42px;height:42px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:12px;background:var(--paper);color:var(--accent,var(--jade))}
+.stats-label{font-size:10.5px;font-weight:700;color:var(--ink-faint);letter-spacing:.05em;text-transform:uppercase}
+.stats-number{font-family:var(--font-mono);font-weight:700;font-size:26px;margin-top:4px;word-break:break-word}
+.stats-change{font-size:12.5px;margin-top:4px;color:var(--ink-soft)}
+.stats-change i{color:var(--success);margin-right:4px;font-size:11px}
+
+/* Charts */
+.charts-grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:16px}
+@media(max-width:992px){.charts-grid{grid-template-columns:1fr}}
+.chart-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);padding:18px;min-width:0}
+.chart-title{font-family:var(--font-display);font-weight:600;font-size:16px;margin-bottom:14px;display:flex;align-items:center;gap:9px}
+.chart-title i{color:var(--coral);font-size:14px}
+.chart-box{position:relative;height:280px}
+
+/* Property list */
+.list-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);overflow:hidden}
+.list-header,.list-item{display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr 1.4fr;gap:12px;padding:14px 20px;align-items:center}
+.list-header{background:var(--paper);border-bottom:1px solid var(--line);font-size:10.5px;font-weight:700;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.05em}
+.list-item{border-bottom:1px solid var(--line-soft);transition:background .15s}
+.list-item:last-child{border-bottom:none}
+.list-item:hover{background:var(--jade-wash)}
+.property-name{font-weight:600;font-size:14px;min-width:0}
+.property-name small{display:block;font-weight:400;color:var(--ink-faint);font-size:12.5px}
+.stat-value{font-family:var(--font-mono);font-weight:600;font-size:13.5px}
+.stat-value.views{color:var(--sky)}.stat-value.bookings{color:var(--success)}.stat-value.revenue{color:var(--gold)}.stat-value.conversion{color:var(--plum)}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:5px;width:100%}
+.bar>i{display:block;height:100%;background:var(--plum);border-radius:99px;max-width:100%}
+.mobile-label{display:none;font-family:var(--font-body);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-faint);margin-right:6px;font-weight:700}
+@media(max-width:768px){
+  .list-header{display:none}
+  .list-item{grid-template-columns:1fr 1fr;gap:8px 12px;padding:14px 16px}
+  .list-item .property-name{grid-column:1/-1}
+  .list-item .conv{grid-column:1/-1}
+  .mobile-label{display:inline}
+}
+
+/* Empty */
+.empty-state{text-align:center;padding:48px 20px;background:var(--paper);border:1px dashed var(--line);border-radius:var(--radius-md);margin:16px}
+.empty-state i{font-size:44px;margin-bottom:12px;color:var(--jade);opacity:.35}
+.empty-state h4{font-size:15px;margin-bottom:4px}
+.empty-state p{font-size:13px;color:var(--ink-faint);margin-bottom:14px}
+
+/* Toasts + theme toggle */
+.toast-container{position:fixed;top:calc(var(--header-h) + 8px);right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 32px)}
+.toast-item{padding:11px 16px;color:#fff;display:flex;align-items:center;gap:10px;min-width:260px;box-shadow:var(--shadow-lg);border-radius:var(--radius-sm);font-size:12.5px;animation:slideIn .25s ease}
+.toast-item .close-toast{margin-left:auto;color:rgba(255,255,255,.8);font-size:18px}
+.toast-item.success{background:var(--jade)}.toast-item.info{background:var(--sky)}.toast-item.error{background:var(--danger)}
+@keyframes slideIn{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:none}}
+@media(max-width:576px){.stats-grid{grid-template-columns:1fr 1fr}.stats-number{font-size:20px}.toast-item{min-width:0;width:calc(100vw - 32px)}}
+@media(max-width:400px){.stats-grid{grid-template-columns:1fr}}
+.og-global-theme-toggle{position:fixed;right:16px;bottom:calc(var(--bottom-nav-h) + 24px);z-index:9000;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:600 18px/1 system-ui}
+@media(min-width:960px){.og-global-theme-toggle{bottom:16px}}
 </style>
 </head>
 <body>
 
-    <!-- ===== SIDEBAR NAV ===== -->
-    <nav class="sidebar-nav">
-        <a href="/admin-portal/" class="nav-link" title="Dashboard">
-            <i class="fas fa-th-large"></i>
-            <span class="tooltip-text">Dashboard</span>
-        </a>
-        <a href="/properties/manage/" class="nav-link" title="Properties">
-            <i class="fas fa-home"></i>
-            <span class="tooltip-text">Properties</span>
-        </a>
-        <a href="/properties/bookings/" class="nav-link" title="Bookings">
-            <i class="fas fa-calendar-check"></i>
-            <span class="tooltip-text">Bookings</span>
-        </a>
-        <a href="/properties/analytics/" class="nav-link active" title="Analytics">
-            <i class="fas fa-chart-bar"></i>
-            <span class="tooltip-text">Analytics</span>
-        </a>
-        <a href="/admin-portal/jobs/" class="nav-link" title="Jobs">
-            <i class="fas fa-briefcase"></i>
-            <span class="tooltip-text">Jobs</span>
-        </a>
-        <a href="/admin-portal/applications/" class="nav-link" title="Applications">
-            <i class="fas fa-file-alt"></i>
-            <span class="tooltip-text">Applications</span>
-        </a>
-    </nav>
-
-    <!-- ===== HEADER ===== -->
-    <header class="header">
-        <a href="/" class="header-brand">
-            <img src="/static/images/logo.png" alt="OppoGlobe">
-            <span>OppoGlobe</span>
-        </a>
-
-        <div class="header-actions">
-            <span class="user-badge">
-                <i class="fas fa-building me-1"></i>Business
-            </span>
-
-            <a href="/messaging/" class="btn-icon" title="Messages">
-                <i class="fas fa-comment-dots"></i>
-            </a>
-
-            <div class="dropdown-container">
-                <div class="avatar business" onclick="toggleDropdown('profileMenu')">
-                    {{ user.username|first|upper }}
-                </div>
-                <div class="dropdown-menu-custom" id="profileMenu">
-                    <a href="/admin-portal/" class="dropdown-item"><i class="fas fa-th-large"></i> Dashboard</a>
-                    <a href="/properties/manage/" class="dropdown-item"><i class="fas fa-home"></i> Properties</a>
-                    <a href="/properties/add/" class="dropdown-item"><i class="fas fa-plus-circle"></i> Add Property</a>
-                    <a href="/properties/bookings/" class="dropdown-item"><i class="fas fa-calendar-check"></i> Bookings</a>
-                    <a href="/properties/analytics/" class="dropdown-item"><i class="fas fa-chart-bar"></i> Analytics</a>
-                    <a href="/admin-portal/jobs/" class="dropdown-item"><i class="fas fa-briefcase"></i> Jobs</a>
-                    <a href="/admin-portal/applications/" class="dropdown-item"><i class="fas fa-file-alt"></i> Applications</a>
-                    <div class="dropdown-divider"></div>
-                    <a href="/logout/" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
-                </div>
-            </div>
-
-            <div class="dropdown-container">
-                <button class="btn-icon" onclick="toggleDropdown('moreMenu')">
-                    <i class="bi bi-three-dots-vertical"></i>
-                </button>
-                <div class="dropdown-menu-custom" id="moreMenu">
-                    <a href="/properties/reports/" class="dropdown-item"><i class="fas fa-file-pdf"></i> Reports</a>
-                    <a href="/admin-portal/settings/" class="dropdown-item"><i class="fas fa-cog"></i> Settings</a>
-                </div>
-            </div>
+<header class="header-area">
+  <div class="header-inner">
+    {% include 'partials/brand_logo.html' with href='/' %}
+    <ul class="nav-icons">
+      <li><a href="/" class="icon-btn" aria-label="Home"><i class="fas fa-house"></i></a></li>
+      <li><span class="role-chip"><i class="fas fa-building me-1"></i>Business</span></li>
+      <li><a href="/messaging/" class="icon-btn" aria-label="Messages"><i class="fas fa-comment-dots"></i></a></li>
+      <li class="rel">
+        <button type="button" class="avatar-btn" onclick="toggleDropdown(event,'profileMenu')" aria-label="Account menu">{{ user.username|first|upper }}<span class="status-dot"></span></button>
+        <div class="dropdown-panel" id="profileMenu">
+          <a href="/admin-portal/"><i class="fas fa-table-cells-large"></i> Dashboard</a>
+          <a href="/properties/manage/"><i class="fas fa-house"></i> Properties</a>
+          <a href="/properties/add/"><i class="fas fa-circle-plus"></i> Add property</a>
+          <a href="/properties/bookings/"><i class="fas fa-calendar-check"></i> Bookings</a>
+          <a href="/properties/analytics/"><i class="fas fa-chart-column"></i> Analytics</a>
+          <a href="/admin-portal/jobs/"><i class="fas fa-briefcase"></i> Jobs</a>
+          <a href="/admin-portal/applications/"><i class="fas fa-file-lines"></i> Applications</a>
+          <div class="dropdown-divider"></div>
+          <a href="/admin-portal/export/"><i class="fas fa-file-export"></i> Export data</a>
+          <a href="/settings/"><i class="fas fa-gear"></i> Settings</a>
+          <div class="dropdown-divider"></div>
+          <a href="/logout/"><i class="fas fa-arrow-right-from-bracket"></i> Log out</a>
         </div>
-    </header>
+      </li>
+    </ul>
+  </div>
+</header>
 
-    <!-- ===== MAIN LAYOUT ===== -->
-    <div class="main-layout">
+<aside class="biz-rail" aria-label="Business navigation">
+  <div class="card">
+    <div class="card-title"><i class="fas fa-building"></i>Property</div>
+    <a class="quick-btn" href="/admin-portal/"><i class="fas fa-table-cells-large"></i>Dashboard</a>
+    <a class="quick-btn" href="/properties/manage/"><i class="fas fa-house"></i>Properties</a>
+    <a class="quick-btn" href="/properties/add/"><i class="fas fa-circle-plus"></i>Add property</a>
+    <a class="quick-btn" href="/properties/bookings/"><i class="fas fa-calendar-check"></i>Bookings</a>
+    <a class="quick-btn active" href="/properties/analytics/"><i class="fas fa-chart-column"></i>Analytics</a>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="fas fa-briefcase"></i>Hiring</div>
+    <a class="quick-btn" href="/admin-portal/jobs/"><i class="fas fa-briefcase"></i>Jobs</a>
+    <a class="quick-btn" href="/admin-portal/applications/"><i class="fas fa-users"></i>Applications</a>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="fas fa-graduation-cap"></i>Education</div>
+    <a class="quick-btn" href="/education/"><i class="fas fa-compass"></i>Education hub</a>
+    <a class="quick-btn" href="/api/education/business/applications/"><i class="fas fa-file-lines"></i>Applications</a>
+  </div>
+</aside>
 
-        <!-- ===== PAGE HEADER ===== -->
-        <div class="page-header">
-            <div>
-                <h1>
-                    <i class="fas fa-chart-bar"></i>
-                    Property Analytics
-                    <span class="subtitle">Track performance and insights</span>
-                </h1>
-            </div>
-            <div style="display:flex;gap:8px;">
-                <button class="btn btn-secondary" onclick="window.location.reload()" style="padding:10px 20px;border-radius:8px;background:var(--light-gray);color:var(--dark);font-weight:500;border:none;display:inline-flex;align-items:center;gap:8px;transition:var(--transition);">
-                    <i class="fas fa-sync-alt"></i> Refresh
-                </button>
-                <a href="/properties/reports/" class="btn btn-primary" style="padding:10px 24px;border-radius:8px;background:var(--primary);color:white;font-weight:500;transition:var(--transition);display:inline-flex;align-items:center;gap:8px;border:none;">
-                    <i class="fas fa-file-pdf"></i> Export Report
-                </a>
-            </div>
-        </div>
+<nav class="bottom-nav" aria-label="Mobile navigation">
+  <a href="/admin-portal/" class="bn-item"><i class="fas fa-table-cells-large"></i><span>Dashboard</span></a>
+  <a href="/properties/manage/" class="bn-item"><i class="fas fa-house"></i><span>Properties</span></a>
+  <a href="/properties/bookings/" class="bn-item"><i class="fas fa-calendar-check"></i><span>Bookings</span></a>
+  <a href="/properties/analytics/" class="bn-item active"><i class="fas fa-chart-column"></i><span>Analytics</span></a>
+  <a href="/profile/" class="bn-item"><i class="fas fa-user"></i><span>Profile</span></a>
+</nav>
 
-        <!-- ===== STATS ===== -->
-        <div class="stats-grid">
-            <div class="stats-card">
-                <div class="stats-icon blue"><i class="fas fa-home"></i></div>
-                <div class="stats-label">Total Properties</div>
-                <div class="stats-number blue">{{ total_properties|default:0 }}</div>
-                <div class="stats-change up"><i class="fas fa-arrow-up"></i> Active listings</div>
-            </div>
-            <div class="stats-card">
-                <div class="stats-icon green"><i class="fas fa-eye"></i></div>
-                <div class="stats-label">Total Views</div>
-                <div class="stats-number green">{{ total_views|default:0|floatformat:0 }}</div>
-                <div class="stats-change up"><i class="fas fa-arrow-up"></i> {{ avg_views|default:0 }} avg per property</div>
-            </div>
-            <div class="stats-card">
-                <div class="stats-icon orange"><i class="fas fa-calendar-check"></i></div>
-                <div class="stats-label">Total Bookings</div>
-                <div class="stats-number orange">{{ total_bookings|default:0 }}</div>
-                <div class="stats-change up"><i class="fas fa-arrow-up"></i> All time</div>
-            </div>
-            <div class="stats-card">
-                <div class="stats-icon purple"><i class="fas fa-money-bill-wave"></i></div>
-                <div class="stats-label">Total Revenue</div>
-                <div class="stats-number purple">ZAR {{ total_revenue|default:0|floatformat:0 }}</div>
-                <div class="stats-change up"><i class="fas fa-arrow-up"></i> Total earnings</div>
-            </div>
-        </div>
+<div class="main-layout">
 
-        <!-- ===== CHARTS ===== -->
-        <div class="charts-grid">
-            <div class="chart-card">
-                <div class="chart-title">
-                    <i class="fas fa-chart-line"></i>
-                    Performance Overview
-                </div>
-                <canvas id="performanceChart"></canvas>
-            </div>
-            <div class="chart-card">
-                <div class="chart-title">
-                    <i class="fas fa-chart-pie"></i>
-                    Booking Distribution
-                </div>
-                <canvas id="bookingChart"></canvas>
-            </div>
-        </div>
+  <div class="page-header">
+    <h1>
+      <span class="page-header-icon"><i class="fas fa-chart-column"></i></span>
+      <span>Property Analytics<span class="subtitle">Track performance and insights</span></span>
+    </h1>
+    <div class="acts">
+      <button type="button" class="btn-pill ghost" onclick="window.location.reload()"><i class="fas fa-rotate"></i> Refresh</button>
+      <a href="/admin-portal/export/" class="btn-pill white"><i class="fas fa-file-export"></i> Export data</a>
+    </div>
+  </div>
 
-        <!-- ===== PROPERTY LIST ===== -->
-        <div class="property-list-wrap">
-            <div class="list-header">
-                <span>Property</span>
-                <span class="hide-mobile">Views</span>
-                <span class="hide-mobile">Bookings</span>
-                <span class="hide-mobile">Revenue</span>
-                <span>Conversion</span>
-            </div>
+  <div class="stats-grid">
+    <div class="stats-card sky">
+      <div class="stats-icon"><i class="fas fa-house"></i></div>
+      <div class="stats-label">Total Properties</div>
+      <div class="stats-number">{{ total_properties|default:0 }}</div>
+      <div class="stats-change"><i class="fas fa-arrow-up"></i>Active listings</div>
+    </div>
+    <div class="stats-card jade">
+      <div class="stats-icon"><i class="fas fa-eye"></i></div>
+      <div class="stats-label">Total Views</div>
+      <div class="stats-number">{{ total_views|default:0|floatformat:0 }}</div>
+      <div class="stats-change"><i class="fas fa-arrow-up"></i>{{ avg_views|default:0 }} avg per property</div>
+    </div>
+    <div class="stats-card gold">
+      <div class="stats-icon"><i class="fas fa-calendar-check"></i></div>
+      <div class="stats-label">Total Bookings</div>
+      <div class="stats-number">{{ total_bookings|default:0 }}</div>
+      <div class="stats-change"><i class="fas fa-arrow-up"></i>All time</div>
+    </div>
+    <div class="stats-card plum">
+      <div class="stats-icon"><i class="fas fa-money-bill-wave"></i></div>
+      <div class="stats-label">Total Revenue</div>
+      <div class="stats-number">ZAR {{ total_revenue|default:0|floatformat:0 }}</div>
+      <div class="stats-change"><i class="fas fa-arrow-up"></i>Total earnings</div>
+    </div>
+  </div>
 
-            {% for item in property_analytics %}
-            <div class="list-item">
-                <div class="property-name">
-                    {{ item.property.title|truncatechars:30 }}
-                    <small>{{ item.property.city }}, {{ item.property.country }}</small>
-                </div>
-                <div class="stat-value views hide-mobile">
-                    {% if item.analytics %}
-                        {{ item.analytics.total_views|default:0 }}
-                    {% else %}
-                        0
-                    {% endif %}
-                </div>
-                <div class="stat-value bookings hide-mobile">
-                    {% if item.analytics %}
-                        {{ item.analytics.total_bookings|default:0 }}
-                    {% else %}
-                        0
-                    {% endif %}
-                </div>
-                <div class="stat-value revenue hide-mobile">
-                    ZAR {% if item.analytics %}
-                        {{ item.analytics.total_revenue|default:0|floatformat:0 }}
-                    {% else %}
-                        0
-                    {% endif %}
-                </div>
-                <div>
-                    {% if item.analytics and item.analytics.total_views %}
-                        {% with conversion=item.analytics.total_bookings|divisibleby:item.analytics.total_views|floatformat:2 %}
-                        <span class="stat-value conversion">
-                            {{ conversion|default:"0.00" }}%
-                        </span>
-                        <div class="progress-bar-custom">
-                            <div class="progress-fill purple" style="width: {{ conversion|default:0 }}%;"></div>
-                        </div>
-                        {% endwith %}
-                    {% else %}
-                        <span class="stat-value conversion">0.00%</span>
-                        <div class="progress-bar-custom">
-                            <div class="progress-fill purple" style="width: 0%;"></div>
-                        </div>
-                    {% endif %}
-                </div>
-            </div>
-            {% empty %}
-            <div class="list-item" style="grid-template-columns: 1fr; padding: 40px 20px; text-align: center; grid-column: 1 / -1;">
-                <div style="grid-column: 1 / -1;">
-                    <div class="empty-state" style="border: none; padding: 20px;">
-                        <i class="fas fa-chart-bar"></i>
-                        <h4>No Analytics Data</h4>
-                        <p>You don't have any properties with analytics data yet.</p>
-                        <a href="/properties/add/" class="btn btn-primary" style="padding:10px 24px;border-radius:8px;background:var(--primary);color:white;font-weight:500;border:none;display:inline-flex;align-items:center;gap:8px;transition:var(--transition);">
-                            <i class="fas fa-plus"></i> Add Your First Property
-                        </a>
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title"><i class="fas fa-chart-line"></i>Performance overview</div>
+      <div class="chart-box"><canvas id="performanceChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title"><i class="fas fa-chart-pie"></i>Booking distribution</div>
+      <div class="chart-box"><canvas id="bookingChart"></canvas></div>
+    </div>
+  </div>
 
+  <div class="list-wrap">
+    <div class="list-header">
+      <span>Property</span>
+      <span>Views</span>
+      <span>Bookings</span>
+      <span>Revenue</span>
+      <span>Conversion</span>
     </div>
 
-    <!-- ===== MOBILE NAV ===== -->
-    <nav class="mobile-nav">
-        <a href="/admin-portal/">
-            <i class="fas fa-th-large"></i><span>Dashboard</span>
-        </a>
-        <a href="/properties/manage/">
-            <i class="fas fa-home"></i><span>Properties</span>
-        </a>
-        <a href="/properties/bookings/">
-            <i class="fas fa-calendar-check"></i><span>Bookings</span>
-        </a>
-        <a href="/properties/analytics/" class="active">
-            <i class="fas fa-chart-bar"></i><span>Analytics</span>
-        </a>
-        <a href="/profile/">
-            <i class="fas fa-user"></i><span>Profile</span>
-        </a>
-    </nav>
+    {% for item in property_analytics %}
+    <div class="list-item">
+      <div class="property-name">
+        {{ item.property.title|truncatechars:40 }}
+        <small>{{ item.property.city }}, {{ item.property.country }}</small>
+      </div>
+      <div class="stat-value views"><span class="mobile-label">Views</span>{{ item.analytics.total_views|default:0 }}</div>
+      <div class="stat-value bookings"><span class="mobile-label">Bookings</span>{{ item.analytics.total_bookings|default:0 }}</div>
+      <div class="stat-value revenue"><span class="mobile-label">Revenue</span>ZAR {{ item.analytics.total_revenue|default:0|floatformat:0 }}</div>
+      <div class="conv">
+        {% if item.analytics and item.analytics.total_views %}
+          {% widthratio item.analytics.total_bookings item.analytics.total_views 100 as conv %}
+          <span class="stat-value conversion"><span class="mobile-label">Conversion</span>{{ conv }}%</span>
+          <div class="bar"><i style="width:{{ conv }}%"></i></div>
+        {% else %}
+          <span class="stat-value conversion"><span class="mobile-label">Conversion</span>0%</span>
+          <div class="bar"><i style="width:0"></i></div>
+        {% endif %}
+      </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+      <i class="fas fa-chart-column"></i>
+      <h4>No analytics data</h4>
+      <p>You don't have any properties with analytics data yet.</p>
+      <a href="/properties/add/" class="btn-pill jade"><i class="fas fa-plus"></i> Add your first property</a>
+    </div>
+    {% endfor %}
+  </div>
 
-    <!-- ===== TOAST CONTAINER ===== -->
-    <div class="toast-container" id="toastContainer"></div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        // ===== TOGGLE DROPDOWN =====
-        function toggleDropdown(id) {
-            const el = document.getElementById(id);
-            if (!el) return;
-            document.querySelectorAll('.dropdown-menu-custom.show').forEach(d => {
-                if (d.id !== id) d.classList.remove('show');
-            });
-            el.classList.toggle('show');
-        }
+<div class="toast-container" id="toastContainer"></div>
 
-        document.addEventListener('click', function(e) {
-            if (!e.target.closest('.dropdown-container')) {
-                document.querySelectorAll('.dropdown-menu-custom.show').forEach(d => d.classList.remove('show'));
-            }
-        });
+<script>
+function toggleDropdown(e,id){
+  e.stopPropagation();
+  var el=document.getElementById(id);if(!el)return;
+  document.querySelectorAll('.dropdown-panel.show').forEach(function(d){if(d.id!==id)d.classList.remove('show')});
+  el.classList.toggle('show');
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest('.rel'))document.querySelectorAll('.dropdown-panel.show').forEach(function(d){d.classList.remove('show')});
+});
 
-        // ===== TOAST =====
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-            toast.className = `toast-item ${type}`;
-            toast.innerHTML = `
-                <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i>
-                ${message}
-                <button class="close-toast" onclick="this.parentElement.remove()">&times;</button>
-            `;
-            container.appendChild(toast);
-            setTimeout(() => toast.remove(), 5000);
-        }
+function showToast(message,type){
+  type=type||'success';
+  var c=document.getElementById('toastContainer'),t=document.createElement('div');t.className='toast-item '+type;
+  var icons={success:'fa-check-circle',error:'fa-exclamation-circle',info:'fa-info-circle'};
+  var i=document.createElement('i');i.className='fas '+(icons[type]||icons.info);
+  var s=document.createElement('span');s.textContent=message;
+  var b=document.createElement('button');b.className='close-toast';b.innerHTML='&times;';b.onclick=function(){t.remove()};
+  t.append(i,s,b);c.appendChild(t);setTimeout(function(){t.remove()},5000);
+}
 
-        // ===== CHARTS =====
-        document.addEventListener('DOMContentLoaded', function() {
-            // Performance Chart
-            const ctx1 = document.getElementById('performanceChart');
-            if (ctx1) {
-                const labels = [];
-                const viewsData = [];
-                const bookingsData = [];
+/* ===== Charts ===== */
+var charts=[];
+function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
 
-                {% for item in property_analytics %}
-                    labels.push("{{ item.property.title|truncatechars:15 }}");
-                    viewsData.push({{ item.analytics.total_views|default:0 }});
-                    bookingsData.push({{ item.analytics.total_bookings|default:0 }});
-                {% endfor %}
+function themeCharts(){
+  if(typeof Chart==='undefined')return;
+  Chart.defaults.color=cssVar('--ink-soft');
+  Chart.defaults.borderColor=cssVar('--line-soft');
+  Chart.defaults.font.family=cssVar('--font-body')||'Inter, sans-serif';
+  charts.forEach(function(c){
+    if(c.config.type==='doughnut'){c.data.datasets[0].borderColor=cssVar('--surface')}
+    if(c.options.scales&&c.options.scales.y){c.options.scales.y.grid.color=cssVar('--line-soft')}
+    c.update();
+  });
+}
 
-                new Chart(ctx1, {
-                    type: 'bar',
-                    data: {
-                        labels: labels.length ? labels : ['No Data'],
-                        datasets: [
-                            {
-                                label: 'Views',
-                                data: viewsData.length ? viewsData : [0],
-                                backgroundColor: 'rgba(26, 115, 232, 0.7)',
-                                borderColor: '#1a73e8',
-                                borderWidth: 1,
-                                borderRadius: 4
-                            },
-                            {
-                                label: 'Bookings',
-                                data: bookingsData.length ? bookingsData : [0],
-                                backgroundColor: 'rgba(52, 168, 83, 0.7)',
-                                borderColor: '#34a853',
-                                borderWidth: 1,
-                                borderRadius: 4
-                            }
-                        ]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: true,
-                        plugins: {
-                            legend: {
-                                position: 'top',
-                                labels: {
-                                    usePointStyle: true,
-                                    padding: 20
-                                }
-                            }
-                        },
-                        scales: {
-                            y: {
-                                beginAtZero: true,
-                                grid: {
-                                    color: 'rgba(0,0,0,0.05)'
-                                }
-                            },
-                            x: {
-                                grid: {
-                                    display: false
-                                }
-                            }
-                        }
-                    }
-                });
-            }
+document.addEventListener('DOMContentLoaded',function(){
+  if(typeof Chart==='undefined')return;
+  Chart.defaults.color=cssVar('--ink-soft');
+  Chart.defaults.borderColor=cssVar('--line-soft');
 
-            // Booking Distribution Chart
-            const ctx2 = document.getElementById('bookingChart');
-            if (ctx2) {
-                const statusCounts = {
-                    'pending': 0,
-                    'confirmed': 0,
-                    'completed': 0,
-                    'cancelled': 0
-                };
+  var labels=[],viewsData=[],bookingsData=[];
+  {% for item in property_analytics %}
+  labels.push("{{ item.property.title|truncatechars:15|escapejs }}");
+  viewsData.push({{ item.analytics.total_views|default:0|unlocalize }});
+  bookingsData.push({{ item.analytics.total_bookings|default:0|unlocalize }});
+  {% endfor %}
 
-                {% for item in property_analytics %}
-                    {% if item.analytics %}
-                        // We'll use the total bookings as a distribution
-                        // You can enhance this with actual status data from your model
-                    {% endif %}
-                {% endfor %}
+  var c1=document.getElementById('performanceChart');
+  if(c1){
+    charts.push(new Chart(c1,{
+      type:'bar',
+      data:{
+        labels:labels.length?labels:['No data'],
+        datasets:[
+          {label:'Views',data:viewsData.length?viewsData:[0],backgroundColor:'rgba(46,139,192,.75)',borderRadius:6},
+          {label:'Bookings',data:bookingsData.length?bookingsData:[0],backgroundColor:'rgba(31,111,92,.8)',borderRadius:6}
+        ]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{position:'top',labels:{usePointStyle:true,padding:16}}},
+        scales:{y:{beginAtZero:true,grid:{color:cssVar('--line-soft')}},x:{grid:{display:false}}}
+      }
+    }));
+  }
 
-                // Sample data - replace with actual status counts from your backend
-                const statusData = {
-                    'Pending': {{ pending_count|default:0 }},
-                    'Confirmed': {{ confirmed_count|default:0 }},
-                    'Completed': {{ completed_count|default:0 }},
-                    'Cancelled': {{ cancelled_count|default:0 }}
-                };
+  var c2=document.getElementById('bookingChart');
+  if(c2){
+    var counts=[{{ pending_count|default:0|unlocalize }},{{ confirmed_count|default:0|unlocalize }},{{ completed_count|default:0|unlocalize }},{{ cancelled_count|default:0|unlocalize }}];
+    var total=counts.reduce(function(a,b){return a+b},0);
+    charts.push(new Chart(c2,{
+      type:'doughnut',
+      data:{
+        labels:total?['Pending','Confirmed','Completed','Cancelled']:['No bookings yet'],
+        datasets:[{
+          data:total?counts:[1],
+          backgroundColor:total?['#E8A93B','#2E8BC0','#1F6F5C','#D64545']:[cssVar('--line')],
+          borderWidth:2,borderColor:cssVar('--surface')
+        }]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,cutout:'65%',
+        plugins:{legend:{position:'bottom',labels:{usePointStyle:true,padding:16}}}
+      }
+    }));
+  }
+  themeCharts();
+});
+window.addEventListener('og:themechange',function(){setTimeout(themeCharts,30)});
+</script>
 
-                new Chart(ctx2, {
-                    type: 'doughnut',
-                    data: {
-                        labels: Object.keys(statusData),
-                        datasets: [{
-                            data: Object.values(statusData).length ? Object.values(statusData) : [1],
-                            backgroundColor: [
-                                '#ff9800',
-                                '#1a73e8',
-                                '#34a853',
-                                '#ea4335'
-                            ],
-                            borderWidth: 2,
-                            borderColor: '#fff'
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: true,
-                        plugins: {
-                            legend: {
-                                position: 'bottom',
-                                labels: {
-                                    usePointStyle: true,
-                                    padding: 20
-                                }
-                            }
-                        },
-                        cutout: '65%'
-                    }
-                });
-            }
-        });
-    </script>
-
-  <script src="/static/hiring/js/notifications-global.js" defer></script>
-<script id="og-unified-theme-runtime">(function(){
-var KEY='og_home_appearance_choice';var mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
+<script src="/static/hiring/js/notifications-global.js" defer></script>
+<script>(function(){
+var KEY='og_home_appearance_choice',mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
 function choice(){try{return localStorage.getItem(KEY)||'light'}catch(e){return 'light'}}
-function apply(){var p=choice(),dark=p==='dark'||(p==='system'&&mq&&mq.matches),v=dark?'dark':'light',r=document.documentElement;r.setAttribute('data-og-theme',v);r.setAttribute('data-theme',v);r.style.colorScheme=v;if(document.body){document.body.setAttribute('data-og-theme',v);document.body.setAttribute('data-theme',v)}var b=document.getElementById('og-global-theme-toggle');if(b){b.textContent=dark?'☀':'☾';b.title=dark?'Switch to light theme':'Switch to dark theme';b.setAttribute('aria-label',b.title)}}
-function init(){apply();if(document.getElementById('og-global-theme-toggle'))return;var b=document.createElement('button');b.type='button';b.id='og-global-theme-toggle';b.className='og-global-theme-toggle';b.setAttribute('aria-label','Toggle light and dark theme');b.addEventListener('click',function(){var p=document.documentElement.getAttribute('data-og-theme')==='dark'?'light':'dark';try{localStorage.setItem(KEY,p)}catch(e){}apply();window.dispatchEvent(new CustomEvent('og:themechange',{detail:{theme:p}}))});document.body.appendChild(b);apply()}
+function apply(){var p=choice(),dark=p==='dark'||(p==='system'&&mq&&mq.matches),v=dark?'dark':'light',r=document.documentElement;
+ r.setAttribute('data-og-theme',v);r.setAttribute('data-theme',v);r.style.colorScheme=v;
+ var b=document.getElementById('og-global-theme-toggle');if(b){b.textContent=dark?'\u2600':'\u263E';b.title=dark?'Switch to light theme':'Switch to dark theme';b.setAttribute('aria-label',b.title)}}
+function init(){apply();if(document.getElementById('og-global-theme-toggle'))return;
+ var b=document.createElement('button');b.type='button';b.id='og-global-theme-toggle';b.className='og-global-theme-toggle';
+ b.addEventListener('click',function(){var p=document.documentElement.getAttribute('data-og-theme')==='dark'?'light':'dark';try{localStorage.setItem(KEY,p)}catch(e){}apply();window.dispatchEvent(new CustomEvent('og:themechange',{detail:{theme:p}}))});
+ document.body.appendChild(b);apply()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-window.addEventListener('storage',function(e){if(e.key===KEY)apply()});if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply)}
+window.addEventListener('storage',function(e){if(e.key===KEY){apply();window.dispatchEvent(new CustomEvent('og:themechange'))}});
+if(mq){if(mq.addEventListener)mq.addEventListener('change',apply)}
 })();</script>
 </body>
 </html>
