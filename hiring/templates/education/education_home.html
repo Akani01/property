@@ -655,7 +655,7 @@ document.addEventListener('click',function(e){if(!e.target.closest('.rel')){var 
         <div class="item-id"><div class="kind">News</div><div class="sub">{{ item.author.username|default:"Admin" }} · {{ item.published_at|date:"j M Y" }}</div></div>
         <button type="button" class="share-btn" aria-label="Share {{ item.title }}" data-share-type="news" data-share-id="{{ item.id }}" data-share-title="{{ item.title|escapejs }}"><i class="fas fa-share-nodes"></i></button>
       </div>
-      <h3><a href="/api/education/news/{{ item.id }}/">{{ item.title }}</a></h3>
+      <h3><a href="/education/news/{{ item.id }}/">{{ item.title }}</a></h3>
       <p class="desc">{{ item.summary|default:item.content|truncatewords:26 }}</p>
       <div class="item-foot"><span class="deadline">{{ item.published_at|date:"Y" }}</span><span class="go">Read <i class="fas fa-arrow-right"></i></span></div>
     </article>
@@ -827,7 +827,7 @@ document.getElementById('eduForm').addEventListener('submit',function(e){
   e.preventDefault();
   const fd=new FormData(this),btn=document.getElementById('modalSubmitBtn'),original=btn.innerHTML;
   btn.innerHTML='<span class="spin"></span> Saving…';btn.disabled=true;
-  const endpoints={bursary:'/api/education/bursaries/',university:'/api/education/universities/',school:'/api/education/schools/',paper:'/api/education/papers/',news:'/api/education/news/'};
+  const endpoints={bursary:'/api/education/bursaries/',university:'/api/education/universities/',school:'/api/education/schools/',paper:'/api/education/papers/',news:'/education/news/'};
   const endpoint=endpoints[modalType];
   if(!endpoint){showToast('Invalid type','error');btn.innerHTML=original;btn.disabled=false;return}
   fetch(endpoint,{method:'POST',headers:{'X-CSRFToken':getCSRFToken()},body:fd}).then(r=>r.json()).then(d=>{
