@@ -1,4 +1,4 @@
-{% load static %}<!doctype html>
+{% load static og_tags %}<!doctype html>
 <html lang="en-ZA">
 <head>
 <meta charset="utf-8">
@@ -6,22 +6,23 @@
 <meta name="theme-color" content="#1F6F5C">
 <title>{{ page_title|default:"About OppoGlobe" }} | OppoGlobe</title>
 <meta name="description" content="{{ page_description|default:'Discover the people, purpose and services behind OppoGlobe: properties, jobs, education, car wash, maintenance and neighbourhood connections in South Africa.' }}">
-<link rel="icon" type="image/png" sizes="192x192" href="{% static 'hiring/icons/icon-192.png' %}">
-<link rel="apple-touch-icon" href="{% static 'hiring/icons/icon-192.png' %}">
+<link rel="icon" type="image/png" sizes="192x192" href="{% og_static 'hiring/icons/icon-192.png' %}">
+<link rel="apple-touch-icon" href="{% og_static 'hiring/icons/icon-192.png' %}">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 {% include 'partials/brand_head.html' %}
 {# Same early theme read as the Profile page: runs before paint, no flash #}
 <script id="og-early-theme">(function(){try{var v=localStorage.getItem('og_home_appearance_choice')||'light';var dark=v==='dark'||(v==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-og-theme',dark?'dark':'light');}catch(e){}})();</script>
 <style>
-/* ===== TOKENS — identical to Profile ===== */
+/* ===== TOKENS (identical to Profile) ===== */
 :root{
   --ink:#16241F;--ink-soft:#5B6660;--ink-faint:#8B958F;
   --paper:#F6F7F5;--surface:#FFFFFF;--line:#E4E7E2;--line-soft:#EEF0ED;
   --jade:#1F6F5C;--jade-deep:#154F41;--jade-wash:#E7F1EC;
   --coral:#FF6B4A;--gold:#E8A93B;--gold-wash:#FBF0DA;--danger:#D64545;
   --hero-a:#1F6F5C;--hero-b:#154F41;
+  --wa:#25D366;--wa-deep:#199C4A;
   --radius-xs:8px;--radius-sm:12px;--radius-md:16px;--radius-lg:22px;--radius-pill:999px;
   --shadow-sm:0 1px 3px rgba(22,36,31,.06),0 1px 2px rgba(22,36,31,.04);
   --shadow-lg:0 20px 48px rgba(22,36,31,.14);
@@ -36,14 +37,14 @@ html[data-og-theme="dark"]{
   --hero-a:#1d5e4e;--hero-b:#123a30;color-scheme:dark;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:hidden}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:hidden;scroll-padding-top:calc(var(--header-h) + 12px)}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.6;padding-top:var(--header-h);min-height:100vh;overflow-x:hidden}
 a{color:inherit;text-decoration:none}img{max-width:100%;display:block}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
 h1,h2,h3,h4{font-family:var(--font-display);margin:0;letter-spacing:-.01em;line-height:1.18}
 :focus-visible{outline:2.5px solid var(--jade);outline-offset:2px;border-radius:6px}
 .hidden{display:none!important}
 
-/* ===== HEADER (solid, like Profile) ===== */
+/* ===== HEADER ===== */
 .header-area{position:fixed;inset:0 0 auto 0;height:var(--header-h);background:var(--surface);border-bottom:1px solid var(--line);z-index:3000;display:flex;align-items:center}
 .header-inner{width:100%;max-width:1400px;margin:0 auto;padding:0 clamp(10px,3vw,24px);display:flex;align-items:center;gap:14px}
 .brand{display:flex;align-items:center;gap:9px;flex-shrink:0}
@@ -66,47 +67,157 @@ h1,h2,h3,h4{font-family:var(--font-display);margin:0;letter-spacing:-.01em;line-
 @media(min-width:960px){.rail{display:block;position:sticky;top:calc(var(--header-h) + 16px);align-self:start}}
 .main{min-width:0}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-sm)}
-.card-pad{padding:clamp(16px,3vw,24px)}
+.card-pad{padding:clamp(18px,3.4vw,30px)}
 .card-title{font-family:var(--font-display);font-weight:600;font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:9px}
 .card-title i{color:var(--coral);font-size:14px}
 .quick-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:var(--radius-sm);background:var(--paper);color:var(--ink);font-weight:500;font-size:13.5px;margin-bottom:6px;transition:transform .15s}
 .quick-btn:hover{transform:translateX(2px)}.quick-btn i{width:18px;text-align:center;color:var(--jade)}
 .quick-btn[aria-current="page"]{background:var(--jade);color:#fff}.quick-btn[aria-current="page"] i{color:#fff}
-.stack{display:flex;flex-direction:column;gap:14px}
+.stack{display:flex;flex-direction:column;gap:16px}
 
 /* ===== SHARED PIECES ===== */
-.eyebrow{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--jade-deep);display:flex;align-items:center;gap:8px}
-.hero{background:linear-gradient(135deg,var(--hero-a),var(--hero-b));color:#fff;border-radius:var(--radius-md);padding:clamp(22px,5vw,44px);box-shadow:var(--shadow-sm)}
-.hero .eyebrow{color:#f3d58f}.hero h1{font-size:clamp(28px,5vw,46px);margin:10px 0}
-.hero p{max-width:640px;font-size:14px;line-height:1.8;color:#e3f1e9;margin:0}
-.btn-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:var(--radius-pill);border:1.5px solid transparent;font-weight:600;font-size:13px;transition:transform .15s,opacity .15s}
+.eyebrow{font-size:12.5px;font-weight:700;color:var(--jade-deep);display:flex;align-items:center;gap:8px}
+.btn-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:var(--radius-pill);border:1.5px solid transparent;font-weight:600;font-size:13px;transition:transform .15s,background .15s,opacity .15s}
 .btn-pill:active{transform:scale(.97)}
-.btn-white{background:#fff;color:#154F41}.btn-jade{background:var(--jade);color:#fff}.btn-jade:hover{background:var(--jade-deep)}
+.btn-white{background:#fff;color:#154F41}.btn-white:hover{background:#f1f7f3}
+.btn-jade{background:var(--jade);color:#fff}.btn-jade:hover{background:var(--jade-deep)}
 html[data-og-theme="dark"] .btn-jade:hover{background:#2a8a73}
 .btn-outline{background:transparent;border-color:var(--line);color:var(--ink-soft)}.btn-outline:hover{border-color:var(--jade);color:var(--jade-deep)}
-.btn-ghost{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.4)}
+.btn-ghost{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)}.btn-ghost:hover{background:rgba(255,255,255,.24)}
+.btn-wa{background:var(--wa);color:#0b2415}.btn-wa:hover{background:var(--wa-deep);color:#fff}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.section-title{font-size:clamp(22px,3vw,28px);margin:6px 0 8px}
-.muted{color:var(--ink-soft);font-size:13.5px;line-height:1.8}
+.section-title{font-size:clamp(23px,3.2vw,32px);margin:6px 0 10px;max-width:24ch}
+.section-title.wide{max-width:none}
+.muted{color:var(--ink-soft);font-size:14px;line-height:1.8;max-width:68ch}
 .grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:900px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.g2,.g3{grid-template-columns:1fr}}
 .tile{background:var(--paper);border-left:3px solid var(--jade);border-radius:var(--radius-sm);padding:14px 16px}
 .tile i{color:var(--jade);font-size:18px;margin-bottom:8px;display:block}
-.tile strong{display:block;font-size:14px;margin-bottom:4px}.tile p{margin:0;font-size:12.5px;color:var(--ink-soft)}
-.chip{font-size:11px;font-weight:700;padding:4px 11px;border-radius:var(--radius-pill);background:var(--jade-wash);color:var(--jade-deep)}
+.tile strong{display:block;font-size:14px;margin-bottom:4px}.tile p{margin:0;font-size:12.5px;color:var(--ink-soft);line-height:1.7}
+.chip{font-size:11.5px;font-weight:700;padding:4px 11px;border-radius:var(--radius-pill);background:var(--jade-wash);color:var(--jade-deep);display:inline-block}
 details.faq{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-sm);padding:0 16px;margin-bottom:8px}
 details.faq summary{cursor:pointer;padding:14px 0;font-weight:700;font-size:13.5px;list-style:none;display:flex;justify-content:space-between;gap:12px}
 details.faq summary::-webkit-details-marker{display:none}
 details.faq summary:after{content:'+';color:var(--jade);font-size:20px;line-height:1}details.faq[open] summary:after{content:'−'}
 details.faq p{margin:0 0 14px;font-size:13px;color:var(--ink-soft);line-height:1.8}
-.card a:not(.btn-pill):not(.quick-btn){color:var(--jade-deep);text-decoration:underline;text-underline-offset:3px}
-.field label{display:block;font-size:11.5px;font-weight:700;color:var(--ink-soft);margin-bottom:6px}
-.field input,.field select,.field textarea{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:var(--radius-xs);font-size:13.5px;background:var(--surface)}
-.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--jade)}
+.card a:not(.btn-pill):not(.quick-btn):not(.chip){color:var(--jade-deep);text-decoration:underline;text-underline-offset:3px}
 .admin-note{background:var(--gold-wash);border-radius:var(--radius-sm);padding:12px 14px;font-size:12.5px}
 
-/* ===== FOOTER + BOTTOM NAV (solid, no blur) ===== */
+/* ===== PHOTO FRAME: if an image is missing the frame stays and shows an icon (no broken-image glyph) ===== */
+.ph{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--jade-wash),var(--line-soft))}
+.ph::before{content:"\f03e";font-family:"Font Awesome 6 Free";font-weight:900;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--jade);opacity:.45}
+.ph::before{z-index:1}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;z-index:2}
+.ph.is-missing img{display:none}
+/* Carousel: show the WHOLE photo (no crop, no stretch) over a soft blurred copy of itself */
+.carousel-slide .ph::after{content:"";position:absolute;inset:-24px;background:var(--bg) center/cover no-repeat;filter:blur(26px) brightness(.72);z-index:0}
+.carousel-slide .ph img{object-fit:contain;object-position:center center}
+
+/* ===== HERO: the opening of the story ===== */
+.story-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--hero-a),var(--hero-b));color:#fff;border-radius:var(--radius-md);padding:clamp(24px,5vw,52px);box-shadow:var(--shadow-sm);display:grid;gap:clamp(24px,4vw,40px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.story-hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center}}
+.story-hero .eyebrow{color:#f3d58f}
+.story-hero h1{font-size:clamp(32px,5.6vw,58px);margin:12px 0 14px;line-height:1.08}
+.story-hero .lede{max-width:52ch;font-size:15px;line-height:1.8;color:#e3f1e9;margin:0}
+.polaroids{position:relative;min-height:300px;display:flex;align-items:center;justify-content:center}
+@media(min-width:860px){.polaroids{min-height:380px}}
+.polaroid{margin:0;background:#fdfcf8;padding:10px 10px 12px;border-radius:4px;box-shadow:0 14px 34px rgba(0,0,0,.32);color:#2b3a33;width:min(240px,62%);transform:rotate(var(--r,-3deg))}
+.polaroid .ph{aspect-ratio:4/5}
+.polaroid figcaption{font-family:var(--font-display);font-style:italic;font-size:13px;padding:9px 2px 0;line-height:1.3}
+.polaroids .polaroid:nth-child(1){--r:-5deg;position:relative;left:-6%;z-index:1}
+.polaroids .polaroid:nth-child(2){--r:4deg;position:relative;margin-left:-14%;margin-top:56px;z-index:2}
+@keyframes drop{from{opacity:0;transform:translateY(-26px) rotate(calc(var(--r) - 5deg))}to{opacity:1;transform:translateY(0) rotate(var(--r))}}
+.polaroids .polaroid{animation:drop .7s cubic-bezier(.2,.8,.3,1) both}
+.polaroids .polaroid:nth-child(2){animation-delay:.18s}
+
+/* ===== CHAPTERS ===== */
+.chapters{display:grid;gap:clamp(34px,6vw,64px);margin-top:26px;position:relative}
+.chapter{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:center}
+@media(min-width:780px){
+  .chapter{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,56px)}
+  .chapter:nth-child(even) .chapter-media{order:2}
+}
+.chapter-media{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.chapter-media .polaroid{width:min(300px,100%);--r:-2deg}
+.chapter:nth-child(even) .chapter-media .polaroid{--r:2.5deg}
+.chapter-media.pair .polaroid{width:min(210px,46%)}
+.chapter-media.pair .polaroid:nth-child(2){--r:3deg;margin-top:26px}
+.chapter-no{font-family:var(--font-display);font-weight:600;font-size:14px;color:var(--coral);display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.chapter-no:after{content:"";height:1.5px;width:44px;background:var(--coral);opacity:.5}
+.chapter h3{font-size:clamp(22px,2.8vw,30px);margin-bottom:10px;max-width:22ch}
+.chapter p{margin:0 0 10px;font-size:14.5px;line-height:1.85;color:var(--ink-soft);max-width:60ch}
+.chapter p strong{color:var(--ink)}
+.chapter-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chapter-chips a.chip{padding:7px 13px;font-size:12.5px;text-decoration:none;transition:background .15s,color .15s}
+.chapter-chips a.chip:hover{background:var(--jade);color:#fff}
+.chapter-chips a.chip i{margin-right:6px}
+
+/* ===== PULL QUOTE ===== */
+.pullquote{background:var(--gold-wash);border-radius:var(--radius-md);padding:clamp(26px,5vw,52px);position:relative;overflow:hidden}
+.pullquote:before{content:"\201C";position:absolute;top:-34px;left:16px;font-family:var(--font-display);font-size:190px;line-height:1;color:var(--gold);opacity:.35;pointer-events:none}
+.pullquote blockquote{margin:0;position:relative;font-family:var(--font-display);font-weight:500;font-size:clamp(21px,3.4vw,34px);line-height:1.35;max-width:30ch;color:var(--ink)}
+.pullquote cite{display:block;margin-top:16px;font-style:normal;font-size:13px;font-weight:600;color:var(--ink-soft)}
+
+/* ===== FOUNDER ===== */
+.founder-box{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+@media(min-width:720px){.founder-box{grid-template-columns:210px minmax(0,1fr);gap:28px}}
+.founder-side{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.founder-avatar{width:160px;height:160px;border-radius:var(--radius-md);border:2px solid var(--line)}
+.founder-name{font-family:var(--font-display);font-size:17px;font-weight:700}
+.founder-role{font-size:12px;color:var(--ink-soft);margin-top:-4px}
+.founder-side .btn-pill{width:100%}
+
+/* ===== GALLERY CAROUSEL ===== */
+.carousel{position:relative;margin-top:16px;border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+.carousel-viewport{position:relative;overflow:hidden;touch-action:pan-y}
+.carousel-track{display:flex;transition:transform .5s cubic-bezier(.3,.7,.2,1);will-change:transform}
+.carousel-slide{min-width:100%;position:relative}
+.carousel-slide .ph{height:clamp(300px,62vw,560px)}
+.carousel-slide .ph::before{font-size:54px}
+.carousel-caption{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:48px clamp(16px,3vw,28px) clamp(14px,2.4vw,22px);background:linear-gradient(to top,rgba(10,22,17,.88),rgba(10,22,17,0));color:#fff;display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+.carousel-caption strong{display:block;font-family:var(--font-display);font-size:clamp(18px,2.6vw,26px);font-weight:600;margin-bottom:3px;line-height:1.2}
+.carousel-caption span.cap{font-size:13px;color:#dbe8e0;max-width:52ch;display:block;line-height:1.55}
+.carousel-caption .count{flex-shrink:0;font-size:12px;font-weight:700;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);padding:4px 11px;border-radius:var(--radius-pill)}
+.carousel-btn{position:absolute;top:calc(50% - 20px);transform:translateY(-50%);width:42px;height:42px;border-radius:var(--radius-pill);border:1px solid rgba(255,255,255,.35);background:rgba(22,36,31,.66);color:#fff;display:flex;align-items:center;justify-content:center;z-index:3;transition:background .15s}
+.carousel-btn:hover{background:rgba(22,36,31,.92)}
+.carousel-btn.prev{left:12px}.carousel-btn.next{right:12px}
+.carousel-bar{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--surface);border-top:1px solid var(--line-soft)}
+.carousel-play{flex-shrink:0;width:36px;height:36px;border-radius:var(--radius-pill);border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);display:flex;align-items:center;justify-content:center;font-size:12px}
+.carousel-play:hover{border-color:var(--jade);color:var(--jade-deep)}
+.carousel-thumbs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;padding:2px;flex:1}
+.carousel-thumb{flex:0 0 auto;width:62px;height:46px;border-radius:8px;border:2px solid transparent;padding:0;overflow:hidden;opacity:.6;transition:opacity .15s,border-color .15s;background:var(--jade-wash)}
+.carousel-thumb img{width:100%;height:100%;object-fit:cover}
+.carousel-thumb:hover{opacity:.9}
+.carousel-thumb[aria-selected="true"]{opacity:1;border-color:var(--jade)}
+.carousel-progress{height:3px;background:var(--line-soft)}
+.carousel-progress i{display:block;height:100%;width:0;background:var(--coral)}
+.carousel.playing .carousel-progress i{animation:prog var(--dur,6500ms) linear forwards}
+@keyframes prog{from{width:0}to{width:100%}}
+
+/* ===== PAYMENT BAND ===== */
+.pay-band{background:linear-gradient(135deg,var(--hero-a),var(--hero-b));color:#fff;border-radius:var(--radius-md);padding:clamp(22px,4vw,38px);box-shadow:var(--shadow-sm)}
+.pay-band .eyebrow{color:#f3d58f}
+.pay-band h2{font-size:clamp(24px,3.5vw,34px);margin:10px 0}
+.pay-band p{max-width:640px;font-size:14px;line-height:1.8;color:#e3f1e9;margin:0}
+.pay-band .chip{background:rgba(255,255,255,.16);color:#fff}
+
+/* ===== FLOATING WHATSAPP WIDGET ===== */
+.wa-widget{position:fixed;right:18px;bottom:20px;z-index:2500;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+@media(max-width:959px){.wa-widget{right:14px;bottom:calc(var(--bottom-nav-h) + 18px + var(--safe-b))}}
+.wa-panel{width:min(310px,calc(100vw - 28px));background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-lg);overflow:hidden}
+.wa-panel-head{background:linear-gradient(135deg,#199C4A,#127337);color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wa-panel-head strong{display:block;font-size:13.5px}
+.wa-panel-head span{display:block;font-size:11px;opacity:.9}
+.wa-close{background:transparent;border:0;color:#fff;font-size:18px;padding:4px 8px;line-height:1}
+.wa-panel-body{padding:12px 14px}
+.wa-bubble{background:var(--paper);border:1px solid var(--line-soft);border-radius:var(--radius-sm);padding:10px 12px;font-size:12.5px;color:var(--ink-soft);margin-bottom:10px}
+.wa-launch{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:10px 14px;border-radius:var(--radius-pill);background:var(--wa);color:#0b2415;font-weight:700;font-size:13px;transition:background .15s}
+.wa-launch:hover{background:var(--wa-deep);color:#fff}
+.wa-fab{width:54px;height:54px;border-radius:var(--radius-pill);border:0;background:var(--wa);color:#fff;box-shadow:var(--shadow-lg);display:flex;align-items:center;justify-content:center;font-size:26px;transition:transform .15s,background .15s}
+.wa-fab:hover{transform:scale(1.04);background:var(--wa-deep)}
+
+/* ===== FOOTER + BOTTOM NAV ===== */
 .footer{border-top:1px solid var(--line);background:var(--surface)}
 .footer-inner{max-width:1200px;margin:0 auto;padding:28px 20px;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:24px}
 .footer p{font-size:12px;color:var(--ink-soft);max-width:320px}.footer h4{font-size:14px;margin-bottom:10px}
@@ -120,7 +231,7 @@ details.faq p{margin:0 0 14px;font-size:13px;color:var(--ink-soft);line-height:1
   .bn-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:100%;color:var(--ink-faint);font-size:9.5px;font-weight:600;border-radius:14px;padding:6px 2px}
   .bn-item i{font-size:18px}.bn-item:hover,.bn-item[aria-current="page"]{background:var(--jade-wash);color:var(--jade-deep)}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 
 {# Same appearance assets Profile loads #}
@@ -149,65 +260,253 @@ details.faq p{margin:0 0 14px;font-size:13px;color:var(--ink-soft);line-height:1
     <a class="quick-btn" href="/help/"><i class="fas fa-life-ring"></i>Help centre</a>
     <a class="quick-btn" href="/contact/"><i class="fas fa-envelope"></i>Contact</a>
   </div></aside>
-  <main class="main stack" id="main-content">
-<section class="hero"><div class="eyebrow"><i class="fas fa-globe-africa"></i> About OppoGlobe · South Africa</div>
-<h1>{{ page_title|default:"A neighbourhood of possibilities." }}</h1>
-<p>{{ page_description|default:"A place to discover homes, find work, pursue education, request everyday services and connect with people in your community. Different needs. One connected experience." }}</p>
-<div class="actions"><a class="btn-pill btn-white" href="#explore">Explore what we do <i class="fas fa-arrow-down"></i></a><a class="btn-pill btn-ghost" href="#purpose">Our purpose</a></div></section>
 
+  <main class="main stack" id="main-content">
+
+<!-- ============ OPENING ============ -->
+<section class="story-hero">
+  <div>
+    <div class="eyebrow"><i class="fas fa-globe-africa"></i> About OppoGlobe, South Africa</div>
+    <h1>{{ page_title|default:"Opportunity starts with showing up." }}</h1>
+    <p class="lede">{{ page_description|default:"OppoGlobe didn’t begin on a screen. It began in school halls, offices and conversations with friends and colleagues. Today it’s one place to find a home, a job, a bursary or a helping hand near you." }}</p>
+    <div class="actions">
+      <a class="btn-pill btn-white" href="#chapters">Read the story <i class="fas fa-arrow-down"></i></a>
+      <a class="btn-pill btn-ghost" href="#gallery">See the photos</a>
+    </div>
+  </div>
+  <div class="polaroids" aria-hidden="false">
+    <figure class="polaroid">
+      <div class="ph"><img src="{% og_static 'oppoglobe/about/pict5.jpg' %}" alt="Real people and moments behind the OppoGlobe story" loading="eager"></div>
+      <figcaption>The people behind it</figcaption>
+    </figure>
+    <figure class="polaroid">
+      <div class="ph"><img src="{% og_static 'oppoglobe/about/pict6.jpg' %}" alt="Carrying lessons from schools and companies into OppoGlobe" loading="eager"></div>
+      <figcaption>Connections first</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ THE STORY, IN CHAPTERS ============ -->
+<section class="card card-pad" id="chapters">
+  <div class="eyebrow"><i class="fas fa-feather-pointed"></i> Founder story</div>
+  <h2 class="section-title wide">On the ground with schools, companies, colleagues &amp; friends.</h2>
+
+  <div class="chapters">
+    <article class="chapter">
+      <div class="chapter-media">
+        <figure class="polaroid"><div class="ph"><img src="{% og_static 'oppoglobe/about/pict1.jpg' %}" alt="Akani during a school visit" loading="lazy"></div><figcaption>Out on campus</figcaption></figure>
+      </div>
+      <div>
+        <div class="chapter-no">Chapter 1</div>
+        <h3>It started with school visits.</h3>
+        <p>Before there was a platform, there were classrooms, corridors and long conversations with learners and educators. <strong>Akani Ivin Miyeni</strong> spent time on campuses, listening to what young people were looking for and where they got stuck.</p>
+        <p>Most of the time, the answer was simple: they didn’t know where to look.</p>
+      </div>
+    </article>
+
+    <article class="chapter">
+      <div class="chapter-media pair">
+        <figure class="polaroid"><div class="ph"><img src="{% og_static 'oppoglobe/about/pict3.jpg' %}" alt="Working with different schools" loading="lazy"></div><figcaption>With schools</figcaption></figure>
+        <figure class="polaroid"><div class="ph"><img src="{% og_static 'oppoglobe/about/pict4.jpg' %}" alt="Working with different companies" loading="lazy"></div><figcaption>With companies</figcaption></figure>
+      </div>
+      <div>
+        <div class="chapter-no">Chapter 2</div>
+        <h3>Then came the schools and companies.</h3>
+        <p>Working directly with different schools and different companies showed both sides of the gap. Schools had learners ready for the next step. Companies had work, services and spaces to offer.</p>
+        <p>What was missing was a simple way for the two to meet.</p>
+      </div>
+    </article>
+
+    <article class="chapter">
+      <div class="chapter-media">
+        <figure class="polaroid"><div class="ph"><img src="{% og_static 'oppoglobe/about/pict2.jpg' %}" alt="Akani with colleagues and friends" loading="lazy"></div><figcaption>Friends &amp; teammates</figcaption></figure>
+      </div>
+      <div>
+        <div class="chapter-no">Chapter 3</div>
+        <h3>It was built alongside friends and colleagues.</h3>
+        <p>OppoGlobe grew through shared effort: teammates and friends testing ideas, sharing feedback and showing up again the next day. That’s why it’s designed around real people, not just listings.</p>
+      </div>
+    </article>
+
+    <article class="chapter">
+      <div>
+        <div class="chapter-no">Chapter 4</div>
+        <h3>Now it’s one place to start.</h3>
+        <p>Homes, jobs, education paths, everyday services and neighbourhood conversations, all in one connected experience. Pick the one that matches what you need today.</p>
+        <div class="chapter-chips">
+          <a class="chip" href="/?og_tab=properties"><i class="fas fa-house"></i>Properties</a>
+          <a class="chip" href="/?og_tab=jobs"><i class="fas fa-briefcase"></i>Jobs</a>
+          <a class="chip" href="/?og_tab=education"><i class="fas fa-graduation-cap"></i>Education</a>
+          <a class="chip" href="/?og_tab=maintenance"><i class="fas fa-screwdriver-wrench"></i>Maintenance</a>
+          <a class="chip" href="/carwash/"><i class="fas fa-car-side"></i>Car wash</a>
+          <a class="chip" href="/?og_tab=feed"><i class="fas fa-users"></i>Community</a>
+        </div>
+      </div>
+      <div class="chapter-media">
+        <div class="tile" style="max-width:340px"><i class="fas fa-handshake-angle"></i><strong>Discover, connect, move forward.</strong><p>Find what’s relevant, ask questions before you decide, then take a practical next step.</p></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ PULL QUOTE ============ -->
+<section class="pullquote" aria-label="Founder quote">
+  <blockquote>OppoGlobe grew out of real conversations: visiting schools, showing up with friends and colleagues, and working directly with schools and companies.</blockquote>
+  <cite>Akani Ivin Miyeni, Founder</cite>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section class="card card-pad" id="gallery">
+  <div class="eyebrow"><i class="fas fa-images"></i> Photo journal</div>
+  <h2 class="section-title">Moments from the road.</h2>
+  <p class="muted">School visits, work with schools and companies, and the crew building alongside. Swipe, use the arrows, or tap a thumbnail.</p>
+
+  <div class="carousel playing" id="ogCarousel" role="region" aria-roledescription="carousel" aria-label="Founder, team, school and company photos">
+    <button type="button" class="carousel-btn prev" id="prevSlide" aria-label="Previous photo"><i class="fas fa-chevron-left"></i></button>
+    <button type="button" class="carousel-btn next" id="nextSlide" aria-label="Next photo"><i class="fas fa-chevron-right"></i></button>
+
+    <div class="carousel-viewport" id="carouselViewport" tabindex="0" aria-live="polite">
+      <div class="carousel-track" id="carouselTrack">
+        <div class="carousel-slide" role="group" aria-roledescription="slide">
+          <div class="ph"><img src="{% og_static 'oppoglobe/about/pict1.jpg' %}" alt="Akani during a school visit" loading="lazy"></div>
+          <div class="carousel-caption"><div><strong>School visits</strong><span class="cap">Out visiting schools and connecting directly on campus.</span></div><span class="count"></span></div>
+        </div>
+        <div class="carousel-slide" role="group" aria-roledescription="slide">
+          <div class="ph"><img src="{% og_static 'oppoglobe/about/pict2.jpg' %}" alt="Akani with colleagues and friends" loading="lazy"></div>
+          <div class="carousel-caption"><div><strong>Colleagues &amp; friends</strong><span class="cap">Working and growing alongside friends and teammates.</span></div><span class="count"></span></div>
+        </div>
+        <div class="carousel-slide" role="group" aria-roledescription="slide">
+          <div class="ph"><img src="{% og_static 'oppoglobe/about/pict3.jpg' %}" alt="Working with different schools" loading="lazy"></div>
+          <div class="carousel-caption"><div><strong>Working with schools</strong><span class="cap">Collaborating with different schools and educational spaces.</span></div><span class="count"></span></div>
+        </div>
+        <div class="carousel-slide" role="group" aria-roledescription="slide">
+          <div class="ph"><img src="{% og_static 'oppoglobe/about/pict4.jpg' %}" alt="Working with different companies" loading="lazy"></div>
+          <div class="carousel-caption"><div><strong>Working with companies</strong><span class="cap">Partnering and collaborating with different companies and teams.</span></div><span class="count"></span></div>
+        </div>
+        <div class="carousel-slide" role="group" aria-roledescription="slide">
+          <div class="ph"><img src="{% og_static 'oppoglobe/about/pict5.jpg' %}" alt="Moments with colleagues, friends and partners" loading="lazy"></div>
+          <div class="carousel-caption"><div><strong>A shared journey</strong><span class="cap">Real people and moments behind the OppoGlobe story.</span></div><span class="count"></span></div>
+        </div>
+        <div class="carousel-slide" role="group" aria-roledescription="slide">
+          <div class="ph"><img src="{% og_static 'oppoglobe/about/pict6.jpg' %}" alt="More moments from school and company work" loading="lazy"></div>
+          <div class="carousel-caption"><div><strong>Building connections</strong><span class="cap">Carrying lessons from schools, companies and community forward.</span></div><span class="count"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="carousel-progress" aria-hidden="true"><i id="carouselProgress"></i></div>
+    <div class="carousel-bar">
+      <button type="button" class="carousel-play" id="carouselPlay" aria-label="Pause slideshow"><i class="fas fa-pause"></i></button>
+      <div class="carousel-thumbs" id="carouselThumbs" role="tablist" aria-label="Choose photo"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MEET THE FOUNDER ============ -->
+<section class="card card-pad" id="founder">
+  <div class="eyebrow"><i class="far fa-circle-user"></i> Meet the founder</div>
+  <h2 class="section-title">Say hello to Akani.</h2>
+  <div class="founder-box" style="margin-top:14px">
+    <div class="founder-side">
+      <div class="ph founder-avatar"><img src="{% og_static 'oppoglobe/about/pict1.jpg' %}" alt="Akani Ivin Miyeni, Founder of OppoGlobe" loading="lazy"></div>
+      <div class="founder-name">Akani Ivin Miyeni</div>
+      <div class="founder-role">Founder, OppoGlobe</div>
+      <a class="btn-pill btn-wa" href="https://wa.me/27671425751?text=Hi%20Akani%2C%20I%20visited%20the%20OppoGlobe%20About%20page." target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i> 067 142 5751</a>
+      <a class="btn-pill btn-jade" href="https://web.facebook.com/akani.cavun.35" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook"></i> Facebook</a>
+    </div>
+    <div>
+      <p class="muted">I’m <strong style="color:var(--ink)">Akani Ivin Miyeni</strong>. Much of what shaped <strong style="color:var(--ink)">OppoGlobe</strong> happened outside a screen: visiting schools, spending time with learners and educators, teaming up with colleagues and friends, and collaborating with different schools and companies.</p>
+      <p class="muted">Those experiences showed how much value comes from connecting real people with real opportunities, whether that’s exploring properties, finding jobs or education paths, booking local services like car wash and maintenance, or staying connected in the community.</p>
+      <p class="muted">Have a question, an idea or a school or company you’d like to work with? Message me directly.</p>
+      <div class="actions" style="margin-top:12px">
+        <a class="btn-pill btn-wa" href="https://wa.me/27671425751?text=Hi%20Akani%2C%20I%20would%20like%20to%20connect%20regarding%20OppoGlobe." target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i> Message on WhatsApp</a>
+        <a class="btn-pill btn-outline" href="https://web.facebook.com/akani.cavun.35" target="_blank" rel="noopener noreferrer">@akani.cavun.35 <i class="fas fa-arrow-up-right-from-square"></i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PURPOSE ============ -->
 <section class="card card-pad" id="purpose"><div class="eyebrow"><i class="far fa-compass"></i> Why we exist</div>
 <h2 class="section-title">Opportunity should feel closer to home.</h2>
 <p class="muted">Finding a place to live, applying for a job or bursary, and arranging practical help often means switching between different services. OppoGlobe brings these into one place, with a focus on the communities and people behind them.</p>
 <p class="muted"><strong style="color:var(--ink)">Our mission</strong> is to make everyday opportunities easier to discover and navigate, while helping people and businesses connect through useful listings, community experiences and direct communication. Availability, eligibility, service quality and transaction terms depend on the individual listing or provider.</p>
-<div class="grid g3" style="margin-top:8px">
+<div class="grid g3" style="margin-top:12px">
 <div class="tile"><i class="fas fa-magnifying-glass-location"></i><strong>Discover</strong><p>Find relevant opportunities and services in one connected space.</p></div>
 <div class="tile"><i class="far fa-comments"></i><strong>Connect</strong><p>Ask questions and clarify details before making decisions.</p></div>
 <div class="tile"><i class="fas fa-handshake-angle"></i><strong>Move forward</strong><p>Use listings and tools to take practical next steps.</p></div></div></section>
 
-<section class="card card-pad" id="explore"><div class="eyebrow"><i class="fas fa-layer-group"></i> What you'll find here</div>
+<!-- ============ WHAT YOU'LL FIND ============ -->
+<section class="card card-pad" id="explore"><div class="eyebrow"><i class="fas fa-layer-group"></i> What you’ll find here</div>
 <h2 class="section-title">Real needs. Different journeys.</h2>
 <div class="grid g3" style="margin-top:12px">
-<div class="tile"><i class="fas fa-house"></i><strong>Properties</strong><p>Homes and spaces for sale, rental or booking. Review details and contact owners about availability.</p><p style="margin-top:10px"><a class="chip" href="/?og_tab=properties" style="text-decoration:none">Explore →</a></p></div>
-<div class="tile"><i class="fas fa-graduation-cap"></i><strong>Education</strong><p>Bursaries, schools, universities and study resources. Check requirements and closing dates.</p><p style="margin-top:10px"><a class="chip" href="/?og_tab=education" style="text-decoration:none">Explore →</a></p></div>
-<div class="tile"><i class="fas fa-briefcase"></i><strong>Jobs</strong><p>Browse roles and follow application instructions. Confirm the employer and any requested documents.</p><p style="margin-top:10px"><a class="chip" href="/?og_tab=jobs" style="text-decoration:none">Explore →</a></p></div>
-<div class="tile"><i class="fas fa-car-side"></i><strong>Car wash</strong><p>Compare providers and request a wash where supported. Confirm location, price and arrangements first.</p><p style="margin-top:10px"><a class="chip" href="/carwash/" style="text-decoration:none">Explore →</a></p></div>
-<div class="tile"><i class="fas fa-screwdriver-wrench"></i><strong>Maintenance</strong><p>Describe repair needs and connect locally. Agree scope, timing and price before work begins.</p><p style="margin-top:10px"><a class="chip" href="/?og_tab=maintenance" style="text-decoration:none">Explore →</a></p></div>
-<div class="tile"><i class="fas fa-users"></i><strong>Community &amp; reels</strong><p>Neighbourhood posts and short videos. Treat user content as user-generated and verify important claims.</p><p style="margin-top:10px"><a class="chip" href="/?og_tab=feed" style="text-decoration:none">Explore →</a></p></div></div></section>
+<div class="tile"><i class="fas fa-house"></i><strong>Properties</strong><p>Homes and spaces for sale, rental or booking. Review details and contact owners about availability.</p><p style="margin-top:10px"><a class="chip" href="/?og_tab=properties">Explore</a></p></div>
+<div class="tile"><i class="fas fa-graduation-cap"></i><strong>Education</strong><p>Bursaries, schools, universities and study resources. Check requirements and closing dates.</p><p style="margin-top:10px"><a class="chip" href="/?og_tab=education">Explore</a></p></div>
+<div class="tile"><i class="fas fa-briefcase"></i><strong>Jobs</strong><p>Browse roles and follow application instructions. Confirm the employer and any requested documents.</p><p style="margin-top:10px"><a class="chip" href="/?og_tab=jobs">Explore</a></p></div>
+<div class="tile"><i class="fas fa-car-side"></i><strong>Car wash</strong><p>Compare providers and request a wash where supported. Confirm location, price and arrangements first.</p><p style="margin-top:10px"><a class="chip" href="/carwash/">Explore</a></p></div>
+<div class="tile"><i class="fas fa-screwdriver-wrench"></i><strong>Maintenance</strong><p>Describe repair needs and connect locally. Agree scope, timing and price before work begins.</p><p style="margin-top:10px"><a class="chip" href="/?og_tab=maintenance">Explore</a></p></div>
+<div class="tile"><i class="fas fa-users"></i><strong>Community &amp; reels</strong><p>Neighbourhood posts and short videos. Treat user content as user-generated and verify important claims.</p><p style="margin-top:10px"><a class="chip" href="/?og_tab=feed">Explore</a></p></div></div></section>
 
+<!-- ============ HOW IT WORKS ============ -->
 <section class="card card-pad" id="how-it-works"><div class="eyebrow"><i class="fas fa-route"></i> A practical guide</div>
 <h2 class="section-title">From discovery to a decision.</h2>
 <div class="grid g2" style="margin-top:12px">
 <div class="tile"><strong>For people exploring</strong><p>Choose the area that matches your goal, read the full listing including eligibility, price and conditions, use messaging to clarify details, and keep records of conversations and payments.</p></div>
 <div class="tile"><strong>For businesses and contributors</strong><p>Describe offers accurately, use clear current images, respond respectfully to enquiries, and avoid misleading claims, unauthorised copied material or unnecessary requests for sensitive information.</p></div></div></section>
 
+<!-- ============ SAFETY ============ -->
 <section class="card card-pad" id="safety"><div class="eyebrow"><i class="fas fa-shield-halved"></i> Trust &amp; transparency</div>
-<h2 class="section-title">Know what you're agreeing to.</h2>
+<h2 class="section-title">Know what you’re agreeing to.</h2>
 <p class="muted">Listings and community posts may come from third parties. Being visible on OppoGlobe does not automatically mean a provider, employer or property is verified.</p>
-<div class="grid g2">
-<div class="tile"><strong>Before you pay or share details</strong><p>Confirm who you're dealing with. For properties, verify location, authority to list and written terms. For jobs and bursaries, check official requirements and beware upfront fees. For services, agree price, timing and cancellation.</p></div>
-<div class="tile"><strong>Privacy and responsible use</strong><p>Share only what's needed. Avoid posting ID numbers or banking details publicly. See the <a href="/privacy/">Privacy Policy</a> and <a href="/terms/">Terms of Service</a>, and contact support about suspicious activity.</p></div></div></section>
+<div class="grid g2" style="margin-top:12px">
+<div class="tile"><strong>Before you pay or share details</strong><p>Confirm who you’re dealing with. For properties, verify location, authority to list and written terms. For jobs and bursaries, check official requirements and beware upfront fees. For services, agree price, timing and cancellation.</p></div>
+<div class="tile"><strong>Privacy and responsible use</strong><p>Share only what’s needed. Avoid posting ID numbers or banking details publicly. See the <a href="/privacy/">Privacy Policy</a> and <a href="/terms/">Terms of Service</a>, and contact support about suspicious activity.</p></div></div></section>
 
-<section class="hero" aria-labelledby="pay"><div class="eyebrow"><i class="fas fa-lock"></i> Payment information</div>
-<h2 id="pay" style="font-size:clamp(24px,3.5vw,34px);margin:10px 0">Clear checkout information matters.</h2>
-<p>Where card checkout is enabled, OppoGlobe can direct customers to a Yoco-powered payment flow. Enter card details only in the provider's secure checkout, never in messages. Cash may be available for some services. Always check the amount, method, cancellation terms and confirmation before paying.</p>
-<div class="actions"><span class="chip" style="background:rgba(255,255,255,.16);color:#fff"><i class="fas fa-credit-card"></i> Yoco</span><span class="chip" style="background:rgba(255,255,255,.16);color:#fff">Visa</span><span class="chip" style="background:rgba(255,255,255,.16);color:#fff">Mastercard</span></div></section>
+<!-- ============ PAYMENT ============ -->
+<section class="pay-band" aria-labelledby="pay"><div class="eyebrow"><i class="fas fa-lock"></i> Payment information</div>
+<h2 id="pay">Clear checkout information matters.</h2>
+<p>Where card checkout is enabled, OppoGlobe can direct customers to a Yoco-powered payment flow. Enter card details only in the provider’s secure checkout, never in messages. Cash may be available for some services. Always check the amount, method, cancellation terms and confirmation before paying.</p>
+<div class="actions"><span class="chip"><i class="fas fa-credit-card"></i> Yoco</span><span class="chip">Visa</span><span class="chip">Mastercard</span></div></section>
 
+<!-- ============ FAQ ============ -->
 <section class="card card-pad" id="questions"><div class="eyebrow"><i class="far fa-circle-question"></i> Frequently asked</div>
 <h2 class="section-title">Good questions deserve clear answers.</h2>
+<div style="margin-top:12px">
 <details class="faq"><summary>What is OppoGlobe?</summary><p>A South African platform bringing together property discovery, jobs, education information, community content and selected local services.</p></details>
-<details class="faq"><summary>Does OppoGlobe own the properties shown?</summary><p>No. Listings may be created by third-party owners or representatives. Appearing on the platform doesn't establish ownership or guarantee availability. Confirm details directly.</p></details>
+<details class="faq"><summary>Does OppoGlobe own the properties shown?</summary><p>No. Listings may be created by third-party owners or representatives. Appearing on the platform doesn’t establish ownership or guarantee availability. Confirm details directly.</p></details>
 <details class="faq"><summary>Are jobs and bursaries guaranteed?</summary><p>No. Employers and institutions decide eligibility, decisions and closing dates. Verify with the official organisation.</p></details>
 <details class="faq"><summary>How do payments work?</summary><p>It depends on the service and checkout configuration. Where enabled, card payments may use Yoco; some services may offer cash. Check the instructions shown for your transaction.</p></details>
 <details class="faq"><summary>How can I report suspicious content?</summary><p>Use reporting features where offered, or the contact page. Include listing or post details, but never passwords or banking information.</p></details>
-<details class="faq"><summary>How can a business participate?</summary><p>Explore the account and listing options on the platform. Accurate descriptions, pricing and responsive communication help people choose well.</p></details></section>
+<details class="faq"><summary>How can a business participate?</summary><p>Explore the account and listing options on the platform. Accurate descriptions, pricing and responsive communication help people choose well.</p></details>
+</div></section>
 
 {% if page.content %}<section class="card card-pad"><div class="eyebrow">More about OppoGlobe</div><div class="muted" style="margin-top:10px">{{ page.content|safe }}</div></section>{% endif %}
 
-<section class="card card-pad" style="text-align:center"><div class="eyebrow" style="justify-content:center">Keep exploring</div><h2 class="section-title">There's more happening around you.</h2>
-<p class="muted">Discover opportunities, services and community activity, or get in touch with a question.</p>
-<div class="actions" style="justify-content:center"><a class="btn-pill btn-jade" href="/">Go to OppoGlobe <i class="fas fa-arrow-right"></i></a><a class="btn-pill btn-outline" href="/contact/">Contact us</a></div></section>
+<!-- ============ CLOSING ============ -->
+<section class="card card-pad" style="text-align:center"><div class="eyebrow" style="justify-content:center">Keep exploring</div><h2 class="section-title" style="margin-left:auto;margin-right:auto">There’s more happening around you.</h2>
+<p class="muted" style="margin:0 auto">Discover opportunities, services and community activity, or get in touch with a question.</p>
+<div class="actions" style="justify-content:center">
+  <a class="btn-pill btn-jade" href="/">Go to OppoGlobe <i class="fas fa-arrow-right"></i></a>
+  <a class="btn-pill btn-outline" href="https://web.facebook.com/akani.cavun.35" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook"></i> @akani.cavun.35</a>
+  <a class="btn-pill btn-outline" href="/contact/">Contact us</a>
+</div></section>
 {% if user.is_superuser %}<div class="admin-note"><i class="fas fa-user-shield"></i> Administrator view: manage the About page in the <a href="/admin/">Django admin</a>.</div>{% endif %}
 </main>
+</div>
+
+<!-- FLOATING WHATSAPP WIDGET -->
+<div class="wa-widget" id="waWidget">
+  <div class="wa-panel hidden" id="waPanel" role="dialog" aria-label="Chat on WhatsApp">
+    <div class="wa-panel-head">
+      <div><strong>OppoGlobe · Akani</strong><span>WhatsApp · 067 142 5751</span></div>
+      <button type="button" class="wa-close" id="waClose" aria-label="Close WhatsApp chat box">&times;</button>
+    </div>
+    <div class="wa-panel-body">
+      <div class="wa-bubble">Hey! Have a question about OppoGlobe, school visits, or collaborations? Start a chat on WhatsApp.</div>
+      <a class="wa-launch" href="https://wa.me/27671425751?text=Hi%20Akani%2C%20I%20found%20you%20via%20OppoGlobe." target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i> Chat on WhatsApp</a>
+    </div>
+  </div>
+  <button type="button" class="wa-fab" id="waToggle" aria-expanded="false" aria-controls="waPanel" aria-label="Open WhatsApp chat"><i class="fab fa-whatsapp"></i></button>
 </div>
 
 <footer class="footer"><div class="footer-inner">
@@ -226,22 +525,135 @@ details.faq p{margin:0 0 14px;font-size:13px;color:var(--ink-soft);line-height:1
 
 <script>
 (function(){
+  /* ---------- Menu ---------- */
   var b=document.getElementById('menuBtn'),n=document.getElementById('topNav');
   function close(){n.classList.remove('open');b.setAttribute('aria-expanded','false')}
   b.addEventListener('click',function(){b.setAttribute('aria-expanded',String(n.classList.toggle('open')))});
   document.addEventListener('click',function(e){if(!n.contains(e.target)&&!b.contains(e.target))close()});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){close();closeWa();}});
   var p=location.pathname.replace(/\/+$/,'')||'/';
   document.querySelectorAll('.top-nav a,.quick-btn,.bn-item').forEach(function(a){
     var u=new URL(a.href,location.origin);if((u.pathname.replace(/\/+$/,'')||'/')===p&&!u.search&&p!=='/')a.setAttribute('aria-current','page');
   });
-  /* Stay in sync with the Profile page's choice (same key, same logic) */
+
+  /* ---------- Theme sync with Profile ---------- */
   var KEY='og_home_appearance_choice',mq=matchMedia('(prefers-color-scheme: dark)');
   function apply(){var v='light';try{v=localStorage.getItem(KEY)||'light'}catch(e){}
     var dark=v==='dark'||(v==='system'&&mq.matches);document.documentElement.setAttribute('data-og-theme',dark?'dark':'light')}
   window.addEventListener('storage',function(e){if(e.key===KEY)apply()});
   window.addEventListener('pageshow',apply);
   if(mq.addEventListener)mq.addEventListener('change',apply);
+
+  /* ---------- Missing-image safety net: keep the frame, show the icon ---------- */
+  function markMissing(img){var f=img.closest('.ph');if(f)f.classList.add('is-missing');}
+  document.addEventListener('error',function(e){if(e.target&&e.target.tagName==='IMG')markMissing(e.target);},true);
+  document.querySelectorAll('.ph img').forEach(function(img){if(img.complete&&img.naturalWidth===0&&img.getAttribute('src'))markMissing(img);});
+
+  /* ---------- Gallery carousel ---------- */
+  var root=document.getElementById('ogCarousel');
+  var track=document.getElementById('carouselTrack');
+  var viewport=document.getElementById('carouselViewport');
+  var thumbsWrap=document.getElementById('carouselThumbs');
+  var prevBtn=document.getElementById('prevSlide');
+  var nextBtn=document.getElementById('nextSlide');
+  var playBtn=document.getElementById('carouselPlay');
+  var prog=document.getElementById('carouselProgress');
+  if(root&&track&&viewport&&thumbsWrap){
+    var slides=Array.prototype.slice.call(track.children);
+    var DUR=6500,idx=0,timer=null,userPaused=false,inView=false;
+    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduce)userPaused=true;
+    root.style.setProperty('--dur',DUR+'ms');
+
+    var thumbs=slides.map(function(slide,i){
+      var count=slide.querySelector('.count');if(count)count.textContent=(i+1)+' / '+slides.length;
+      var src=slide.querySelector('img').getAttribute('src');
+      slide.querySelector('.ph').style.setProperty('--bg','url("'+src+'")');
+      var t=document.createElement('button');
+      t.type='button';t.className='carousel-thumb';t.setAttribute('role','tab');
+      t.setAttribute('aria-label','Show photo '+(i+1));
+      var im=document.createElement('img');im.src=src;im.alt='';im.loading='lazy';
+      im.addEventListener('error',function(){im.style.display='none';});
+      t.appendChild(im);
+      t.addEventListener('click',function(){goTo(i,true);});
+      thumbsWrap.appendChild(t);return t;
+    });
+
+    function restartProgress(){
+      prog.style.animation='none';void prog.offsetWidth;prog.style.animation='';
+    }
+    function setPlaying(on){
+      root.classList.toggle('playing',on);
+      playBtn.innerHTML=on?'<i class="fas fa-pause"></i>':'<i class="fas fa-play"></i>';
+      playBtn.setAttribute('aria-label',on?'Pause slideshow':'Play slideshow');
+    }
+    function schedule(){
+      clearTimeout(timer);
+      var should=!userPaused&&inView&&!document.hidden;
+      setPlaying(should);
+      if(should){restartProgress();timer=setTimeout(function(){goTo(idx+1);},DUR);}
+    }
+    function goTo(i,manual){
+      idx=(i+slides.length)%slides.length;
+      track.style.transform='translateX(-'+(idx*100)+'%)';
+      slides.forEach(function(s,si){s.setAttribute('aria-hidden',si===idx?'false':'true');});
+      thumbs.forEach(function(t,ti){
+        var on=ti===idx;t.setAttribute('aria-selected',on?'true':'false');
+        if(on&&thumbsWrap.scrollTo){var left=t.offsetLeft-(thumbsWrap.clientWidth-t.offsetWidth)/2;thumbsWrap.scrollTo({left:left,behavior:'smooth'});}
+      });
+      schedule();
+    }
+    prevBtn.addEventListener('click',function(){goTo(idx-1,true);});
+    nextBtn.addEventListener('click',function(){goTo(idx+1,true);});
+    playBtn.addEventListener('click',function(){userPaused=!userPaused;schedule();});
+
+    /* keyboard */
+    viewport.addEventListener('keydown',function(e){
+      if(e.key==='ArrowLeft'){e.preventDefault();goTo(idx-1,true);}
+      if(e.key==='ArrowRight'){e.preventDefault();goTo(idx+1,true);}
+    });
+
+    /* swipe */
+    var sx=null,sy=null;
+    viewport.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;},{passive:true});
+    viewport.addEventListener('touchend',function(e){
+      if(sx===null)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;
+      if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3)goTo(idx+(dx<0?1:-1),true);
+    },{passive:true});
+
+    /* pause on hover / focus, only run while visible */
+    var hover=false;
+    function hold(){clearTimeout(timer);setPlaying(false);}
+    root.addEventListener('mouseenter',function(){hover=true;hold();});
+    root.addEventListener('mouseleave',function(){hover=false;schedule();});
+    root.addEventListener('focusin',hold);
+    root.addEventListener('focusout',function(){if(!hover)schedule();});
+    document.addEventListener('visibilitychange',schedule);
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(es){inView=es[0].isIntersecting;schedule();},{threshold:.35}).observe(root);
+    }else{inView=true;}
+
+    goTo(0);
+  }
+
+  /* ---------- WhatsApp widget ---------- */
+  var waToggle=document.getElementById('waToggle');
+  var waPanel=document.getElementById('waPanel');
+  var waClose=document.getElementById('waClose');
+  function closeWa(){
+    if(waPanel&&waToggle){waPanel.classList.add('hidden');waToggle.setAttribute('aria-expanded','false');}
+  }
+  if(waToggle&&waPanel){
+    waToggle.addEventListener('click',function(e){
+      e.stopPropagation();
+      if(!waPanel.classList.contains('hidden')){closeWa();}
+      else{waPanel.classList.remove('hidden');waToggle.setAttribute('aria-expanded','true');}
+    });
+    if(waClose){waClose.addEventListener('click',closeWa);}
+    document.addEventListener('click',function(e){
+      if(!waPanel.contains(e.target)&&!waToggle.contains(e.target))closeWa();
+    });
+  }
 })();
 </script>
 
