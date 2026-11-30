@@ -1304,7 +1304,7 @@ LOGGING = {
 
 
 
-GS_BUCKET_NAME = os.environ.get('GS_BUCKET_NAME', 'tolleya-storage')
+GS_BUCKET_NAME = os.environ.get('GS_BUCKET_NAME', 'oppoglobe-storage')
 
 
 
