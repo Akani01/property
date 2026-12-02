@@ -4,7 +4,7 @@ import json
 
 from pathlib import Path
 
-
+import base64
 
 from dotenv import load_dotenv
 
@@ -13,10 +13,6 @@ import dj_database_url
 from decouple import config
 
 from google.oauth2 import service_account
-
-
-
-
 
 # ============================================================
 
@@ -1308,84 +1304,52 @@ GS_BUCKET_NAME = os.environ.get('GS_BUCKET_NAME', 'oppoglobe-storage')
 
 
 
-
-
 def get_google_credentials():
+    """Load Google Cloud credentials from environment or local file."""
 
-    """Load Google Cloud credentials from Railway or local environment."""
+    credentials_json = os.environ.get('GS_CREDENTIALS_JSON', '').strip()
 
-
-
-    if 'GS_CREDENTIALS_JSON' in os.environ:
-
+    # Only parse the JSON if it contains actual content.
+    if credentials_json:
         try:
+            credentials_info = json.loads(credentials_json)
 
-            creds_json = json.loads(os.environ['GS_CREDENTIALS_JSON'])
-
-            return service_account.Credentials.from_service_account_info(creds_json)
-
+            return service_account.Credentials.from_service_account_info(
+                credentials_info
+            )
         except Exception as e:
+            print(f"Invalid GS_CREDENTIALS_JSON: {e}")
 
-            print(f'Error loading GS_CREDENTIALS_JSON: {e}')
+    # Try environment file path.
+    cred_path = os.environ.get(
+        'GOOGLE_APPLICATION_CREDENTIALS', ''
+    ).strip()
 
+    if cred_path and os.path.isfile(cred_path):
+        return service_account.Credentials.from_service_account_file(
+            cred_path
+        )
 
+    # Try alternative file path.
+    cred_path = os.environ.get('GS_CREDENTIALS', '').strip()
 
-    if 'GOOGLE_APPLICATION_CREDENTIALS' in os.environ:
+    if cred_path and os.path.isfile(cred_path):
+        return service_account.Credentials.from_service_account_file(
+            cred_path
+        )
 
-        cred_path = os.environ['GOOGLE_APPLICATION_CREDENTIALS']
+    # Local service account file.
+    local_cred_path = BASE_DIR / 'credentials' / 'service-account-key.json'
 
-        if os.path.exists(cred_path):
-
-            try:
-
-                return service_account.Credentials.from_service_account_file(cred_path)
-
-            except Exception as e:
-
-                print(f'Error loading GOOGLE_APPLICATION_CREDENTIALS: {e}')
-
-
-
-    if 'GS_CREDENTIALS' in os.environ:
-
-        cred_path = os.environ['GS_CREDENTIALS']
-
-        if os.path.exists(cred_path):
-
-            try:
-
-                return service_account.Credentials.from_service_account_file(cred_path)
-
-            except Exception as e:
-
-                print(f'Error loading GS_CREDENTIALS: {e}')
-
-
-
-    local_cred_path = os.path.join(BASE_DIR, 'credentials', 'service-account-key.json')
-
-    if os.path.exists(local_cred_path):
-
-        try:
-
-            return service_account.Credentials.from_service_account_file(local_cred_path)
-
-        except Exception as e:
-
-            print(f'Error loading local credentials: {e}')
-
-
+    if local_cred_path.is_file():
+        return service_account.Credentials.from_service_account_file(
+            str(local_cred_path)
+        )
 
     return None
 
 
-
-
-
 GS_CREDENTIALS = get_google_credentials()
-
-
-
 
 
 # ============================================================
