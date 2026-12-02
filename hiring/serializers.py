@@ -610,6 +610,11 @@ class BusinessSignupSerializer(serializers.Serializer):
 class BusinessProfileSerializer(serializers.ModelSerializer):
     """Serializer for Business Profile with full details"""
     
+    website = serializers.URLField(
+        required=False,
+        allow_null=True,
+        allow_blank=True
+    )
     user = serializers.StringRelatedField(read_only=True)
     user_id = serializers.IntegerField(source='user.id', read_only=True)
     username = serializers.CharField(source='user.username', read_only=True)
