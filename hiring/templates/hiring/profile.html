@@ -127,6 +127,7 @@ h1,h2,h3,h4,h5,h6{font-family:var(--font-display); margin:0; letter-spacing:-.01
 .hc-fill{height:100%; background:#fff; border-radius:99px; transition:width .4s var(--ease);}
 .btn-pill{padding:9px 18px; border-radius:var(--radius-pill); border:none; font-weight:600; font-size:13px; cursor:pointer; transition:transform .15s, opacity .15s;}
 .btn-pill:active{transform:scale(.97);}
+.btn-pill:disabled{opacity:.65; cursor:not-allowed;}
 .btn-white{background:#fff; color:var(--jade-deep);}
 .btn-white:hover{opacity:.92;}
 .btn-jade{background:var(--jade); color:#fff;}
@@ -206,8 +207,7 @@ h1,h2,h3,h4,h5,h6{font-family:var(--font-display); margin:0; letter-spacing:-.01
 .ad-stats-mini i{color:var(--plum); margin-right:3px;}
 
 /* ============================================================
-   MODALS — the fix: fluid header/body/footer, responsive
-   form-grid, mobile near-fullscreen sizing everywhere
+   MODALS
    ============================================================ */
 .modal-veil{position:fixed; inset:0; background:rgba(22,36,31,.45); display:none; align-items:center; justify-content:center; z-index:4000; padding:16px; backdrop-filter:blur(3px);}
 .modal-veil.show{display:flex;}
@@ -218,11 +218,8 @@ h1,h2,h3,h4,h5,h6{font-family:var(--font-display); margin:0; letter-spacing:-.01
 .modal-box-body{flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:20px; background:var(--paper);}
 .modal-box-foot{padding:12px 20px; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; flex-shrink:0; background:var(--surface);}
 .x-close{background:none; border:none; font-size:20px; color:var(--ink-faint); cursor:pointer; line-height:1; flex-shrink:0;}
-/* The <form> wraps modal-box-body + modal-box-foot but is a plain block by
-   default, so as a flex child of .modal-box it grows past the fixed height
-   instead of sharing it — that's what was pushing the footer/submit button
-   out of view (clipped by .modal-box's overflow:hidden). Making the form
-   itself a flex column, matching its parent, fixes it everywhere at once. */
+/* The <form> wraps modal-box-body + modal-box-foot; make it a flex column so
+   the footer/submit button is never pushed out of view. */
 .modal-box form{display:flex; flex-direction:column; flex:1; min-height:0;}
 
 .form-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 16px;}
@@ -232,6 +229,7 @@ h1,h2,h3,h4,h5,h6{font-family:var(--font-display); margin:0; letter-spacing:-.01
 .field input, .field select, .field textarea{width:100%; padding:9px 12px; border:1px solid var(--line); border-radius:var(--radius-xs); font-size:13.5px; background:var(--surface); font-family:inherit; color:var(--ink);}
 .field input:focus, .field select:focus, .field textarea:focus{outline:none; border-color:var(--jade);}
 .field textarea{resize:vertical; min-height:70px;}
+.field-hint{font-size:11px; color:var(--ink-faint); margin-top:5px;}
 .field-check{display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--ink-soft);}
 .field-check input{width:16px; height:16px; accent-color:var(--jade);}
 .field-color{height:40px; padding:3px !important;}
@@ -304,12 +302,12 @@ html[data-theme="dark"] .bottom-nav,body[data-theme="dark"] .bottom-nav,html[dat
   <div class="header-inner">
     <a href="/" class="brand"><span class="brand-mark">O</span><span class="brand-word">OppoGlobe</span></a>
     <ul class="nav-icons">
-      <li><a href="/" class="icon-btn"><i class="fas fa-house"></i></a></li>
+      <li><a href="/" class="icon-btn" aria-label="Home"><i class="fas fa-house"></i></a></li>
       <li><span class="role-chip" id="headerRoleChip"><i class="fas fa-user me-1"></i>You</span></li>
-      <li><a href="/messaging/" class="icon-btn"><i class="fas fa-comment-dots"></i><span class="ping-badge" id="messageBadge">0</span></a></li>
-      <li><a href="{% url 'alerts_page' %}" class="icon-btn"><i class="fas fa-bell"></i><span class="ping-badge" id="notificationBadge">0</span></a></li>
+      <li><a href="/messaging/" class="icon-btn" aria-label="Messages"><i class="fas fa-comment-dots"></i><span class="ping-badge" id="messageBadge">0</span></a></li>
+      <li><a href="{% url 'alerts_page' %}" class="icon-btn" aria-label="Alerts"><i class="fas fa-bell"></i><span class="ping-badge" id="notificationBadge">0</span></a></li>
       <li class="rel">
-        <button class="avatar-btn" onclick="toggleDropdown('profileMenu')">{{ user.username|first|upper }}<span class="status-dot"></span></button>
+        <button class="avatar-btn" aria-label="Account menu" onclick="toggleDropdown('profileMenu')">{{ user.username|first|upper }}<span class="status-dot"></span></button>
         <div class="dropdown-panel" id="profileMenu">
           <a href="/profile/"><i class="fas fa-user"></i> Profile</a>
           <a href="/applications/"><i class="fas fa-file-lines"></i> Applications</a>
@@ -542,7 +540,7 @@ html[data-theme="dark"] .bottom-nav,body[data-theme="dark"] .bottom-nav,html[dat
         <div class="form-grid">
           <div class="field"><label>Qualification *</label><input type="text" name="qualification" required placeholder="e.g. Bachelor of Science"></div>
           <div class="field"><label>Institution *</label><input type="text" name="institution" required></div>
-          <div class="field"><label>Completion year *</label><input type="number" name="completion_year" min="1900" max="2030" required></div>
+          <div class="field"><label>Completion year *</label><input type="number" name="completion_year" min="1900" max="2035" required></div>
           <div class="field"><label>Major subject</label><input type="text" name="major_subject" placeholder="e.g. Computer Science"></div>
         </div>
       </div>
@@ -561,7 +559,7 @@ html[data-theme="dark"] .bottom-nav,body[data-theme="dark"] .bottom-nav,html[dat
             <select name="document_type" required><option value="">Select type</option><option value="cv">CV / Resume</option><option value="cover_letter">Cover letter</option><option value="certificate">Certificate</option><option value="transcript">Transcript</option><option value="id">ID document</option><option value="other">Other</option></select>
           </div>
           <div class="field wide"><label>File</label><input type="file" name="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required>
-            <div style="font-size:11px; color:var(--ink-faint); margin-top:5px;">PDF, DOC, DOCX, JPG, JPEG, PNG (max 5MB)</div>
+            <div class="field-hint">PDF, DOC, DOCX, JPG, JPEG, PNG (max 5MB)</div>
           </div>
         </div>
       </div>
@@ -585,9 +583,9 @@ html[data-theme="dark"] .bottom-nav,body[data-theme="dark"] .bottom-nav,html[dat
           <div class="field"><label>Date of birth</label><input type="date" name="birth_date" id="birthDateInput"></div>
           <div class="field"><label>Location</label><input type="text" name="current_home_location" id="locationInput"></div>
           <div class="field wide" style="display:flex; gap:20px; flex-wrap:wrap;">
-            <div class="field-check"><input type="checkbox" id="driversLicenseInput"><label style="margin:0;">Driver's license</label></div>
-            <div class="field-check"><input type="checkbox" id="ownTransportInput"><label style="margin:0;">Own transport</label></div>
-            <div class="field-check"><input type="checkbox" id="relocateInput"><label style="margin:0;">Willing to relocate</label></div>
+            <div class="field-check"><input type="checkbox" id="driversLicenseInput"><label for="driversLicenseInput" style="margin:0;">Driver's license</label></div>
+            <div class="field-check"><input type="checkbox" id="ownTransportInput"><label for="ownTransportInput" style="margin:0;">Own transport</label></div>
+            <div class="field-check"><input type="checkbox" id="relocateInput"><label for="relocateInput" style="margin:0;">Willing to relocate</label></div>
           </div>
           <div class="field"><label>Preferred job</label><input type="text" name="preferred_job_title" id="preferredJobInput"></div>
           <div class="field"><label>Availability</label><input type="text" name="availability" id="availabilityInput" placeholder="e.g. Immediate"></div>
@@ -623,7 +621,7 @@ html[data-theme="dark"] .bottom-nav,body[data-theme="dark"] .bottom-nav,html[dat
 <div class="modal-veil" id="businessProfileModal">
   <div class="modal-box wide">
     <div class="modal-box-head"><h5>Edit business profile</h5><button class="x-close" onclick="closeModal('businessProfileModal')">&times;</button></div>
-    <form id="businessProfileForm" enctype="multipart/form-data">
+    <form id="businessProfileForm" enctype="multipart/form-data" novalidate>
       <div class="modal-box-body">
         <div class="form-grid">
           <div class="field"><label>Company name *</label><input type="text" name="company_name" id="companyNameInput" required></div>
@@ -631,7 +629,12 @@ html[data-theme="dark"] .bottom-nav,body[data-theme="dark"] .bottom-nav,html[dat
           <div class="field wide"><label>Description</label><textarea name="company_description" id="companyDescriptionInput" rows="3"></textarea></div>
           <div class="field"><label>Industry</label><select name="industry" id="industryInput"><option value="">Select</option></select></div>
           <div class="field"><label>Company size</label><select name="company_size" id="companySizeInput"><option value="">Select</option></select></div>
-          <div class="field"><label>Website</label><input type="url" name="website" id="websiteInput" placeholder="https://"></div>
+          <div class="field">
+            <label>Website</label>
+            <!-- FIX: type="text" (not "url") so the browser doesn't reject "example.com". https:// is added automatically. -->
+            <input type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" data-url name="website" id="websiteInput" placeholder="www.example.com">
+            <div class="field-hint">You don't need to type https://</div>
+          </div>
           <div class="field"><label>Logo</label><input type="file" name="company_logo" id="companyLogoInput" accept="image/*"></div>
           <div class="field wide" id="companyLogoPreview"></div>
           <div class="field"><label>Address</label><input type="text" name="address" id="addressInput"></div>
@@ -639,8 +642,8 @@ html[data-theme="dark"] .bottom-nav,body[data-theme="dark"] .bottom-nav,html[dat
           <div class="field"><label>Country</label><input type="text" name="country" id="countryInput"></div>
           <div class="field"><label>Postal code</label><input type="text" name="postal_code" id="postalCodeInput"></div>
           <div class="field wide" style="display:flex; gap:20px; flex-wrap:wrap;">
-            <div class="field-check"><input type="checkbox" id="notificationsInput"><label style="margin:0;">Applicant notifications</label></div>
-            <div class="field-check"><input type="checkbox" id="newsletterInput"><label style="margin:0;">Newsletter</label></div>
+            <div class="field-check"><input type="checkbox" id="notificationsInput"><label for="notificationsInput" style="margin:0;">Applicant notifications</label></div>
+            <div class="field-check"><input type="checkbox" id="newsletterInput"><label for="newsletterInput" style="margin:0;">Newsletter</label></div>
           </div>
         </div>
       </div>
@@ -652,7 +655,7 @@ html[data-theme="dark"] .bottom-nav,body[data-theme="dark"] .bottom-nav,html[dat
 <div class="modal-veil" id="eduUploadModal">
   <div class="modal-box wide">
     <div class="modal-box-head"><h5 id="eduUploadTitle">Add education content</h5><button class="x-close" onclick="closeModal('eduUploadModal')">&times;</button></div>
-    <form id="eduUploadForm" enctype="multipart/form-data">
+    <form id="eduUploadForm" enctype="multipart/form-data" novalidate>
       <div class="modal-box-body"><div class="form-grid" id="eduUploadFields"></div></div>
       <div class="modal-box-foot"><button type="button" class="btn-pill btn-outline" onclick="closeModal('eduUploadModal')">Cancel</button><button type="submit" class="btn-pill btn-jade" id="eduUploadSubmitBtn"><i class="fas fa-upload me-1"></i>Upload</button></div>
     </form>
@@ -662,19 +665,19 @@ html[data-theme="dark"] .bottom-nav,body[data-theme="dark"] .bottom-nav,html[dat
 <div class="modal-veil" id="adCreateModal">
   <div class="modal-box wide">
     <div class="modal-box-head"><h5>Create ad campaign</h5><button class="x-close" onclick="closeModal('adCreateModal')">&times;</button></div>
-    <form id="adCreateForm" enctype="multipart/form-data">
+    <form id="adCreateForm" enctype="multipart/form-data" novalidate>
       <div class="modal-box-body">
         <div class="form-grid">
           <div class="field"><label>Ad title *</label><input type="text" name="title" required></div>
           <div class="field"><label>Ad type</label><select name="ad_type"><option value="promotion">Promotion</option><option value="property">Property</option><option value="service">Service</option><option value="event">Event</option><option value="brand">Brand awareness</option><option value="other">Other</option></select></div>
           <div class="field wide"><label>Description</label><textarea name="description" rows="2"></textarea></div>
           <div class="field"><label>Image</label><input type="file" name="image" accept="image/*"></div>
-          <div class="field"><label>Image URL</label><input type="url" name="image_url" placeholder="https://"></div>
+          <div class="field"><label>Image URL</label><input type="text" inputmode="url" autocapitalize="off" spellcheck="false" data-url name="image_url" placeholder="www.example.com/image.jpg"></div>
           <div class="field"><label>Price</label><input type="number" name="price" step="0.01"></div>
           <div class="field"><label>Display price</label><input type="text" name="display_price" placeholder="e.g. From R500,000"></div>
           <div class="field"><label>Currency</label><select name="price_currency"><option value="ZAR">ZAR</option><option value="USD">USD</option><option value="EUR">EUR</option></select></div>
           <div class="field"><label>CTA text</label><input type="text" name="cta_text" value="Learn more"></div>
-          <div class="field"><label>CTA link</label><input type="url" name="cta_link" placeholder="https://"></div>
+          <div class="field"><label>CTA link</label><input type="text" inputmode="url" autocapitalize="off" spellcheck="false" data-url name="cta_link" placeholder="www.example.com"></div>
           <div class="field"><label>Button color</label><input type="color" class="field-color" name="cta_button_color" value="#8a2be2"></div>
           <div class="field"><label>Text color</label><input type="color" class="field-color" name="cta_button_text_color" value="#ffffff"></div>
           <div class="field"><label>Placement</label><select name="position"><option value="feed">Feed</option><option value="sidebar">Sidebar</option><option value="top">Top banner</option><option value="bottom">Bottom banner</option><option value="popup">Popup</option><option value="both">Both</option></select></div>
@@ -691,8 +694,8 @@ html[data-theme="dark"] .bottom-nav,body[data-theme="dark"] .bottom-nav,html[dat
           <div class="field"><label>Target property types</label><input type="text" name="target_property_types" placeholder="e.g. Apartment, House"></div>
           <div class="field"><label>Link to property</label><select name="property" id="adPropertySelect"><option value="">None</option></select></div>
           <div class="field wide" style="display:flex; gap:20px; flex-wrap:wrap;">
-            <div class="field-check"><input type="checkbox" name="is_featured" id="adIsFeatured"><label style="margin:0;">Featured ad</label></div>
-            <div class="field-check"><input type="checkbox" name="is_active" id="adIsActive" checked><label style="margin:0;">Active</label></div>
+            <div class="field-check"><input type="checkbox" name="is_featured" id="adIsFeatured"><label for="adIsFeatured" style="margin:0;">Featured ad</label></div>
+            <div class="field-check"><input type="checkbox" name="is_active" id="adIsActive" checked><label for="adIsActive" style="margin:0;">Active</label></div>
           </div>
         </div>
       </div>
@@ -722,20 +725,73 @@ const currentUserId = parseInt(document.body.dataset.userId || '0');
 const currentUsername = document.body.dataset.username || '';
 function getCSRFToken(){
   const cookies = document.cookie.split(';');
-  for (let c of cookies){ const [name, value] = c.trim().split('='); if (name === 'csrftoken') return decodeURIComponent(value); }
+  for (let c of cookies){ const [name, ...rest] = c.trim().split('='); if (name === 'csrftoken') return decodeURIComponent(rest.join('=')); }
   return null;
 }
-function escapeHtml(str){ if (!str) return ''; const div = document.createElement('div'); div.textContent = String(str); return div.innerHTML; }
+function escapeHtml(str){ if (str === null || str === undefined || str === '') return ''; const div = document.createElement('div'); div.textContent = String(str); return div.innerHTML; }
+
 const TOAST_COLORS = { success:'#1F6F5C', error:'#D64545', info:'#2E8BC0', warning:'#E8A93B' };
 const TOAST_ICONS = { success:'fa-circle-check', error:'fa-circle-exclamation', info:'fa-circle-info', warning:'fa-triangle-exclamation' };
 function showToast(message, type='success'){
   const stack = document.getElementById('toastStack'); if (!stack) return;
   const el = document.createElement('div'); el.className = 'toast-item'; el.style.background = TOAST_COLORS[type] || TOAST_COLORS.info;
-  el.innerHTML = `<i class="fas ${TOAST_ICONS[type]||TOAST_ICONS.info}"></i><span>${escapeHtml(message)}</span><button onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>`;
-  stack.appendChild(el); setTimeout(()=>el.remove(), 4500);
+  el.innerHTML = `<i class="fas ${TOAST_ICONS[type]||TOAST_ICONS.info}"></i><span>${escapeHtml(message)}</span><button aria-label="Dismiss" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>`;
+  stack.appendChild(el); setTimeout(()=>el.remove(), type==='error' ? 7000 : 4500);
 }
+
+/* ---------- URL helpers (FIX) ---------- */
+// Adds https:// when the user typed "example.com" or "www.example.com".
+function normalizeUrl(value){
+  let v = (value || '').trim();
+  if (!v) return '';
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) return v;      // already has a scheme
+  if (/^(javascript|data|vbscript):/i.test(v)) return v;  // leave dangerous schemes alone; the server will reject them
+  return 'https://' + v.replace(/^\/+/, '');
+}
+// Only allow http(s) links in href attributes (prevents javascript: links).
+function safeHref(url){ return /^https?:\/\//i.test(url || '') ? url : '#'; }
+// Normalise every <input data-url> inside a form (used before submit).
+function normalizeUrlInputs(form){
+  form.querySelectorAll('input[data-url]').forEach(inp=>{ inp.value = normalizeUrl(inp.value); });
+}
+// Tidy up as soon as the user leaves a URL field (works for dynamically-created fields too).
+document.addEventListener('focusout', e=>{
+  if (e.target && e.target.matches && e.target.matches('input[data-url]')) e.target.value = normalizeUrl(e.target.value);
+});
+
+/* ---------- Request / error helpers (FIX) ---------- */
+// Turns DRF-style or custom error payloads into one readable sentence.
+function extractError(d, fallback='Something went wrong. Please try again.'){
+  if (!d) return fallback;
+  if (typeof d === 'string') return d;
+  const src = d.errors || d.error || d.message || d.detail || d;
+  if (typeof src === 'string') return src;
+  if (Array.isArray(src)) return src.map(String).join(' ');
+  if (typeof src === 'object'){
+    const out = [];
+    Object.keys(src).forEach(k=>{
+      if (k === 'success') return;
+      let v = src[k];
+      if (Array.isArray(v)) v = v.join(' ');
+      else if (v && typeof v === 'object') v = Object.values(v).join(' ');
+      const label = k.replace(/_/g,' ').replace(/^\w/, c=>c.toUpperCase());
+      out.push((k === 'non_field_errors' || k === 'detail') ? v : `${label}: ${v}`);
+    });
+    return out.join(' · ') || fallback;
+  }
+  return fallback;
+}
+// fetch wrapper that never throws on non-JSON/500 responses.
+async function apiRequest(url, options){
+  const res = await fetch(url, options);
+  let data = null;
+  try { data = await res.json(); } catch(_) {}
+  const ok = res.ok && !(data && data.success === false);
+  return { ok, status: res.status, data };
+}
+
 function openModal(id){ document.getElementById(id)?.classList.add('show'); document.body.style.overflow='hidden'; }
-function closeModal(id){ document.getElementById(id)?.classList.remove('show'); document.body.style.overflow=''; }
+function closeModal(id){ document.getElementById(id)?.classList.remove('show'); if (!document.querySelector('.modal-veil.show')) document.body.style.overflow=''; }
 document.querySelectorAll('.modal-veil').forEach(v=>v.addEventListener('click', e=>{ if (e.target===v) closeModal(v.id); }));
 document.addEventListener('keydown', e=>{ if (e.key==='Escape') document.querySelectorAll('.modal-veil.show').forEach(v=>closeModal(v.id)); });
 
@@ -848,22 +904,22 @@ function displayPersonalInfo(profile){
 function displaySkills(skills){
   const c = document.getElementById('skillsContent');
   if (!skills?.length){ c.innerHTML = `<div class="empty-state"><i class="fas fa-gears"></i><h4>No skills yet</h4><p>Add the skills that make you stand out.</p><button class="btn-pill btn-jade" onclick="openModal('skillModal')">Add skill</button></div>`; return; }
-  c.innerHTML = skills.map(s=>`<div class="list-row"><div><div class="lr-title">${escapeHtml(s.skill_name)}</div><div class="lr-sub">${escapeHtml(s.proficiency)}</div></div><div class="lr-actions"><button class="icon-only-btn" onclick="deleteSkill('${s.id}')"><i class="fas fa-trash"></i></button></div></div>`).join('');
+  c.innerHTML = skills.map(s=>`<div class="list-row"><div><div class="lr-title">${escapeHtml(s.skill_name)}</div><div class="lr-sub">${escapeHtml(s.proficiency)}</div></div><div class="lr-actions"><button class="icon-only-btn" aria-label="Delete skill" onclick="deleteSkill('${s.id}')"><i class="fas fa-trash"></i></button></div></div>`).join('');
 }
 function displayEmployment(employment){
   const c = document.getElementById('employmentContent');
   if (!employment?.length){ c.innerHTML = `<div class="empty-state"><i class="fas fa-briefcase"></i><h4>No employment history</h4><p>Add your work experience.</p><button class="btn-pill btn-jade" onclick="openModal('employmentModal')">Add employment</button></div>`; return; }
-  c.innerHTML = employment.map(j=>`<div class="list-row"><div><div class="lr-title">${escapeHtml(j.job_title)}</div><div class="lr-sub">${escapeHtml(j.company)} ${j.location?'· '+escapeHtml(j.location):''} — ${j.start_date?new Date(j.start_date).toLocaleDateString():''} to ${j.currently_working?'Present':(j.end_date?new Date(j.end_date).toLocaleDateString():'')}</div></div><div class="lr-actions"><button class="icon-only-btn" onclick="deleteEmployment('${j.id}')"><i class="fas fa-trash"></i></button></div></div>`).join('');
+  c.innerHTML = employment.map(j=>`<div class="list-row"><div><div class="lr-title">${escapeHtml(j.job_title)}</div><div class="lr-sub">${escapeHtml(j.company)} ${j.location?'· '+escapeHtml(j.location):''} — ${j.start_date?new Date(j.start_date).toLocaleDateString():''} to ${j.currently_working?'Present':(j.end_date?new Date(j.end_date).toLocaleDateString():'')}</div></div><div class="lr-actions"><button class="icon-only-btn" aria-label="Delete employment" onclick="deleteEmployment('${j.id}')"><i class="fas fa-trash"></i></button></div></div>`).join('');
 }
 function displayEducation(education){
   const c = document.getElementById('educationContent');
   if (!education?.length){ c.innerHTML = `<div class="empty-state"><i class="fas fa-graduation-cap"></i><h4>No education added</h4><p>Add your qualifications.</p><button class="btn-pill btn-jade" onclick="openModal('educationModal')">Add education</button></div>`; return; }
-  c.innerHTML = education.map(e=>`<div class="list-row"><div><div class="lr-title">${escapeHtml(e.qualification)}</div><div class="lr-sub">${escapeHtml(e.institution)} ${e.completion_year?'· '+e.completion_year:''} ${e.major_subject?'· '+escapeHtml(e.major_subject):''}</div></div><div class="lr-actions"><button class="icon-only-btn" onclick="deleteEducation('${e.id}')"><i class="fas fa-trash"></i></button></div></div>`).join('');
+  c.innerHTML = education.map(e=>`<div class="list-row"><div><div class="lr-title">${escapeHtml(e.qualification)}</div><div class="lr-sub">${escapeHtml(e.institution)} ${e.completion_year?'· '+escapeHtml(e.completion_year):''} ${e.major_subject?'· '+escapeHtml(e.major_subject):''}</div></div><div class="lr-actions"><button class="icon-only-btn" aria-label="Delete education" onclick="deleteEducation('${e.id}')"><i class="fas fa-trash"></i></button></div></div>`).join('');
 }
 function displayDocuments(documents){
   const c = document.getElementById('documentsContent');
   if (!documents?.length){ c.innerHTML = `<div class="empty-state"><i class="fas fa-file-arrow-up"></i><h4>No documents uploaded</h4><p>Upload your CV and other key documents.</p><button class="btn-pill btn-jade" onclick="openModal('documentModal')">Upload</button></div>`; return; }
-  c.innerHTML = documents.map(d=>`<div class="list-row"><div><div class="lr-title">${escapeHtml(d.file_name)}</div><div class="lr-sub">${escapeHtml(d.document_type)}</div></div><div class="lr-actions"><a class="icon-only-btn dl" href="${d.file}" target="_blank"><i class="fas fa-download"></i></a><button class="icon-only-btn" onclick="deleteDocument('${d.id}')"><i class="fas fa-trash"></i></button></div></div>`).join('');
+  c.innerHTML = documents.map(d=>`<div class="list-row"><div><div class="lr-title">${escapeHtml(d.file_name)}</div><div class="lr-sub">${escapeHtml(d.document_type)}</div></div><div class="lr-actions"><a class="icon-only-btn dl" aria-label="Download" href="${escapeHtml(d.file)}" target="_blank" rel="noopener"><i class="fas fa-download"></i></a><button class="icon-only-btn" aria-label="Delete document" onclick="deleteDocument('${d.id}')"><i class="fas fa-trash"></i></button></div></div>`).join('');
 }
 
 /* ---- Business renderers ---- */
@@ -889,15 +945,19 @@ function displayBusinessProfile(business){
   const c = document.getElementById('businessProfileContent');
   if (!business){ c.innerHTML = `<div class="empty-state"><i class="fas fa-building"></i><h4>No business profile yet</h4><p>Set up your company details.</p><button class="btn-pill btn-jade" onclick="editBusinessProfile()">Set up profile</button></div>`; window._businessCache = null; return; }
   window._businessCache = business;
+  // FIX: serializer returns company_size_display / company_logo_url — support both old and new names.
+  const sizeLabel = business.company_size_display || business.company_size_name || '';
+  const logoSrc = business.company_logo_url || business.company_logo || '';
+  const siteUrl = normalizeUrl(business.website || '');
   c.innerHTML = `
     <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start;">
-      ${business.company_logo ? `<img src="${business.company_logo}" class="company-logo-preview">` : `<div style="width:80px;height:80px;border-radius:var(--radius-sm);background:var(--paper);display:flex;align-items:center;justify-content:center;color:var(--ink-faint);"><i class="fas fa-building fa-2x"></i></div>`}
+      ${logoSrc ? `<img src="${escapeHtml(logoSrc)}" class="company-logo-preview" alt="Company logo">` : `<div style="width:80px;height:80px;border-radius:var(--radius-sm);background:var(--paper);display:flex;align-items:center;justify-content:center;color:var(--ink-faint);"><i class="fas fa-building fa-2x"></i></div>`}
       <div class="info-grid" style="flex:1; min-width:220px;">
         <div class="info-item"><div class="lbl">Company</div><div class="val">${escapeHtml(business.company_name||'Not set')}</div></div>
         <div class="info-item"><div class="lbl">Industry</div><div class="val">${escapeHtml(business.industry_name||'Not set')}</div></div>
-        <div class="info-item"><div class="lbl">Size</div><div class="val">${escapeHtml(business.company_size_name||'Not set')}</div></div>
+        <div class="info-item"><div class="lbl">Size</div><div class="val">${escapeHtml(sizeLabel||'Not set')}</div></div>
         <div class="info-item"><div class="lbl">Phone</div><div class="val">${escapeHtml(business.phone_number||'Not set')}</div></div>
-        <div class="info-item"><div class="lbl">Website</div><div class="val">${business.website?`<a href="${business.website}" target="_blank" style="color:var(--jade-deep);">${escapeHtml(business.website)}</a>`:'Not set'}</div></div>
+        <div class="info-item"><div class="lbl">Website</div><div class="val">${siteUrl?`<a href="${escapeHtml(safeHref(siteUrl))}" target="_blank" rel="noopener noreferrer" style="color:var(--jade-deep);">${escapeHtml(business.website)}</a>`:'Not set'}</div></div>
         <div class="info-item"><div class="lbl">Verified</div><div class="val">${business.is_verified?'Yes':'Pending'}</div></div>
       </div>
     </div>
@@ -906,10 +966,10 @@ function displayBusinessProfile(business){
 }
 
 /* ---- Applicant delete actions ---- */
-function deleteSkill(id){ if (!confirm('Delete this skill?')) return; fetch(`/api/profile/skills/${id}/`, {method:'DELETE', headers:{'X-CSRFToken':getCSRFToken()}}).then(r=>{ if (r.ok){ loadProfileData(); showToast('Deleted','success'); } else showToast('Error','error'); }).catch(()=>showToast('Error','error')); }
-function deleteEmployment(id){ if (!confirm('Delete this employment?')) return; fetch(`/api/profile/employment/${id}/`, {method:'DELETE', headers:{'X-CSRFToken':getCSRFToken()}}).then(r=>{ if (r.ok){ loadProfileData(); showToast('Deleted','success'); } else showToast('Error','error'); }).catch(()=>showToast('Error','error')); }
-function deleteEducation(id){ if (!confirm('Delete this education?')) return; fetch(`/api/profile/education/${id}/`, {method:'DELETE', headers:{'X-CSRFToken':getCSRFToken()}}).then(r=>{ if (r.ok){ loadProfileData(); showToast('Deleted','success'); } else showToast('Error','error'); }).catch(()=>showToast('Error','error')); }
-function deleteDocument(id){ if (!confirm('Delete this document?')) return; fetch(`/api/profile/documents/${id}/`, {method:'DELETE', headers:{'X-CSRFToken':getCSRFToken()}}).then(r=>{ if (r.ok){ loadProfileData(); showToast('Deleted','success'); } else showToast('Error','error'); }).catch(()=>showToast('Error','error')); }
+function deleteSkill(id){ if (!confirm('Delete this skill?')) return; fetch(`/api/profile/skills/${id}/`, {method:'DELETE', headers:{'X-CSRFToken':getCSRFToken()}}).then(r=>{ if (r.ok){ loadProfileData(); showToast('Deleted','success'); } else showToast('Could not delete skill','error'); }).catch(()=>showToast('Network error','error')); }
+function deleteEmployment(id){ if (!confirm('Delete this employment?')) return; fetch(`/api/profile/employment/${id}/`, {method:'DELETE', headers:{'X-CSRFToken':getCSRFToken()}}).then(r=>{ if (r.ok){ loadProfileData(); showToast('Deleted','success'); } else showToast('Could not delete employment','error'); }).catch(()=>showToast('Network error','error')); }
+function deleteEducation(id){ if (!confirm('Delete this education?')) return; fetch(`/api/profile/education/${id}/`, {method:'DELETE', headers:{'X-CSRFToken':getCSRFToken()}}).then(r=>{ if (r.ok){ loadProfileData(); showToast('Deleted','success'); } else showToast('Could not delete education','error'); }).catch(()=>showToast('Network error','error')); }
+function deleteDocument(id){ if (!confirm('Delete this document?')) return; fetch(`/api/profile/documents/${id}/`, {method:'DELETE', headers:{'X-CSRFToken':getCSRFToken()}}).then(r=>{ if (r.ok){ loadProfileData(); showToast('Deleted','success'); } else showToast('Could not delete document','error'); }).catch(()=>showToast('Network error','error')); }
 
 function editPersonalInfo(){
   const p = window._profileCache || {};
@@ -943,87 +1003,128 @@ function editBusinessProfile(){
   document.getElementById('postalCodeInput').value = b.postal_code || '';
   document.getElementById('notificationsInput').checked = b.receive_applicant_notifications || false;
   document.getElementById('newsletterInput').checked = b.receive_newsletter || false;
-  document.getElementById('companyLogoPreview').innerHTML = b.company_logo ? `<img src="${b.company_logo}" class="company-logo-preview">` : '';
+  document.getElementById('companyLogoInput').value = '';   // FIX: clear stale file selection
+  const logoSrc = b.company_logo_url || b.company_logo || '';
+  document.getElementById('companyLogoPreview').innerHTML = logoSrc ? `<img src="${escapeHtml(logoSrc)}" class="company-logo-preview" alt="Company logo">` : '';
   loadIndustriesAndSizes(b.industry, b.company_size);
   openModal('businessProfileModal');
 }
 function loadIndustriesAndSizes(selectedIndustry, selectedSize){
   fetch('/api/industries/').then(r=>r.json()).then(data=>{
     if (data.success){ const sel = document.getElementById('industryInput'); sel.innerHTML = '<option value="">Select industry</option>';
-      data.industries.forEach(i=>{ const o=document.createElement('option'); o.value=i.id; o.textContent=i.name; if (selectedIndustry && i.id===selectedIndustry) o.selected=true; sel.appendChild(o); }); }
-  });
+      data.industries.forEach(i=>{ const o=document.createElement('option'); o.value=i.id; o.textContent=i.name; if (selectedIndustry && String(i.id)===String(selectedIndustry)) o.selected=true; sel.appendChild(o); }); }
+  }).catch(()=>{});
   fetch('/api/company-sizes/').then(r=>r.json()).then(data=>{
     if (data.success){ const sel = document.getElementById('companySizeInput'); sel.innerHTML = '<option value="">Select size</option>';
-      data.company_sizes.forEach(s=>{ const o=document.createElement('option'); o.value=s.id; o.textContent=s.size_range; if (selectedSize && s.id===selectedSize) o.selected=true; sel.appendChild(o); }); }
-  });
+      data.company_sizes.forEach(s=>{ const o=document.createElement('option'); o.value=s.id; o.textContent=s.size_range; if (selectedSize && String(s.id)===String(selectedSize)) o.selected=true; sel.appendChild(o); }); }
+  }).catch(()=>{});
 }
 document.getElementById('companyLogoInput')?.addEventListener('change', function(e){
   const file = e.target.files[0]; const preview = document.getElementById('companyLogoPreview');
-  if (!file) return preview.innerHTML='';
-  const reader = new FileReader(); reader.onload = ev=>preview.innerHTML = `<img src="${ev.target.result}" class="company-logo-preview">`; reader.readAsDataURL(file);
+  if (!file){ preview.innerHTML=''; return; }
+  const reader = new FileReader(); reader.onload = ev=>preview.innerHTML = `<img src="${ev.target.result}" class="company-logo-preview" alt="Logo preview">`; reader.readAsDataURL(file);
 });
 
 /* ============================================================
    FORM SUBMIT HANDLERS
    ============================================================ */
-document.getElementById('skillForm').addEventListener('submit', function(e){
+document.getElementById('skillForm').addEventListener('submit', async function(e){
   e.preventDefault();
   const data = Object.fromEntries(new FormData(this));
-  fetch('/api/profile/skills/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()}, body:JSON.stringify(data)})
-    .then(r=>r.json()).then(d=>{ if (d.success){ closeModal('skillModal'); this.reset(); loadProfileData(); showToast('Skill added','success'); } else showToast('Error','error'); }).catch(()=>showToast('Error','error'));
+  try {
+    const {ok, data:d} = await apiRequest('/api/profile/skills/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()}, body:JSON.stringify(data)});
+    if (ok){ closeModal('skillModal'); this.reset(); loadProfileData(); showToast('Skill added','success'); }
+    else showToast(extractError(d,'Could not add skill'),'error');
+  } catch(_){ showToast('Network error','error'); }
 });
 document.getElementById('currentlyWorking').addEventListener('change', function(){
   const endDate = document.getElementById('employmentEndDate');
   if (this.checked){ endDate.disabled = true; endDate.value=''; } else endDate.disabled = false;
 });
-document.getElementById('employmentForm').addEventListener('submit', function(e){
+document.getElementById('employmentForm').addEventListener('submit', async function(e){
   e.preventDefault();
   const data = Object.fromEntries(new FormData(this));
   data.currently_working = document.getElementById('currentlyWorking').checked;
-  if (data.currently_working) data.end_date = null;
-  fetch('/api/profile/employment/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()}, body:JSON.stringify(data)})
-    .then(r=>r.json()).then(d=>{ if (d.success){ closeModal('employmentModal'); this.reset(); loadProfileData(); showToast('Employment added','success'); } else showToast('Error','error'); }).catch(()=>showToast('Error','error'));
+  if (data.currently_working || !data.end_date) data.end_date = null;
+  try {
+    const {ok, data:d} = await apiRequest('/api/profile/employment/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()}, body:JSON.stringify(data)});
+    if (ok){ closeModal('employmentModal'); this.reset(); document.getElementById('employmentEndDate').disabled=false; loadProfileData(); showToast('Employment added','success'); }
+    else showToast(extractError(d,'Could not add employment'),'error');
+  } catch(_){ showToast('Network error','error'); }
 });
-document.getElementById('educationForm').addEventListener('submit', function(e){
+document.getElementById('educationForm').addEventListener('submit', async function(e){
   e.preventDefault();
   const data = Object.fromEntries(new FormData(this));
-  fetch('/api/profile/education/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()}, body:JSON.stringify(data)})
-    .then(r=>r.json()).then(d=>{ if (d.success){ closeModal('educationModal'); this.reset(); loadProfileData(); showToast('Education added','success'); } else showToast('Error','error'); }).catch(()=>showToast('Error','error'));
+  try {
+    const {ok, data:d} = await apiRequest('/api/profile/education/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()}, body:JSON.stringify(data)});
+    if (ok){ closeModal('educationModal'); this.reset(); loadProfileData(); showToast('Education added','success'); }
+    else showToast(extractError(d,'Could not add education'),'error');
+  } catch(_){ showToast('Network error','error'); }
 });
-document.getElementById('documentForm').addEventListener('submit', function(e){
+document.getElementById('documentForm').addEventListener('submit', async function(e){
   e.preventDefault();
   const formData = new FormData(this);
   const btn = document.getElementById('documentSubmitBtn'); const original = btn.innerHTML;
   btn.innerHTML = '<span class="spin" style="width:12px;height:12px;"></span> Uploading…'; btn.disabled = true;
-  fetch('/api/profile/documents/', {method:'POST', headers:{'X-CSRFToken':getCSRFToken()}, body:formData})
-    .then(r=>r.json()).then(d=>{ btn.innerHTML=original; btn.disabled=false; if (d.success){ closeModal('documentModal'); this.reset(); loadProfileData(); showToast('Document uploaded','success'); } else showToast('Error','error'); })
-    .catch(()=>{ btn.innerHTML=original; btn.disabled=false; showToast('Error','error'); });
+  try {
+    const {ok, data:d} = await apiRequest('/api/profile/documents/', {method:'POST', headers:{'X-CSRFToken':getCSRFToken()}, body:formData});
+    if (ok){ closeModal('documentModal'); this.reset(); loadProfileData(); showToast('Document uploaded','success'); }
+    else showToast(extractError(d,'Could not upload document'),'error');
+  } catch(_){ showToast('Network error','error'); }
+  btn.innerHTML = original; btn.disabled = false;
 });
-document.getElementById('personalInfoForm').addEventListener('submit', function(e){
+document.getElementById('personalInfoForm').addEventListener('submit', async function(e){
   e.preventDefault();
   const data = Object.fromEntries(new FormData(this));
   data.has_drivers_license = document.getElementById('driversLicenseInput').checked;
   data.has_own_transport = document.getElementById('ownTransportInput').checked;
   data.willing_to_relocate = document.getElementById('relocateInput').checked;
-  ['title','gender','ethnicity','is_citizen','current_home_location','preferred_job_title','availability','current_salary','desired_salary','introduction'].forEach(f=>{ if (data[f]==='') data[f]=null; });
-  fetch('/api/profile/edit/', {method:'PUT', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()}, body:JSON.stringify(data)})
-    .then(r=>r.json().then(d=>({status:r.status, d}))).then(({status,d})=>{ if (status===200 && d.success){ closeModal('personalInfoModal'); loadProfileData(); showToast('Profile updated','success'); } else showToast('Error','error'); })
-    .catch(()=>showToast('Error','error'));
+  ['title','gender','ethnicity','is_citizen','current_home_location','preferred_job_title','availability','current_salary','desired_salary','introduction','birth_date'].forEach(f=>{ if (data[f]==='') data[f]=null; });
+  try {
+    const {ok, data:d} = await apiRequest('/api/profile/edit/', {method:'PUT', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()}, body:JSON.stringify(data)});
+    if (ok){ closeModal('personalInfoModal'); loadProfileData(); showToast('Profile updated','success'); }
+    else showToast(extractError(d,'Could not update profile'),'error');
+  } catch(_){ showToast('Network error','error'); }
 });
-document.getElementById('accountInfoForm').addEventListener('submit', function(e){
+document.getElementById('accountInfoForm').addEventListener('submit', async function(e){
   e.preventDefault();
   const data = Object.fromEntries(new FormData(this));
-  fetch('/api/profile/edit/', {method:'PUT', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()}, body:JSON.stringify(data)})
-    .then(r=>r.json()).then(d=>{ if (d.success){ closeModal('accountInfoModal'); loadProfileData(); showToast('Account updated','success'); } else showToast('Error','error'); }).catch(()=>showToast('Error','error'));
+  try {
+    const {ok, data:d} = await apiRequest('/api/profile/edit/', {method:'PUT', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()}, body:JSON.stringify(data)});
+    if (ok){ closeModal('accountInfoModal'); loadProfileData(); showToast('Account updated','success'); }
+    else showToast(extractError(d,'Could not update account'),'error');
+  } catch(_){ showToast('Network error','error'); }
 });
-document.getElementById('businessProfileForm').addEventListener('submit', function(e){
+
+/* ---- Business profile save (FIXED) ---- */
+document.getElementById('businessProfileForm').addEventListener('submit', async function(e){
   e.preventDefault();
+
+  // novalidate is set on the form, so check the one required field ourselves.
+  if (!document.getElementById('companyNameInput').value.trim()){
+    showToast('Company name is required','error'); document.getElementById('companyNameInput').focus(); return;
+  }
+
+  normalizeUrlInputs(this);                       // example.com -> https://example.com
   const formData = new FormData(this);
+
+  // FIX: checkboxes had no `name`, so they were never sent.
+  formData.set('receive_applicant_notifications', document.getElementById('notificationsInput').checked ? 'true' : 'false');
+  formData.set('receive_newsletter', document.getElementById('newsletterInput').checked ? 'true' : 'false');
+
+  // FIX: don't send empty relations / empty file (they can fail validation).
+  ['industry','company_size'].forEach(k=>{ if (!formData.get(k)) formData.delete(k); });
+  const logo = formData.get('company_logo');
+  if (logo instanceof File && logo.size === 0) formData.delete('company_logo');
+
   const btn = document.getElementById('businessProfileSubmitBtn'); const original = btn.innerHTML;
   btn.innerHTML = '<span class="spin" style="width:12px;height:12px;"></span> Saving…'; btn.disabled = true;
-  fetch('/api/profile/edit/', {method:'PUT', headers:{'X-CSRFToken':getCSRFToken()}, body:formData})
-    .then(r=>r.json()).then(d=>{ btn.innerHTML=original; btn.disabled=false; if (d.success){ closeModal('businessProfileModal'); loadProfileData(); showToast('Business profile updated','success'); } else showToast('Error','error'); })
-    .catch(()=>{ btn.innerHTML=original; btn.disabled=false; showToast('Error','error'); });
+  try {
+    const {ok, data:d} = await apiRequest('/api/profile/edit/', {method:'PUT', headers:{'X-CSRFToken':getCSRFToken()}, body:formData});
+    if (ok){ closeModal('businessProfileModal'); loadProfileData(); showToast('Business profile updated','success'); }
+    else showToast(extractError(d,'Could not save business profile'),'error');   // FIX: show the real server message
+  } catch(_){ showToast('Network error. Please check your connection.','error'); }
+  btn.innerHTML = original; btn.disabled = false;
 });
 
 /* ============================================================
@@ -1057,18 +1158,19 @@ function renderEducationManage(items){
   const container = document.getElementById('educationManageContent');
   const filtered = eduManageFilter==='all' ? items : items.filter(i=>i.type===eduManageFilter);
   if (!filtered.length){ container.innerHTML = `<div class="empty-state"><i class="fas fa-graduation-cap"></i><h4>No education content</h4><p>Add schools, bursaries, universities, or papers.</p></div>`; return; }
-  container.innerHTML = filtered.map(item=>`<div class="list-row"><div><span class="badge-type ${item.type}">${item.badge}</span><span style="font-weight:600; font-size:13px; margin-left:8px;">${escapeHtml(item.title)}</span><div class="lr-sub">${escapeHtml(item.institution||'')}</div></div><div class="lr-actions"><button class="icon-only-btn" onclick="deleteEducationItem('${item.type}','${item.id}')"><i class="fas fa-trash"></i></button></div></div>`).join('');
+  container.innerHTML = filtered.map(item=>`<div class="list-row"><div><span class="badge-type ${item.type}">${item.badge}</span><span style="font-weight:600; font-size:13px; margin-left:8px;">${escapeHtml(item.title)}</span><div class="lr-sub">${escapeHtml(item.institution||'')}</div></div><div class="lr-actions"><button class="icon-only-btn" aria-label="Delete" onclick="deleteEducationItem('${item.type}','${item.id}')"><i class="fas fa-trash"></i></button></div></div>`).join('');
 }
 function filterEduManage(filter, btn){ eduManageFilter = filter; document.querySelectorAll('#eduFilterChips .edu-chip').forEach(c=>c.classList.remove('active')); btn?.classList.add('active'); renderEducationManage(allEducationItems); }
 function deleteEducationItem(type, id){
   if (!confirm(`Delete this ${type}?`)) return;
   const endpoints = {bursary:'/api/education/bursaries/', university:'/api/education/universities/', school:'/api/education/schools/', paper:'/api/education/papers/'};
-  fetch(`${endpoints[type]}${id}/`, {method:'DELETE', headers:{'X-CSRFToken':getCSRFToken()}}).then(r=>{ if (r.ok){ showToast('Deleted','success'); loadEducationManageContent(); } else showToast('Error','error'); }).catch(()=>showToast('Error','error'));
+  fetch(`${endpoints[type]}${id}/`, {method:'DELETE', headers:{'X-CSRFToken':getCSRFToken()}}).then(r=>{ if (r.ok){ showToast('Deleted','success'); loadEducationManageContent(); } else showToast('Could not delete','error'); }).catch(()=>showToast('Network error','error'));
 }
 function showEduUpload(type){
   eduUploadType = type;
   document.getElementById('eduUploadTitle').textContent = {school:'Add school', bursary:'Add bursary', university:'Add university', paper:'Upload question paper'}[type] || 'Add education content';
   const fields = document.getElementById('eduUploadFields');
+  const maxYear = new Date().getFullYear();
   let html = '';
   if (type === 'school') html = `
     <div class="field wide"><label>School name *</label><input type="text" name="name" required></div>
@@ -1083,23 +1185,23 @@ function showEduUpload(type){
     <div class="field wide"><label>Description</label><textarea name="description" rows="2"></textarea></div>
     <div class="field"><label>Amount</label><input type="text" name="amount"></div>
     <div class="field"><label>Closing date</label><input type="date" name="closing_date"></div>
-    <div class="field wide"><label>Application link</label><input type="url" name="application_link"></div>
+    <div class="field wide"><label>Application link</label><input type="text" inputmode="url" autocapitalize="off" spellcheck="false" data-url name="application_link" placeholder="www.example.com/apply"></div>
     <div class="field wide"><label>Image</label><input type="file" name="image" accept="image/*"></div>`;
   else if (type === 'university') html = `
     <div class="field wide"><label>University name *</label><input type="text" name="name" required></div>
     <div class="field"><label>Province</label><input type="text" name="province"></div>
     <div class="field"><label>City</label><input type="text" name="city"></div>
     <div class="field wide"><label>Description</label><textarea name="description" rows="2"></textarea></div>
-    <div class="field wide"><label>Website</label><input type="url" name="website"></div>
+    <div class="field wide"><label>Website</label><input type="text" inputmode="url" autocapitalize="off" spellcheck="false" data-url name="website" placeholder="www.example.ac.za"></div>
     <div class="field wide"><label>Logo</label><input type="file" name="logo" accept="image/*"></div>`;
   else if (type === 'paper'){
     html = `
     <div class="field wide"><label>Paper title *</label><input type="text" name="title" required></div>
     <div class="field"><label>Grade *</label><select name="grade_id" id="paperGradeSelect" required><option value="">Select grade</option></select></div>
     <div class="field"><label>Subject *</label><select name="subject_id" id="paperSubjectSelect" required><option value="">Select subject</option></select></div>
-    <div class="field"><label>Year *</label><input type="number" name="year" required min="2000" max="2026"></div>
+    <div class="field"><label>Year *</label><input type="number" name="year" required min="2000" max="${maxYear}"></div>
     <div class="field wide"><label>PDF file *</label><input type="file" name="file" accept=".pdf" required></div>
-    <div class="field wide field-check"><input type="checkbox" name="is_public" checked><label style="margin:0;">Make public</label></div>`;
+    <div class="field wide field-check"><input type="checkbox" name="is_public" id="paperIsPublic" checked><label for="paperIsPublic" style="margin:0;">Make public</label></div>`;
     setTimeout(()=>{
       fetch('/api/education/grades/').then(r=>r.json()).then(data=>{ if (data.success){ const sel = document.getElementById('paperGradeSelect'); data.grades.forEach(g=>{ const o=document.createElement('option'); o.value=g.id; o.textContent=g.name; sel.appendChild(o); }); } }).catch(()=>{});
       document.getElementById('paperGradeSelect')?.addEventListener('change', function(){
@@ -1114,16 +1216,33 @@ function showEduUpload(type){
   fields.innerHTML = html;
   openModal('eduUploadModal');
 }
-document.getElementById('eduUploadForm').addEventListener('submit', function(e){
+document.getElementById('eduUploadForm').addEventListener('submit', async function(e){
   e.preventDefault();
+
+  // novalidate is on, so check required fields ourselves (friendly message instead of browser tooltip).
+  const missing = [...this.querySelectorAll('[required]')].find(el=>{
+    if (el.type === 'file') return !el.files.length;
+    return !String(el.value||'').trim();
+  });
+  if (missing){ showToast('Please fill in all required fields (*)','error'); missing.focus(); return; }
+
+  normalizeUrlInputs(this);
   const formData = new FormData(this);
+  // Drop empty optional values / empty files.
+  for (const [k, v] of [...formData.entries()]){
+    if (v instanceof File && v.size === 0) formData.delete(k);
+    else if (typeof v === 'string' && v === '' && (k === 'website' || k === 'application_link' || k === 'closing_date')) formData.delete(k);
+  }
+
   const btn = document.getElementById('eduUploadSubmitBtn'); const original = btn.innerHTML;
   btn.innerHTML = '<span class="spin" style="width:12px;height:12px;"></span> Uploading…'; btn.disabled = true;
   const endpoints = {school:'/api/education/schools/', bursary:'/api/education/bursaries/', university:'/api/education/universities/', paper:'/api/education/papers/'};
-  fetch(endpoints[eduUploadType], {method:'POST', headers:{'X-CSRFToken':getCSRFToken()}, body:formData})
-    .then(r=>r.json()).then(d=>{ btn.innerHTML=original; btn.disabled=false;
-      if (d.success || d.id){ closeModal('eduUploadModal'); this.reset(); showToast('Upload successful','success'); loadEducationManageContent(); } else showToast('Upload failed','error'); })
-    .catch(()=>{ btn.innerHTML=original; btn.disabled=false; showToast('Network error','error'); });
+  try {
+    const {ok, data:d} = await apiRequest(endpoints[eduUploadType], {method:'POST', headers:{'X-CSRFToken':getCSRFToken()}, body:formData});
+    if (ok && (d?.success || d?.id)){ closeModal('eduUploadModal'); this.reset(); showToast('Upload successful','success'); loadEducationManageContent(); }
+    else showToast(extractError(d,'Upload failed'),'error');
+  } catch(_){ showToast('Network error','error'); }
+  btn.innerHTML = original; btn.disabled = false;
 });
 
 /* ============================================================
@@ -1164,48 +1283,61 @@ function renderAds(ads){
     else if (isSuperAdmin && ad.status==='paused') actionBtns = `<button class="mini-btn unpause" onclick="unpauseAd('${ad.id}')">Unpause</button>`;
     return `<div class="list-row" style="border-left-color:var(--plum);">
       <div>
-        <span class="status-pill-sm ${ad.status}">${(ad.status||'').toUpperCase()}</span>
+        <span class="status-pill-sm ${escapeHtml(ad.status)}">${escapeHtml((ad.status||'').toUpperCase())}</span>
         <span style="font-weight:600; font-size:13.5px; margin-left:8px;">${escapeHtml(ad.title||'Untitled ad')}</span>
         <div class="lr-sub">${escapeHtml(ad.ad_type||'Promotion')} · ${escapeHtml(ad.position||'Feed')}</div>
         <div class="ad-stats-mini"><span><i class="fas fa-eye"></i>${ad.impressions||0}</span><span><i class="fas fa-mouse-pointer"></i>${ad.clicks||0}</span><span><i class="fas fa-trophy"></i>${ad.conversions||0}</span>${ad.display_price?`<span><i class="fas fa-tag"></i>${escapeHtml(ad.display_price)}</span>`:''}</div>
       </div>
-      <div class="lr-actions" style="align-items:center;">${actionBtns}<button class="icon-only-btn" onclick="deleteAd('${ad.id}')"><i class="fas fa-trash"></i></button></div>
+      <div class="lr-actions" style="align-items:center;">${actionBtns}<button class="icon-only-btn" aria-label="Delete ad" onclick="deleteAd('${ad.id}')"><i class="fas fa-trash"></i></button></div>
     </div>`;
   }).join('');
 }
 function filterAds(filter, btn){ adFilter = filter; document.querySelectorAll('#adFilterChips .edu-chip').forEach(c=>c.classList.remove('active')); btn?.classList.add('active'); renderAds(allAds); }
 function showAdUpload(){ document.getElementById('adCreateForm').reset(); openModal('adCreateModal'); }
-document.getElementById('adCreateForm').addEventListener('submit', function(e){
+document.getElementById('adCreateForm').addEventListener('submit', async function(e){
   e.preventDefault();
+
+  if (!this.querySelector('[name="title"]').value.trim()){ showToast('Ad title is required','error'); this.querySelector('[name="title"]').focus(); return; }
+
+  normalizeUrlInputs(this);                        // FIX: image_url & cta_link get https:// automatically
   const formData = new FormData(this);
+
+  // Drop empty optional values / empty file so the server doesn't choke on "".
+  ['image_url','cta_link','start_date','end_date','price','budget_total','budget_daily','frequency_cap','target_min_age','target_max_age','property'].forEach(k=>{ if (!formData.get(k)) formData.delete(k); });
+  const img = formData.get('image'); if (img instanceof File && img.size === 0) formData.delete('image');
+
   const btn = document.getElementById('adCreateSubmitBtn'); const original = btn.innerHTML;
   btn.innerHTML = '<span class="spin" style="width:12px;height:12px;"></span> Creating…'; btn.disabled = true;
+
   const targetLocations = formData.get('target_locations');
   if (targetLocations) formData.set('target_locations', JSON.stringify(targetLocations.split(',').map(s=>s.trim()).filter(Boolean))); else formData.delete('target_locations');
   const propertyTypes = formData.get('target_property_types');
   if (propertyTypes) formData.set('target_property_types', JSON.stringify(propertyTypes.split(',').map(s=>s.trim()).filter(Boolean))); else formData.delete('target_property_types');
   const userTypes = formData.get('target_user_types');
   if (userTypes) formData.set('target_user_types', JSON.stringify([userTypes])); else formData.delete('target_user_types');
-  fetch('/api/ads/', {method:'POST', headers:{'X-CSRFToken':getCSRFToken()}, body:formData})
-    .then(r=>r.json()).then(d=>{ btn.innerHTML=original; btn.disabled=false;
-      if (d.id){ closeModal('adCreateModal'); showToast('Ad created — pending approval','success'); loadAds(); loadAdStats(); } else showToast('Error: '+(d.message||'Unknown'),'error'); })
-    .catch(()=>{ btn.innerHTML=original; btn.disabled=false; showToast('Network error','error'); });
+
+  try {
+    const {ok, data:d} = await apiRequest('/api/ads/', {method:'POST', headers:{'X-CSRFToken':getCSRFToken()}, body:formData});
+    if (ok && d?.id){ closeModal('adCreateModal'); showToast('Ad created — pending approval','success'); loadAds(); loadAdStats(); }
+    else showToast(extractError(d,'Could not create ad'),'error');
+  } catch(_){ showToast('Network error','error'); }
+  btn.innerHTML = original; btn.disabled = false;
 });
 function approveAd(id){
   if (!confirm('Approve this ad?')) return;
   fetch(`/api/ads/${id}/approve/`, {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()}, body:JSON.stringify({})})
-    .then(r=>r.json()).then(d=>{ if (d.success){ showToast('Ad approved','success'); loadAds(); loadAdStats(); } else showToast('Error','error'); }).catch(()=>showToast('Network error','error'));
+    .then(r=>r.json()).then(d=>{ if (d.success){ showToast('Ad approved','success'); loadAds(); loadAdStats(); } else showToast(extractError(d,'Could not approve ad'),'error'); }).catch(()=>showToast('Network error','error'));
 }
-function showRejectModal(id){ document.getElementById('rejectAdId').value = id; document.getElementById('adRejectForm').reset(); openModal('adRejectModal'); }
+function showRejectModal(id){ document.getElementById('adRejectForm').reset(); document.getElementById('rejectAdId').value = id; openModal('adRejectModal'); }
 document.getElementById('adRejectForm').addEventListener('submit', function(e){
   e.preventDefault();
   const formData = new FormData(this); const adId = formData.get('ad_id'); const notes = formData.get('notes');
   fetch(`/api/ads/${adId}/reject/`, {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()}, body:JSON.stringify({notes})})
-    .then(r=>r.json()).then(d=>{ if (d.success){ closeModal('adRejectModal'); showToast('Ad rejected','success'); loadAds(); loadAdStats(); } else showToast('Error','error'); }).catch(()=>showToast('Network error','error'));
+    .then(r=>r.json()).then(d=>{ if (d.success){ closeModal('adRejectModal'); showToast('Ad rejected','success'); loadAds(); loadAdStats(); } else showToast(extractError(d,'Could not reject ad'),'error'); }).catch(()=>showToast('Network error','error'));
 });
-function pauseAd(id){ if (!confirm('Pause this ad?')) return; fetch(`/api/ads/${id}/pause/`, {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()}, body:JSON.stringify({})}).then(r=>r.json()).then(d=>{ if (d.success){ showToast('Ad paused','success'); loadAds(); loadAdStats(); } }).catch(()=>{}); }
-function unpauseAd(id){ if (!confirm('Unpause this ad?')) return; fetch(`/api/ads/${id}/unpause/`, {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()}, body:JSON.stringify({})}).then(r=>r.json()).then(d=>{ if (d.success){ showToast('Ad unpaused','success'); loadAds(); loadAdStats(); } }).catch(()=>{}); }
-function deleteAd(id){ if (!confirm('Delete this ad?')) return; fetch(`/api/ads/${id}/soft_delete/`, {method:'DELETE', headers:{'X-CSRFToken':getCSRFToken()}}).then(r=>r.json()).then(d=>{ if (d.success){ showToast('Ad deleted','success'); loadAds(); loadAdStats(); } }).catch(()=>{}); }
+function pauseAd(id){ if (!confirm('Pause this ad?')) return; fetch(`/api/ads/${id}/pause/`, {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()}, body:JSON.stringify({})}).then(r=>r.json()).then(d=>{ if (d.success){ showToast('Ad paused','success'); loadAds(); loadAdStats(); } else showToast(extractError(d,'Could not pause ad'),'error'); }).catch(()=>showToast('Network error','error')); }
+function unpauseAd(id){ if (!confirm('Unpause this ad?')) return; fetch(`/api/ads/${id}/unpause/`, {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()}, body:JSON.stringify({})}).then(r=>r.json()).then(d=>{ if (d.success){ showToast('Ad unpaused','success'); loadAds(); loadAdStats(); } else showToast(extractError(d,'Could not unpause ad'),'error'); }).catch(()=>showToast('Network error','error')); }
+function deleteAd(id){ if (!confirm('Delete this ad?')) return; fetch(`/api/ads/${id}/soft_delete/`, {method:'DELETE', headers:{'X-CSRFToken':getCSRFToken()}}).then(r=>r.json()).then(d=>{ if (d.success){ showToast('Ad deleted','success'); loadAds(); loadAdStats(); } else showToast(extractError(d,'Could not delete ad'),'error'); }).catch(()=>showToast('Network error','error')); }
 
 /* ============================================================
    HEADER BADGES (best-effort, never blocks the page)

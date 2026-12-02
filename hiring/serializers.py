@@ -606,14 +606,31 @@ class BusinessSignupSerializer(serializers.Serializer):
 # ============================================================
 # ===== BUSINESS PROFILE SERIALIZERS =====
 # ============================================================
+class FlexibleURLField(serializers.URLField):
+    """
+    URL field that accepts 'example.com' or 'www.example.com' and
+    automatically adds https:// so users don't have to type it.
+    """
+    default_error_messages = {
+        "invalid": "Please enter a valid website address, for example: https://www.example.com",
+    }
+
+    def to_internal_value(self, data):
+        if isinstance(data, str):
+            data = data.strip()
+            if data and "://" not in data:
+                data = "https://" + data
+        return super().to_internal_value(data)
+
 
 class BusinessProfileSerializer(serializers.ModelSerializer):
     """Serializer for Business Profile with full details"""
-    
-    website = serializers.URLField(
+
+    website = FlexibleURLField(
         required=False,
         allow_null=True,
-        allow_blank=True
+        allow_blank=True,
+        max_length=500,
     )
     user = serializers.StringRelatedField(read_only=True)
     user_id = serializers.IntegerField(source='user.id', read_only=True)
@@ -621,14 +638,14 @@ class BusinessProfileSerializer(serializers.ModelSerializer):
     email = serializers.EmailField(source='user.email', read_only=True)
     industry_name = serializers.CharField(source='industry.name', read_only=True, allow_null=True)
     company_size_display = serializers.CharField(source='company_size.size_range', read_only=True, allow_null=True)
-    
+
     # For file fields - return URL or null
     company_logo_url = serializers.SerializerMethodField()
     verification_document_url = serializers.SerializerMethodField()
-    
+
     # Profile completeness
     profile_completeness = serializers.SerializerMethodField()
-    
+
     class Meta:
         model = BusinessProfile
         fields = [
@@ -661,29 +678,29 @@ class BusinessProfileSerializer(serializers.ModelSerializer):
             'updated_at',
         ]
         read_only_fields = ['id', 'created_at', 'updated_at', 'is_verified']
-    
+
     def get_company_logo_url(self, obj):
         """Get the URL for company logo"""
         if obj.company_logo:
             try:
                 return obj.company_logo.url
-            except:
+            except Exception:
                 return None
         return None
-    
+
     def get_verification_document_url(self, obj):
         """Get the URL for verification document"""
         if obj.verification_document:
             try:
                 return obj.verification_document.url
-            except:
+            except Exception:
                 return None
         return None
-    
+
     def get_profile_completeness(self, obj):
         """Calculate profile completeness for business"""
         completeness = 0
-        
+
         if obj.company_name:
             completeness += 20
         if obj.company_description:
@@ -702,19 +719,18 @@ class BusinessProfileSerializer(serializers.ModelSerializer):
             completeness += 10
         if obj.verification_document:
             completeness += 5
-        
+
         return min(completeness, 100)
-    
+
     def to_representation(self, instance):
         """Custom representation to handle file URLs"""
         data = super().to_representation(instance)
-        
+
         # Ensure company_logo_url is properly set
         if instance.company_logo and not data.get('company_logo_url'):
             data['company_logo_url'] = self.get_company_logo_url(instance)
-        
-        return data
 
+        return data
 
 class BusinessProfileCreateSerializer(serializers.ModelSerializer):
     """Serializer for creating business profile"""
