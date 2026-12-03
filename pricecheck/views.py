@@ -7,18 +7,65 @@ from .models import Product, Offer
 def home(request):
     return render(request, 'pricecheck/home.html')
 
+
 @require_GET
 def search(request):
-    q = request.GET.get('q','').strip()[:120]
-    category = request.GET.get('category','').strip()[:80]
-    products = Product.objects.all()
+    q = request.GET.get('q', '').strip()[:120]
+    category = request.GET.get('category', '').strip()[:80]
+
+    products = Product.objects.all().prefetch_related('gallery_images')
+
     product_id = request.GET.get('id', '').strip()
+
     if product_id.isdecimal():
         products = products.filter(pk=int(product_id))
-    if q: products = products.filter(Q(name__icontains=q)|Q(brand__icontains=q)|Q(barcode__iexact=q))
-    if category and category.lower()!='all': products = products.filter(category__iexact=category)
-    products = products.annotate(lowest=Min('offers__price',filter=Q(offers__available=True))).order_by('name')[:40]
-    return JsonResponse({'results':[{'id':x.id,'name':x.name,'brand':x.brand,'category':x.category,'image':x.image_url,'lowest':str(x.lowest) if x.lowest is not None else None} for x in products]})
+
+    if q:
+        products = products.filter(
+            Q(name__icontains=q) |
+            Q(brand__icontains=q) |
+            Q(barcode__iexact=q)
+        )
+
+    if category and category.lower() != 'all':
+        products = products.filter(category__iexact=category)
+
+    products = products.annotate(
+        lowest=Min(
+            'offers__price',
+            filter=Q(offers__available=True)
+        )
+    ).order_by('name')[:40]
+
+    results = []
+
+    for product in products:
+        gallery = product.gallery_images.all()
+
+        image = None
+
+        if gallery.exists():
+            image = request.build_absolute_uri(
+                gallery[0].image.url
+            )
+        elif product.image_url:
+            image = product.image_url
+
+        results.append({
+            'id': product.id,
+            'name': product.name,
+            'brand': product.brand,
+            'category': product.category,
+            'image': image,
+            'lowest': (
+                str(product.lowest)
+                if product.lowest is not None else None
+            )
+        })
+
+    return JsonResponse({'results': results})
+
+
 
 @require_GET
 def offers(request, pk):

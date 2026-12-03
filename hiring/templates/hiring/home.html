@@ -3207,7 +3207,7 @@ body:is([data-theme="dark"],.dark) .header-inner .nav-icons .icon-btn:not(:hover
         <nav class="og-directory-nav" aria-label="Education discoveries"><a href="#ogBursariesShowcase"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Bursaries</a><a href="#ogUniversitiesShowcase"><i class="fas fa-building-columns" aria-hidden="true"></i> Universities &amp; colleges</a><a href="/education/">All education <span aria-hidden="true">↗</span></a></nav>
         <div class="og-edu-heading" id="ogEduNewsAnchor"><div><h2>Education news</h2><p>Updates from the education community.</p></div><div class="og-edu-heading-actions">{% if user.is_superuser or user.user_type == 'business' or user.user_type == 'admin' %}<button type="button" class="og-edu-trigger og-edu-add-news" onclick="ogOpenNewsComposer()"><i class="fas fa-plus"></i> Add news</button>{% endif %}<a class="og-edu-trigger" href="/education/">View all →</a></div></div>
         <div class="og-edu-live-grid" id="ogEduNewsCards"><p class="og-directory-empty">Loading education news… <a href="/education/">Visit Education</a></p></div>
-        <details class="og-directory-schools"><summary>Looking for a school?</summary><p><a href="/education/schools/" style="color:#154f41;font-weight:700;text-decoration:underline">Browse all schools and search by name, province or type</a></p><div class="og-edu-live-grid" id="ogEduSchoolCards"><p class="og-directory-empty">Loading schools… <a href="/education/">Visit Education</a></p></div></details>
+        <details class="og-directory-schools"><summary>Looking for a school?</summary><p><a href="/education/" style="color:#154f41;font-weight:700;text-decoration:underline">Browse all schools and search by name, province or type</a></p><div class="og-edu-live-grid" id="ogEduSchoolCards"><p class="og-directory-empty">Loading schools… <a href="/education/">Visit Education</a></p></div></details>
         <p class="og-directory-note">Check the full listing and the provider’s current requirements before applying. A listing does not guarantee funding or admission.</p>
       </section>
 
@@ -6589,51 +6589,288 @@ window.ogPriceGallery={
 };
 })();
 </script>
-<script>
-(function(){'use strict';
-const form=document.getElementById('pcMerchantForm');if(!form)return;
-const status=document.getElementById('pcMerchantStatus'),btn=document.getElementById('pcMerchantSaveButton');
-const cancel=document.getElementById('pcMerchantCancelEdit');
-const preview=document.getElementById('pcProductPreview'),previewBody=document.getElementById('pcProductPreviewBody');
-function closePreview(){preview.hidden=true;document.getElementById('pcPreviewConfirm').hidden=false;}
-document.getElementById('pcPreviewClose').addEventListener('click',closePreview);
-form.addEventListener('input',closePreview);document.getElementById('ogProductImage').addEventListener('change',closePreview);
-document.getElementById('pcMerchantPreviewButton').addEventListener('click',()=>{
- const text=document.getElementById('ogProductMessage').value.trim();const name=text.split(/[,;\n]/)[0].trim();
- const price=text.match(/(?:\bprice\s*[:=]?\s*|\bR\s*)([\d,]+(?:\.\d{1,2})?)/i);
- const stock=text.match(/(?:([\d,]+)\s*(?:units?\s*)?in\s*stock|\bstock\s*[:=]?\s*([\d,]+)|\bqty\s*[:=]?\s*([\d,]+))/i);
- if(!name||!price||!stock){status.textContent='Add a name, price and stock before previewing.';return;}
- const images=window.ogPriceGallery.preview();previewBody.replaceChildren();
- const title=document.createElement('h3');title.textContent=name;previewBody.append(title);
- const info=document.createElement('p');info.textContent='R'+price[1]+' · '+(stock[1]||stock[2]||stock[3])+' in stock · Brand: '+(form.elements.namedItem('brand').value||'Not specified')+' · SKU: '+(form.elements.namedItem('sku_visible').value||'Automatic');previewBody.append(info);
- const grid=document.createElement('div');grid.className='pc-preview-images';images.forEach((im,index)=>{const img=document.createElement('img');img.src=im.url;img.alt='Product photo '+(index+1);grid.append(img);if(im.temporary)img.addEventListener('load',()=>URL.revokeObjectURL(im.url),{once:true});});previewBody.append(grid);
- if(!images.length){const p=document.createElement('p');p.textContent='Add at least one image before submitting.';previewBody.append(p);}
- document.getElementById('pcPreviewConfirm').disabled=!images.length;document.getElementById('pcPreviewConfirm').hidden=false;preview.hidden=false;preview.scrollIntoView({behavior:'smooth',block:'nearest'});
-});
-document.getElementById('pcPreviewConfirm').addEventListener('click',()=>form.requestSubmit(document.getElementById('pcMerchantSaveButton')));
 
-if(cancel)cancel.addEventListener('click',()=>{form.reset();form.elements.namedItem('offer_id').value='';form.elements.namedItem('sku').value='';form.elements.namedItem('sku_visible').value='';window.ogPriceGallery.reset();closePreview();document.getElementById('pcMerchantEditorTitle').textContent='Add or update a product';cancel.hidden=true;document.getElementById('ogProductMessage').dispatchEvent(new Event('input',{bubbles:true}));});
-form.addEventListener('submit',async function(e){
- e.preventDefault();e.stopImmediatePropagation();
- const text=document.getElementById('ogProductMessage').value.trim();
- const price=text.match(/(?:\bprice\s*[:=]?\s*|\bR\s*)([\d,]+(?:\.\d{1,2})?)/i);
- const stock=text.match(/(?:([\d,]+)\s*(?:units?\s*)?in\s*stock|\bstock\s*[:=]?\s*([\d,]+)|\bqty\s*[:=]?\s*([\d,]+))/i);
- const cost=text.match(/\bcost\s*(?:R\s*)?([\d,]+(?:\.\d{1,2})?)/i);
- const cat=text.match(/\bcategory\s*[:=]\s*([^,;]+)/i);
- const name=text.split(/[,;\n]/)[0].trim();
- if(!name||!price||!stock){status.textContent='Include product name, price and stock. Example: Samsung A15, R3499, 10 in stock';return;}
- const set=(n,v)=>{const f=form.elements.namedItem(n);if(f)f.value=v;};
- const money=x=>Number(x.replace(/,/g,''));
- set('name',name);set('price',money(price[1]).toFixed(2));set('stock',Number((stock[1]||stock[2]||stock[3]).replace(/,/g,'')));
- set('cost',cost?money(cost[1]).toFixed(2):'0');set('category',cat?cat[1].trim():'Other');
- if(form.elements.namedItem('sku_visible').value.trim())set('sku',form.elements.namedItem('sku_visible').value.trim());if(!form.elements.namedItem('sku').value)set('sku','OG-'+name.toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,65));
- if(window.ogPriceGallery.count()<1){status.textContent='Add at least one product image.';return;}
- const url=document.getElementById('pcSheet')?.dataset.stockSaveUrl||form.getAttribute('action')||'/pricecheck/api/business/offers/';
- const csrf=form.querySelector('[name=csrfmiddlewaretoken]')?.value;
- btn.disabled=true;const saveLabel=btn.querySelector('span');if(saveLabel)saveLabel.textContent='Saving product…';status.textContent='Saving product…';
- try{const r=await fetch(url,{method:'POST',body:(function(){const fd=new FormData(form);fd.delete('images');fd.delete('remove_image');const extra=window.ogPriceGallery.prepare();for(const [k,v] of extra.entries())fd.append(k,v);return fd})(),credentials:'same-origin',headers:{'Accept':'application/json',...(csrf?{'X-CSRFToken':csrf}:{})}});const ct=r.headers.get('content-type')||'';const data=ct.includes('json')?await r.json():{};if(!r.ok||data.success===false||data.error){let msg=data.error||data.detail||'';if(r.status===404)msg='PriceCheck endpoint returned 404. Add path(\"pricecheck/\", include(\"pricecheck.urls\")) to your main urls.py.';else if(r.status===403)msg=msg||'Permission denied. Log in as the business owner and check CSRF/merchant permissions.';else if(!ct.includes('json'))msg='PriceCheck returned a webpage instead of JSON (HTTP '+r.status+'). Check your main urls.py and server logs.';throw Error(msg||('Save failed (HTTP '+r.status+'). Check the server logs.'));}status.textContent='Product saved successfully.';closePreview();form.reset();form.elements.namedItem('offer_id').value='';form.elements.namedItem('sku').value='';form.elements.namedItem('sku_visible').value='';window.ogPriceGallery.reset();document.getElementById('pcMerchantEditorTitle').textContent='Add or update a product';if(cancel)cancel.hidden=true;window.ogPriceGallery.reset();document.getElementById('ogProductMessage').dispatchEvent(new Event('input',{bubbles:true}));const refresh=document.querySelector('[data-pc-merchant-open]');if(refresh)refresh.click();status.textContent='Product saved successfully.';
- }catch(err){status.textContent=err.message;console.error('PriceCheck save:',err);}finally{btn.disabled=false;const saveLabel=btn.querySelector('span');if(saveLabel)saveLabel.textContent='Save product & images';}
-},true);
+<script>
+(function () {
+    'use strict';
+
+    const form = document.getElementById('pcMerchantForm');
+    if (!form) return;
+
+    const status = document.getElementById('pcMerchantStatus');
+    const btn = document.getElementById('pcMerchantSaveButton');
+    const cancel = document.getElementById('pcMerchantCancelEdit');
+    const preview = document.getElementById('pcProductPreview');
+    const previewBody = document.getElementById('pcProductPreviewBody');
+
+    function closePreview() {
+        preview.hidden = true;
+        document.getElementById('pcPreviewConfirm').hidden = false;
+    }
+
+    document.getElementById('pcPreviewClose').addEventListener('click', closePreview);
+    form.addEventListener('input', closePreview);
+
+    document.getElementById('ogProductImage').addEventListener('change', closePreview);
+
+    function parseProduct() {
+        const text = document.getElementById('ogProductMessage').value.trim();
+
+        const price = text.match(
+            /(?:\bprice\s*[:=]?\s*|\bR\s*)([\d,]+(?:\.\d{1,2})?)/i
+        );
+
+        const stock = text.match(
+            /(?:([\d,]+)\s*(?:units?\s*)?in\s*stock|\bstock\s*[:=]?\s*([\d,]+)|\bqty\s*[:=]?\s*([\d,]+))/i
+        );
+
+        const cost = text.match(/\bcost\s*(?:R\s*)?([\d,]+(?:\.\d{1,2})?)/i);
+        const category = text.match(/\bcategory\s*[:=]\s*([^,;]+)/i);
+
+        return {
+            name: text.split(/[,;\n]/)[0].trim(),
+            price: price ? Number(price[1].replace(/,/g, '')) : null,
+            stock: stock ? Number((stock[1] || stock[2] || stock[3]).replace(/,/g, '')) : null,
+            cost: cost ? Number(cost[1].replace(/,/g, '')) : 0,
+            category: category ? category[1].trim() : 'Other'
+        };
+    }
+
+    function prepareProductFields(product) {
+        const set = (name, value) => {
+            const field = form.elements.namedItem(name);
+            if (field) field.value = value;
+        };
+
+        set('name', product.name);
+        set('price', product.price.toFixed(2));
+        set('stock', product.stock);
+        set('cost', product.cost.toFixed(2));
+        set('category', product.category);
+
+        const visibleSku = form.elements.namedItem('sku_visible').value.trim();
+
+        if (visibleSku) {
+            set('sku', visibleSku);
+        }
+
+        if (!form.elements.namedItem('sku').value) {
+            set(
+                'sku',
+                'OG-' + product.name.toUpperCase()
+                    .replace(/[^A-Z0-9]+/g, '-')
+                    .replace(/^-|-$/g, '')
+                    .slice(0, 65)
+            );
+        }
+    }
+
+    document.getElementById('pcMerchantPreviewButton').addEventListener('click', function () {
+        const product = parseProduct();
+
+        if (!product.name || !product.price || !product.stock || product.price <= 0 || product.stock < 0) {
+            status.textContent = 'Enter a product name, valid price and stock quantity.';
+            return;
+        }
+
+        const images = window.ogPriceGallery.preview();
+
+        previewBody.replaceChildren();
+
+        const heading = document.createElement('h3');
+        heading.textContent = product.name;
+        previewBody.appendChild(heading);
+
+        const details = document.createElement('p');
+        details.textContent =
+            'R' + product.price +
+            ' · ' + product.stock + ' in stock';
+        previewBody.appendChild(details);
+
+        const grid = document.createElement('div');
+        grid.className = 'pc-preview-images';
+
+        images.forEach(function (image, index) {
+            const img = document.createElement('img');
+            img.src = image.url;
+            img.alt = 'Product image ' + (index + 1);
+            grid.appendChild(img);
+        });
+
+        previewBody.appendChild(grid);
+
+        document.getElementById('pcPreviewConfirm').disabled = images.length === 0;
+        preview.hidden = false;
+    });
+
+    document.getElementById('pcPreviewConfirm').addEventListener('click', function () {
+        form.requestSubmit(btn);
+    });
+
+    if (cancel) {
+        cancel.addEventListener('click', function () {
+            form.reset();
+
+            form.elements.namedItem('offer_id').value = '';
+            form.elements.namedItem('sku').value = '';
+            form.elements.namedItem('sku_visible').value = '';
+
+            window.ogPriceGallery.reset();
+            closePreview();
+
+            document.getElementById('pcMerchantEditorTitle').textContent =
+                'Add or update a product';
+
+            cancel.hidden = true;
+        });
+    }
+
+    form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        const product = parseProduct();
+
+        if (
+            !product.name ||
+            !product.price ||
+            product.price <= 0 ||
+            product.stock === null ||
+            product.stock < 0
+        ) {
+            status.textContent = 'Enter a valid product name, price and stock.';
+            return;
+        }
+
+        if (!window.ogPriceGallery || window.ogPriceGallery.count() < 1) {
+            status.textContent = 'Please select at least one product image.';
+            return;
+        }
+
+        prepareProductFields(product);
+
+        const url =
+            document.getElementById('pcSheet').dataset.stockSaveUrl ||
+            form.action;
+
+        const csrf = form.querySelector('[name="csrfmiddlewaretoken"]')?.value;
+
+        const formData = new FormData(form);
+
+        // Remove the original empty file input and old removal value.
+        formData.delete('images');
+        formData.delete('remove_image');
+
+        // Add the actual files stored by the gallery manager.
+        const galleryData = window.ogPriceGallery.prepare();
+
+        for (const [key, value] of galleryData.entries()) {
+            formData.append(key, value);
+        }
+
+        // Confirm what is actually being sent.
+        const uploadedImages = formData.getAll('images');
+
+        console.group('OppoGlobe PriceCheck Upload');
+
+        console.log('Endpoint:', url);
+        console.log('Product:', product.name);
+        console.log('Number of images:', uploadedImages.length);
+
+        uploadedImages.forEach(function (file, index) {
+            console.log('Image ' + (index + 1), {
+                name: file.name,
+                size: file.size,
+                type: file.type
+            });
+        });
+
+        console.groupEnd();
+
+        if (!uploadedImages.length) {
+            status.textContent = 'No image files were added to the upload.';
+            return;
+        }
+
+        btn.disabled = true;
+        const saveLabel = btn.querySelector('span');
+
+        if (saveLabel) saveLabel.textContent = 'Uploading images…';
+
+        status.textContent = 'Uploading product and images…';
+
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                body: formData,
+                credentials: 'same-origin',
+                headers: {
+                    'Accept': 'application/json',
+                    ...(csrf ? {'X-CSRFToken': csrf} : {})
+                }
+            });
+
+            const contentType = response.headers.get('content-type') || '';
+
+            if (!contentType.includes('application/json')) {
+                throw new Error(
+                    'Server returned a non-JSON response. HTTP ' + response.status
+                );
+            }
+
+            const data = await response.json();
+
+            console.log('PriceCheck server response:', data);
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.error || 'Product upload failed. HTTP ' + response.status
+                );
+            }
+
+            status.textContent = 'Product and images saved successfully.';
+
+            console.log('PRODUCT IMAGE SAVE SUCCESS:', {
+                product_id: data.product_id,
+                offer_id: data.offer_id,
+                uploaded_images: uploadedImages.length
+            });
+
+            closePreview();
+
+            form.reset();
+
+            form.elements.namedItem('offer_id').value = '';
+            form.elements.namedItem('sku').value = '';
+            form.elements.namedItem('sku_visible').value = '';
+
+            window.ogPriceGallery.reset();
+
+            document.getElementById('pcMerchantEditorTitle').textContent =
+                'Add or update a product';
+
+            if (cancel) cancel.hidden = true;
+
+            const refresh = document.querySelector('[data-pc-merchant-open]');
+
+            if (refresh) refresh.click();
+
+        } catch (error) {
+            console.error('PRICECHECK IMAGE UPLOAD FAILED:', error);
+
+            status.textContent = error.message ||
+                'Could not upload the product. Please try again.';
+
+        } finally {
+            btn.disabled = false;
+
+            if (saveLabel) {
+                saveLabel.textContent = 'Save product & images';
+            }
+        }
+
+    }, true);
+
 })();
 </script>
 <style>
