@@ -336,6 +336,24 @@ document.addEventListener('click',function(e){
     <div class="stats-card"><div class="stats-icon purple"><i class="fas fa-check-double"></i></div><div class="stats-label">Completed</div><div class="stats-number purple">{{ completed_count|default:0 }}</div></div>
   </div>
 
+  <div class="stats-grid" id="bookingFinanceSummary">
+    <div class="stats-card">
+      <div class="stats-icon green"><i class="fas fa-wallet"></i></div>
+      <div class="stats-label">Gross received</div>
+      <div class="stats-number green" id="propertyGrossReceived">Loading…</div>
+    </div>
+    <div class="stats-card">
+      <div class="stats-icon orange"><i class="fas fa-hourglass-half"></i></div>
+      <div class="stats-label">Awaiting collection / payment</div>
+      <div class="stats-number orange" id="propertyPendingAmount">Loading…</div>
+    </div>
+    <div class="stats-card">
+      <div class="stats-icon blue"><i class="fas fa-receipt"></i></div>
+      <div class="stats-label">Payment records</div>
+      <div class="stats-number blue" id="propertyPaymentCount">—</div>
+    </div>
+  </div>
+
   <div class="filter-bar">
     <form method="get" style="display:flex;flex-wrap:wrap;width:100%;gap:10px;align-items:center;">
       <div class="filter-group">
@@ -357,7 +375,7 @@ document.addEventListener('click',function(e){
   <div class="table-wrap">
     <div class="table-responsive">
       <table>
-        <thead><tr><th>Booking #</th><th>Property</th><th>Guest</th><th>Dates</th><th>Amount</th><th>Status</th><th style="min-width:180px;">Actions</th></tr></thead>
+        <thead><tr><th>Booking #</th><th>Property</th><th>Guest</th><th>Dates</th><th>Amount</th><th>Payment</th><th>Status</th><th style="min-width:220px;">Actions</th></tr></thead>
         <tbody>
           {% for booking in bookings %}
           <tr>
@@ -365,7 +383,11 @@ document.addEventListener('click',function(e){
             <td><strong>{{ booking.property.title|truncatechars:25 }}</strong><br><small class="text-muted">{{ booking.property.city }}</small>{% if booking.room %}<br><small class="text-muted">Room: {{ booking.room.name }}</small>{% endif %}</td>
             <td><strong>{{ booking.guest.username }}</strong><br><small class="text-muted">{{ booking.guest.email }}</small></td>
             <td><div>{{ booking.check_in|date:"M d, Y" }}</div><div><small>→ {{ booking.check_out|date:"M d, Y" }}</small></div><div><small class="text-muted">{{ booking.get_duration }} nights</small></div></td>
-            <td><strong>{{ booking.property.price_currency }} {{ booking.total_price|floatformat:0 }}</strong></td>
+            <td><strong>{{ booking.currency|default:booking.property.price_currency }} {{ booking.total_amount|default:booking.total_price|floatformat:2 }}</strong></td>
+            <td>
+              <span class="status-badge {% if booking.payment_status == 'paid' %}completed{% elif booking.payment_status == 'failed' or booking.payment_status == 'cancelled' %}cancelled{% else %}pending{% endif %}">{{ booking.payment_status|default:"pending"|title }}</span>
+              <br><small class="text-muted">{{ booking.payment_method|default:"Not selected"|title }}</small>
+            </td>
             <td><span class="status-badge {{ booking.status }}"><i class="fas {% if booking.status == 'pending' %}fa-clock{% elif booking.status == 'confirmed' %}fa-check-circle{% elif booking.status == 'completed' %}fa-check-double{% elif booking.status == 'cancelled' %}fa-times-circle{% else %}fa-undo{% endif %}"></i> {{ booking.get_status_display }}</span></td>
             <td>
               <div class="action-btns">
@@ -377,12 +399,15 @@ document.addEventListener('click',function(e){
                 {% if booking.status == 'confirmed' %}
                 <button class="btn-sm btn-primary" onclick="updateBookingStatus(this,{{ booking.id }},'completed')" title="Mark Complete"><i class="fas fa-check-double"></i></button>
                 {% endif %}
+                {% if booking.payment_method == 'cash' and booking.payment_status != 'paid' and booking.status != 'cancelled' %}
+                <button class="btn-sm btn-success" onclick="markBookingPaymentReceived(this,{{ booking.id }})" title="Record cash received"><i class="fas fa-money-bill-wave"></i></button>
+                {% endif %}
                 <a href="mailto:{{ booking.guest.email }}" class="btn-sm btn-primary" title="Email Guest"><i class="fas fa-envelope"></i></a>
               </div>
             </td>
           </tr>
           {% empty %}
-          <tr><td colspan="7"><div class="empty-state" style="border:none;background:transparent;"><i class="fas fa-calendar-alt"></i><h4>No Bookings Found</h4><p>When guests book your properties, they'll appear here.</p></div></td></tr>
+          <tr><td colspan="8"><div class="empty-state" style="border:none;background:transparent;"><i class="fas fa-calendar-alt"></i><h4>No Bookings Found</h4><p>When guests book your properties, they'll appear here.</p></div></td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -415,16 +440,76 @@ function getCSRFToken(){
   for(const c of document.cookie.split(';')){const [n,v]=c.trim().split('=');if(n==='csrftoken')return decodeURIComponent(v)}
   return null;
 }
-function updateBookingStatus(btn,id,status){
+async function updateBookingStatus(btn,id,status){
   const msg={confirmed:'Confirm this booking?',cancelled:'Cancel this booking?',completed:'Mark this booking as completed?'};
   if(!confirm(msg[status]||'Update booking status?'))return;
   const original=btn.innerHTML;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i>';btn.disabled=true;
-  fetch('/api/bookings/'+id+'/update-status/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()},body:JSON.stringify({status:status})})
-    .then(r=>r.json()).then(d=>{
-      if(d.success){showToast('Booking status updated successfully!');setTimeout(()=>location.reload(),1500)}
-      else{btn.innerHTML=original;btn.disabled=false;showToast(d.error||'Failed to update status','error')}
-    }).catch(()=>{btn.innerHTML=original;btn.disabled=false;showToast('Network error. Please try again.','error')});
+  try{
+    const response=await fetch('/api/bookings/'+encodeURIComponent(id)+'/update-status/',{
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken(),'Accept':'application/json'},
+      body:JSON.stringify({status:status})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.success)throw new Error(data.error||`Could not update booking (HTTP ${response.status}).`);
+    showToast(data.message||'Booking status updated successfully!');
+    setTimeout(()=>location.reload(),700);
+  }catch(error){
+    btn.innerHTML=original;btn.disabled=false;
+    showToast(error.message||'Network error. Please try again.','error');
+  }
 }
+async function markBookingPaymentReceived(btn,id){
+  if(!confirm('Confirm that you have received the cash payment for this booking?'))return;
+  const reference=prompt('Optional receipt or transaction reference:','');
+  if(reference===null)return;
+  const original=btn.innerHTML;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i>';btn.disabled=true;
+  try{
+    const response=await fetch('/api/bookings/'+encodeURIComponent(id)+'/mark-paid/',{
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken(),'Accept':'application/json'},
+      body:JSON.stringify({reference:reference.trim()})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.success)throw new Error(data.error||`Could not record cash received (HTTP ${response.status}).`);
+    showToast(data.message||'Cash receipt recorded.');
+    setTimeout(()=>location.reload(),700);
+  }catch(error){
+    btn.innerHTML=original;btn.disabled=false;
+    showToast(error.message||'Network error. Please try again.','error');
+  }
+}
+
+async function loadBookingFinanceSummary(){
+  const grossEl=document.getElementById('propertyGrossReceived');
+  const pendingEl=document.getElementById('propertyPendingAmount');
+  const countEl=document.getElementById('propertyPaymentCount');
+  if(!grossEl||!pendingEl||!countEl)return;
+  try{
+    const response=await fetch('/api/bookings/business-finances/',{
+      method:'GET',
+      credentials:'same-origin',
+      headers:{'Accept':'application/json','Cache-Control':'no-cache'},
+      cache:'no-store'
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.success)throw new Error(data.error||`Finance summary unavailable (HTTP ${response.status}).`);
+    const summary=data.summary||{};
+    const currency=data.currency||'ZAR';
+    const money=value=>new Intl.NumberFormat('en-ZA',{style:'currency',currency}).format(Number(value||0));
+    grossEl.textContent=money(summary.paid_amount);
+    pendingEl.textContent=money(summary.pending_amount);
+    countEl.textContent=Number(summary.payment_count||0).toLocaleString('en-ZA');
+  }catch(error){
+    grossEl.textContent='Unavailable';
+    pendingEl.textContent='Unavailable';
+    countEl.textContent='—';
+  }
+}
+document.addEventListener('DOMContentLoaded',loadBookingFinanceSummary);
+
 </script>
 
 <script src="/static/hiring/js/notifications-global.js" defer></script>

@@ -3,6 +3,7 @@ from . import views, commerce, social
 app_name = 'pricecheck'
 urlpatterns = [
     path('', views.home, name='home'),
+    path('api/price-comparison/', views.supermarket_price_comparison, name='supermarket-price-comparison'),
     path('api/products/', views.search, name='products'),
     path('api/products/<int:pk>/offers/', views.offers, name='offers'),
     path('api/business/dashboard/', commerce.dashboard_api, name='dashboard_api'),

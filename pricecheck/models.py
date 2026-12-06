@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from django.utils import timezone
 
 class Retailer(models.Model):
     name = models.CharField(max_length=160, unique=True)
@@ -134,3 +135,38 @@ class ProductImage(models.Model):
 
     class Meta:
         ordering = ['position', 'id']
+
+class ExternalRetailerPrice(models.Model):
+    RETAILER_CHOICES = [
+        ('shoprite', 'Shoprite'),
+        ('spar', 'SPAR'),
+        ('checkers', 'Checkers'),
+        ('pnp', 'Pick n Pay'),
+        ('woolworths', 'Woolworths'),
+    ]
+
+    retailer = models.CharField(max_length=32, choices=RETAILER_CHOICES, db_index=True)
+    external_sku = models.CharField(max_length=128, db_index=True)
+    title = models.CharField(max_length=255)
+    normalized_key = models.CharField(max_length=255, db_index=True)
+    price = models.DecimalField(max_digits=10, decimal_places=2)
+    promo_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    product_url = models.URLField(max_length=500)
+    image_url = models.URLField(max_length=500, blank=True)
+    in_stock = models.BooleanField(default=True)
+    last_synced = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        unique_together = ('retailer', 'external_sku')
+        ordering = ['price']
+        indexes = [
+            models.Index(fields=['normalized_key', 'price']),
+            models.Index(fields=['retailer', 'last_synced']),
+        ]
+
+    def __str__(self):
+        return f"{self.get_retailer_display()} - {self.title} (R{self.effective_price})"
+
+    @property
+    def effective_price(self):
+        return self.promo_price if self.promo_price is not None else self.price

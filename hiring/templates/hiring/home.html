@@ -2509,13 +2509,14 @@ img { max-width:100%; }
 .pc-strip-link{border:0;background:none;color:#154f41;font-weight:700;font-size:clamp(12px,3.4vw,14px);cursor:pointer;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;padding:8px 2px}
 .pc-strip-link:hover{text-decoration:underline}
 .pc-strip h2{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:clamp(21px,6vw,28px);line-height:1.15;margin:4px 0 12px;color:var(--ink,#16241f)}
-.pc-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pc-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pc-tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px 10px;min-width:0;border:1px solid var(--line,#e4e7e2);border-radius:14px;background:#f4f7f4;color:var(--ink,#16241f);font-size:clamp(10px,2.9vw,13px);font-weight:600;line-height:1.25;text-align:center;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
 .pc-tile:hover{transform:translateY(-2px);background:#fff;box-shadow:var(--shadow-sm,0 1px 3px rgba(22,36,31,.08))}
 .pc-tile>span:last-child{overflow-wrap:anywhere}
 .pc-tile-ico{width:clamp(34px,10vw,48px);height:clamp(34px,10vw,48px);border-radius:14px;display:grid;place-items:center;font-size:clamp(15px,4.4vw,21px);background:#e7f1ec;color:#154f41}
 .pc-tile-ico.sky{background:#e7f3fa;color:#2e8bc0}.pc-tile-ico.coral{background:#ffeae3;color:#e24e2f}
 .pc-tile-ico.plum{background:#f1ebf9;color:#7a5aa3}.pc-tile-ico.gold{background:#fbf0da;color:#9a6b11}
+@media (min-width:560px){.pc-tiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
 
 /* ---------------- Sheet ---------------- */
 .pc-veil{position:fixed;inset:0;z-index:5100;display:none;align-items:flex-end;justify-content:center;background:rgba(13,24,20,.58);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -2720,7 +2721,122 @@ body:is([data-theme="dark"],.dark) .header-inner .nav-icons .icon-btn:not(:hover
 .og-story--graduate img{z-index:0!important;opacity:1!important;filter:none!important;display:block!important}
 .og-story--graduate::after{z-index:1!important;pointer-events:none}
 .og-story--graduate .og-story-content{position:relative;z-index:2}
-</style></head>
+</style>
+<style id="og-home-policy-auth-tablet-fix-v15">
+/* Policy / cookie notice: keep it docked at the foot of the page, below the first-visit tour. */
+.og-policy-dock-overlay{
+  position:fixed!important;inset:auto 0 max(12px,env(safe-area-inset-bottom)) 0!important;
+  top:auto!important;bottom:max(12px,env(safe-area-inset-bottom))!important;
+  align-items:flex-end!important;justify-content:center!important;
+  width:100%!important;height:auto!important;max-height:52dvh!important;
+  padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;
+  background:transparent!important;background-image:none!important;backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;box-shadow:none!important;overflow:visible!important;
+  pointer-events:none!important;z-index:4900!important;
+}
+.og-policy-dock-overlay .og-policy-dock-card{pointer-events:auto!important;}
+.og-policy-dock-card{
+  box-sizing:border-box!important;position:relative!important;inset:auto!important;top:auto!important;right:auto!important;
+  bottom:auto!important;left:auto!important;transform:none!important;float:none!important;
+  width:min(540px,calc(100vw - 24px))!important;max-width:540px!important;
+  max-height:min(42dvh,320px)!important;overflow:auto!important;overscroll-behavior:contain!important;
+  margin:0 auto!important;padding:clamp(13px,2vw,19px)!important;border-radius:18px!important;
+  box-shadow:0 14px 42px rgba(0,0,0,.24)!important;z-index:4901!important;
+}
+.og-policy-dock-card :is(h1,h2,h3,h4,p){overflow-wrap:anywhere;}
+.og-policy-dock-card :is(button,[role="button"],input[type="button"],input[type="submit"]),
+.og-policy-dock-card a[role="button"],
+.og-policy-dock-card a.button,
+.og-policy-dock-card .btn{
+  background:#c62828!important;background-image:none!important;color:#fff!important;
+  border:1px solid #a91f1f!important;border-radius:10px!important;font-weight:700!important;
+  text-decoration:none!important;box-shadow:none!important;opacity:1!important;
+}
+.og-policy-dock-card :is(button,[role="button"],input[type="button"],input[type="submit"]):hover,
+.og-policy-dock-card a[role="button"]:hover,
+.og-policy-dock-card a.button:hover,
+.og-policy-dock-card .btn:hover{background:#a91f1f!important;border-color:#941b1b!important;}
+.og-policy-dock-card :is(button,[role="button"],a,input):focus-visible{outline:2px solid #e57373!important;outline-offset:2px!important;}
+
+/* Dark appearance: login and registration should match the rest of the dark interface. */
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(#loginModal,#signupModal) .modal-content{
+  background:#151b17!important;background-image:none!important;color:#f1f6f2!important;
+  border:1px solid #39483d!important;box-shadow:0 24px 70px rgba(0,0,0,.5)!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(#loginModal,#signupModal) .modal-header{
+  background:#1a231d!important;background-image:none!important;color:#f1f6f2!important;
+  border-bottom:1px solid #3b4b40!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(#loginModal,#signupModal) .modal-title,
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(#loginModal,#signupModal) label,
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(#loginModal,#signupModal) .form-check-label{
+  color:#f1f6f2!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(#loginModal,#signupModal) .modal-body{
+  background:#151b17!important;background-image:none!important;color:#e5eee8!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(#loginModal,#signupModal) :is(.text-muted,.small.text-muted){color:#b7c8bd!important;}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(#loginModal,#signupModal) :is(.form-control,.form-select,input,select,textarea){
+  background:#202a23!important;color:#f3f7f4!important;border:1px solid #43584a!important;
+  box-shadow:none!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(#loginModal,#signupModal) :is(.form-control,.form-select,input,select,textarea)::placeholder{color:#a9b9ae!important;opacity:1!important;}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(#loginModal,#signupModal) :is(.form-control,.form-select,input,select,textarea):focus{
+  background:#202a23!important;color:#fff!important;border-color:#77c99d!important;
+  box-shadow:0 0 0 3px rgba(119,201,157,.16)!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(#loginModal,#signupModal) a{color:#9ee2bd!important;}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(#loginModal,#signupModal) .btn-dark{
+  background:#29372e!important;color:#f5faf6!important;border:1px solid #526958!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(#loginModal,#signupModal) .btn-close{
+  background-color:#34483a!important;border:1px solid #63856c!important;
+  filter:invert(1) grayscale(1) brightness(1.7)!important;opacity:1!important;
+}
+/* Account menu / sign-out entry uses the same dark contrast as the auth dialogs. */
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .dropdown-panel{
+  background:#151b17!important;color:#f1f6f2!important;border:1px solid #39483d!important;
+  box-shadow:0 18px 44px rgba(0,0,0,.42)!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .dropdown-panel :is(a,button){color:#edf5ef!important;}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .dropdown-panel :is(a,button):hover,
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .dropdown-panel :is(a,button):focus-visible{
+  background:#26372c!important;color:#fff!important;
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .dropdown-panel .dropdown-divider{background:#3a4a3f!important;}
+
+/* Tablet layout: keep education cards in balanced columns without clipped text or controls. */
+@media (min-width:641px) and (max-width:1024px){
+  .edu-group-grid,.og-edu-grid,.og-edu-live-grid,.og-directory-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;
+  }
+  .og-edu-toolgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;}
+  .edu-card,.paper-card,.og-edu-item,.og-edu-live-card,.og-directory-card{height:100%;min-width:0;}
+  .edu-card-img{height:clamp(150px,23vw,205px);}
+  .edu-card-body,.og-edu-item,.og-edu-live-card,.og-directory-card{padding:14px!important;}
+  .edu-card-title,.edu-card-sub,.edu-card-desc,.edu-card-meta,
+  .og-edu-item h3,.og-edu-description,.og-directory-card h3,.og-directory-description{
+    overflow-wrap:anywhere;word-break:normal;
+  }
+  .og-edu-item h3,.og-directory-card h3{font-size:16px;}
+  .og-edu-footer,.og-edu-live-card .og-edu-actions,.og-directory-card-foot{flex-wrap:wrap;}
+  .edu-discovery{padding:14px;}
+  .edu-filter-row{gap:6px;}
+  .edu-chip{padding:7px 5px;font-size:10px;min-height:52px;}
+}
+@media (min-width:641px) and (max-width:767px){
+  .og-edu-live-card img{height:clamp(115px,24vw,155px);}
+  .edu-card-img{height:clamp(140px,26vw,185px);}
+  .og-edu-item,.og-edu-live-card,.og-directory-card{padding:12px!important;}
+  .edu-card-foot{gap:6px;}
+  .edu-go-btn{font-size:11px;padding:8px 6px;}
+}
+@media (prefers-reduced-motion:reduce){
+  .og-policy-dock-card,.edu-card,.og-edu-item{transition:none!important;}
+}
+</style>
+
+</head>
 <body data-user-logged-in="{% if user.is_authenticated %}true{% else %}false{% endif %}" data-can-publish-education="{% if user.is_superuser or user.user_type == 'business' or user.user_type == 'admin' %}true{% else %}false{% endif %}" data-user-id="{% if user.is_authenticated %}{{ user.id }}{% else %}0{% endif %}" data-username="{% if user.is_authenticated %}{{ user.username }}{% else %}{% endif %}">
 
 <!-- ===== HEADER ===== -->
@@ -2879,6 +2995,7 @@ body:is([data-theme="dark"],.dark) .header-inner .nav-icons .icon-btn:not(:hover
 
     <!-- ===== PRICECHECK HERO ===== -->
 {% url 'pricecheck:products' as pc_products_url %}
+{% url 'pricecheck:supermarket-price-comparison' as pc_supermarket_url %}
 {% url 'pricecheck:offers' 0 as pc_offers_url %}
 {% url 'pricecheck:dashboard_api' as pc_dashboard_api_url %}
 {% url 'pricecheck:business_add_offer' as pc_stock_save_url %}
@@ -2898,7 +3015,7 @@ body:is([data-theme="dark"],.dark) .header-inner .nav-icons .icon-btn:not(:hover
     <div class="pc-hero-grid">
       <div class="pc-hero-copy">
         <h2 id="pcHeroTitle">Find the best price.<br>Shop smarter.</h2>
-        <p>Compare live offers, message sellers, check stock and buy securely from participating OppoGlobe merchants.</p>
+        <p>Discover supermarket listings and compare prices with local merchants. Message sellers and buy securely from participating OppoGlobe businesses.</p>
       </div>
       <!-- Decorative artwork; sample prices are illustrative only. -->
       <svg class="pc-art" viewBox="0 0 240 210" role="group" aria-label="PriceCheck shop and seller shortcuts" focusable="false">
@@ -2950,10 +3067,21 @@ body:is([data-theme="dark"],.dark) .header-inner .nav-icons .icon-btn:not(:hover
     <div class="pc-chips-row">
       <div class="pc-chips" id="pcHeroChips" role="group" aria-label="Product categories">
         <button type="button" class="pc-chip active" data-pc-open data-pc-category="" data-pc-hero-chip>All</button>
-        <button type="button" class="pc-chip" data-pc-open data-pc-category="Electronics" data-pc-hero-chip><i class="fas fa-mobile-screen-button" aria-hidden="true"></i>Electronics</button>
         <button type="button" class="pc-chip" data-pc-open data-pc-category="Groceries" data-pc-hero-chip><i class="fas fa-basket-shopping" aria-hidden="true"></i>Groceries</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Airtime" data-pc-hero-chip><i class="fas fa-sim-card" aria-hidden="true"></i>Airtime &amp; Data</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Digital Vouchers" data-pc-hero-chip><i class="fas fa-ticket" aria-hidden="true"></i>Digital Vouchers</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Electronics" data-pc-hero-chip><i class="fas fa-mobile-screen-button" aria-hidden="true"></i>Electronics</button>
         <button type="button" class="pc-chip" data-pc-open data-pc-category="Fashion" data-pc-hero-chip><i class="fas fa-shirt" aria-hidden="true"></i>Fashion</button>
         <button type="button" class="pc-chip" data-pc-open data-pc-category="Home &amp; Living" data-pc-hero-chip><i class="fas fa-couch" aria-hidden="true"></i>Home &amp; Living</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Beauty &amp; Personal Care" data-pc-hero-chip><i class="fas fa-heart" aria-hidden="true"></i>Beauty</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Health" data-pc-hero-chip><i class="fas fa-heart-pulse" aria-hidden="true"></i>Health</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Baby &amp; Kids" data-pc-hero-chip><i class="fas fa-baby" aria-hidden="true"></i>Baby &amp; Kids</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Household" data-pc-hero-chip><i class="fas fa-house" aria-hidden="true"></i>Household</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Automotive" data-pc-hero-chip><i class="fas fa-car" aria-hidden="true"></i>Automotive</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Stationery &amp; Office" data-pc-hero-chip><i class="fas fa-pen" aria-hidden="true"></i>Stationery</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Sports &amp; Outdoors" data-pc-hero-chip><i class="fas fa-person-hiking" aria-hidden="true"></i>Sports</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Pets" data-pc-hero-chip><i class="fas fa-paw" aria-hidden="true"></i>Pets</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Other" data-pc-hero-chip><i class="fas fa-box" aria-hidden="true"></i>Other</button>
       </div>
       <button type="button" class="pc-chip-next" data-pc-scroll aria-label="Show more categories"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
     </div>
@@ -2963,6 +3091,7 @@ body:is([data-theme="dark"],.dark) .header-inner .nav-icons .icon-btn:not(:hover
 <!-- One-page results sheet: bottom sheet on phones, centred panel on tablets and desktops. -->
 <div class="pc-veil" id="pcSheet" aria-hidden="true"
      data-products-url="{{ pc_products_url|default:'/pricecheck/api/products/' }}"
+     data-supermarket-url="{{ pc_supermarket_url|default:'/pricecheck/api/price-comparison/' }}"
      data-offers-url="{{ pc_offers_url|default:'/pricecheck/api/products/0/offers/' }}"
      data-branches-url=""
      data-message-url="{{ pc_message_url|default:'/pricecheck/offers/0/message/' }}" data-checkout-url="{{ pc_checkout_url|default:'/pricecheck/offers/0/checkout/' }}"
@@ -2983,10 +3112,21 @@ body:is([data-theme="dark"],.dark) .header-inner .nav-icons .icon-btn:not(:hover
       </div>
       <div class="pc-sheet-chips" id="pcSheetChips" role="group" aria-label="Filter by category">
         <button type="button" class="pc-chip sm active" data-pc-chip="">All</button>
-        <button type="button" class="pc-chip sm" data-pc-chip="Electronics">Electronics</button>
         <button type="button" class="pc-chip sm" data-pc-chip="Groceries">Groceries</button>
+        <button type="button" class="pc-chip sm" data-pc-chip="Airtime">Airtime &amp; Data</button>
+        <button type="button" class="pc-chip sm" data-pc-chip="Digital Vouchers">Digital Vouchers</button>
+        <button type="button" class="pc-chip sm" data-pc-chip="Electronics">Electronics</button>
         <button type="button" class="pc-chip sm" data-pc-chip="Fashion">Fashion</button>
         <button type="button" class="pc-chip sm" data-pc-chip="Home &amp; Living">Home &amp; Living</button>
+        <button type="button" class="pc-chip sm" data-pc-chip="Beauty &amp; Personal Care">Beauty</button>
+        <button type="button" class="pc-chip sm" data-pc-chip="Health">Health</button>
+        <button type="button" class="pc-chip sm" data-pc-chip="Baby &amp; Kids">Baby &amp; Kids</button>
+        <button type="button" class="pc-chip sm" data-pc-chip="Household">Household</button>
+        <button type="button" class="pc-chip sm" data-pc-chip="Automotive">Automotive</button>
+        <button type="button" class="pc-chip sm" data-pc-chip="Stationery &amp; Office">Stationery &amp; Office</button>
+        <button type="button" class="pc-chip sm" data-pc-chip="Sports &amp; Outdoors">Sports &amp; Outdoors</button>
+        <button type="button" class="pc-chip sm" data-pc-chip="Pets">Pets</button>
+        <button type="button" class="pc-chip sm" data-pc-chip="Other">Other</button>
       </div>
       <div class="pc-nearrow">
         <button type="button" class="pc-near" data-pc-near aria-pressed="false"><i class="fas fa-location-crosshairs" aria-hidden="true"></i><span>Near me</span></button>
@@ -3090,6 +3230,8 @@ body:is([data-theme="dark"],.dark) .header-inner .nav-icons .icon-btn:not(:hover
   <div class="pc-tiles">
     <button type="button" class="pc-tile" data-pc-open data-pc-category="Electronics"><span class="pc-tile-ico sky"><i class="fas fa-mobile-screen-button" aria-hidden="true"></i></span><span>Electronics</span></button>
     <button type="button" class="pc-tile" data-pc-open data-pc-category="Groceries"><span class="pc-tile-ico coral"><i class="fas fa-basket-shopping" aria-hidden="true"></i></span><span>Groceries</span></button>
+    <button type="button" class="pc-tile" data-pc-open data-pc-category="Airtime"><span class="pc-tile-ico sky"><i class="fas fa-mobile-screen-button" aria-hidden="true"></i></span><span>Airtime</span></button>
+    <button type="button" class="pc-tile" data-pc-open data-pc-category="Digital Vouchers"><span class="pc-tile-ico plum"><i class="fas fa-ticket" aria-hidden="true"></i></span><span>Digital Vouchers</span></button>
     <button type="button" class="pc-tile" data-pc-open data-pc-category="Fashion"><span class="pc-tile-ico plum"><i class="fas fa-shirt" aria-hidden="true"></i></span><span>Fashion</span></button>
     <button type="button" class="pc-tile" data-pc-open data-pc-category="Home &amp; Living"><span class="pc-tile-ico gold"><i class="fas fa-couch" aria-hidden="true"></i></span><span>Home &amp; Living</span></button>
     <button type="button" class="pc-tile" data-pc-open data-pc-category=""><span class="pc-tile-ico jade"><i class="fas fa-grip" aria-hidden="true"></i></span><span>More</span></button>
@@ -3631,15 +3773,47 @@ body:is([data-theme="dark"],.dark) .header-inner .nav-icons .icon-btn:not(:hover
   </div>
 </div></div></div>
 
-<!-- ===== CAR WASH QUICK ACCESS ===== -->
-<a id="carWashQuickWidget" href="/carwash/" aria-label="Open OppoGlobe Car Wash">
-  <img class="og-wash-avatar" src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1400&q=82" alt="" loading="lazy" decoding="async">
-  <span class="carwash-widget-copy">
-    <span class="carwash-widget-title"><span class="live-dot"></span> Car Wash</span>
-    <span class="carwash-widget-intro">Mobile wash or find a nearby drive-in.</span>
-  </span>
-  <span class="carwash-widget-arrow" aria-hidden="true"><i class="fas fa-arrow-up-right-from-square"></i></span>
-</a>
+<!-- ===== MOVABLE CAR WASH QUICK ACCESS / MINI-CARD ===== -->
+<div id="carWashWidgetDock" class="og-carwash-dock" aria-label="Car Wash floating shortcut">
+  <section id="ogCarWashCard" class="og-carwash-card" aria-label="OppoGlobe Car Wash card">
+    <div class="og-carwash-toolbar">
+      <div class="og-carwash-brandline">
+        <span class="og-carwash-live-dot" aria-hidden="true"></span>
+        <span class="og-carwash-brandname">Car Wash</span>
+        <span class="og-carwash-brandtag">OPPOGLOBE</span>
+      </div>
+      <div class="og-carwash-controls" aria-label="Car Wash card controls">
+        <button type="button" class="og-carwash-control og-carwash-drag" id="ogCarWashDragHandle"
+                aria-label="Move Car Wash card" title="Move card — drag this button">
+          <i class="fas fa-up-down-left-right" aria-hidden="true"></i><span>Move</span>
+        </button>
+        <button type="button" class="og-carwash-control og-carwash-minimize" id="ogCarWashMinimize"
+                aria-label="Minimize Car Wash card" title="Minimize card">
+          <i class="fas fa-minus" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="og-carwash-control og-carwash-dismiss" id="ogCarWashDismiss"
+                aria-label="Hide Car Wash card" title="Hide card">
+          <i class="fas fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+    <a id="carWashQuickWidget" href="/carwash/" aria-label="Open OppoGlobe Car Wash">
+      <img class="og-wash-avatar" src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1400&q=82" alt="" loading="lazy" decoding="async">
+      <span class="carwash-widget-copy">
+        <span class="carwash-widget-title"><span class="live-dot"></span> Car Wash</span>
+        <span class="carwash-widget-intro">Mobile wash or find a nearby drive-in.</span>
+      </span>
+      <span class="carwash-widget-arrow" aria-hidden="true"><i class="fas fa-arrow-up-right-from-square"></i></span>
+    </a>
+  </section>
+  <button type="button" id="ogCarWashRestoreCard" class="og-carwash-restore-card" hidden
+          aria-label="Restore Car Wash card" title="Bring the Car Wash card back">
+    <span class="og-carwash-restore-icon"><i class="fas fa-car-side" aria-hidden="true"></i></span>
+    <span class="og-carwash-restore-copy"><strong>Car Wash</strong><small>Open quick card</small></span>
+    <span class="og-carwash-restore-arrow"><i class="fas fa-chevron-up" aria-hidden="true"></i></span>
+  </button>
+  <span class="og-carwash-sr-only" id="ogCarWashMoveHelp">Drag the Move button to reposition the Car Wash card. Minimize keeps a compact launcher on screen. Hide turns it into a small launcher that you can tap to restore.</span>
+</div>
 
 <div class="toast-stack" id="toastStack"></div>
 <div class="pwa-prompt" id="pwaPrompt" role="group" aria-label="Install OppoGlobe"><i class="fas fa-mobile-screen" aria-hidden="true"></i><span>Install the OppoGlobe app</span><button type="button" class="close-btn" id="pwaCloseBtn" aria-label="Dismiss install prompt"><i class="fas fa-times" aria-hidden="true"></i></button></div>
@@ -3729,7 +3903,7 @@ body:is([data-theme="dark"],.dark) .header-inner .nav-icons .icon-btn:not(:hover
   </section>
   <div class="footer-bottom">
     <span>© 2026 OppoGlobe. All rights reserved.</span>
-    <div style="display:flex; gap:6px;"><a href="/privacy/">Privacy</a>·<a href="/terms/">Terms</a>·<a href="/site-cookies/">Cookies</a> · <button type="button" class="og-footer-cookie" onclick="window.ogOpenCookiePreferences()">Cookie preferences</button></div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;"><a href="/privacy/">Privacy</a>·<a href="/terms/">Terms</a>·<a href="/site-cookies/">Cookies</a> · <button type="button" class="og-footer-cookie" onclick="window.ogOpenCookiePreferences()">Cookie preferences</button></div>
   </div>
 </footer>
 
@@ -3740,7 +3914,7 @@ body:is([data-theme="dark"],.dark) .header-inner .nav-icons .icon-btn:not(:hover
   <div class="modal-box">
     <div class="modal-box-head"><h5>Book property</h5><button class="x-close" onclick="closePropertyBooking()" aria-label="Close"></button></div>
     <div class="modal-box-body">
-      <div class="booking-summary"><h4 id="bookingPropertyTitle">Property</h4><p id="bookingPropertyPurpose">Choose your dates and payment method.</p></div>
+      <div class="booking-summary"><h4 id="bookingPropertyTitle">Property</h4><p id="bookingPropertyPurpose">Choose your dates. Payment comes after the booking request is saved.</p></div>
       <div class="booking-grid">
         <div class="booking-field"><label>Check in</label><input id="bookingCheckIn" type="datetime-local"></div>
         <div class="booking-field"><label>Check out</label><input id="bookingCheckOut" type="datetime-local"></div>
@@ -3749,15 +3923,46 @@ body:is([data-theme="dark"],.dark) .header-inner .nav-icons .icon-btn:not(:hover
         <div class="booking-field full"><label>Special requests</label><textarea id="bookingSpecialRequests" rows="2" placeholder="Anything the host should know?"></textarea></div>
       </div>
       <div id="bookingMinimumStay" class="pay-setup-banner hidden"></div>
-      <div style="margin-top:13px;font-size:11px;font-weight:800;color:var(--ink-soft);">How do you want to pay?</div>
-      <div class="payment-choice-grid">
-        <button type="button" class="payment-choice cash active" data-payment-method="cash" onclick="selectPropertyPaymentMethod('cash')"><strong><i class="fas fa-money-bill-wave"></i> Cash</strong><span>Arrange cash payment with the property business.</span></button>
-        <button type="button" class="payment-choice card" data-payment-method="card" onclick="selectPropertyPaymentMethod('card')"><strong><i class="fas fa-credit-card"></i> Card · Yoco</strong><span>Secure hosted checkout. OppoGlobe never stores your card number.</span></button>
+      <div class="pay-setup-banner" style="margin-top:13px;">
+        <i class="fas fa-shield-halved me-1"></i>
+        Your booking request is saved first. You will choose Cash or Card on the next step.
       </div>
       <div class="checkout-total-row"><span>Estimated total</span><strong id="bookingEstimatedTotal">—</strong></div>
       <div id="bookingError" style="margin-top:9px;color:var(--danger);font-size:11px;"></div>
     </div>
-    <div class="modal-box-foot"><button class="link-btn" onclick="closePropertyBooking()">Cancel</button><button class="btn-jade" id="confirmPropertyBookingBtn" onclick="submitPropertyBooking()"><i class="fas fa-calendar-check me-1"></i> Continue</button></div>
+    <div class="modal-box-foot"><button class="link-btn" onclick="closePropertyBooking()">Cancel</button><button class="btn-jade" id="confirmPropertyBookingBtn" onclick="submitPropertyBooking()"><i class="fas fa-calendar-check me-1"></i> Create booking request</button></div>
+  </div>
+</div>
+
+
+<!-- PROPERTY BOOKING CHECKOUT: shown only after the booking record has been saved -->
+<div class="modal-veil property-booking-modal" id="propertyBookingPaymentModal" onclick="if(event.target===this)closePropertyBookingPayment()">
+  <div class="modal-box">
+    <div class="modal-box-head">
+      <h5>Choose how to pay</h5>
+      <button class="x-close" type="button" onclick="closePropertyBookingPayment()" aria-label="Close"></button>
+    </div>
+    <div class="modal-box-body">
+      <div class="booking-summary">
+        <h4 id="propertyCheckoutTitle">Booking saved</h4>
+        <p id="propertyCheckoutReference">Your booking request has been recorded.</p>
+      </div>
+      <div class="checkout-total-row">
+        <span>Booking total</span>
+        <strong id="propertyCheckoutTotal">—</strong>
+      </div>
+      <div class="payment-choice-grid" id="propertyBookingPaymentChoices">
+        <div class="empty-state">Loading payment methods…</div>
+      </div>
+      <div class="pay-setup-banner" style="margin-top:12px;">
+        <i class="fas fa-info-circle me-1"></i>
+        Cash stays pending until the property owner records that payment was received. Card payments are confirmed by Yoco.
+      </div>
+      <div id="propertyBookingPaymentError" style="margin-top:9px;color:var(--danger);font-size:11px;" role="alert"></div>
+    </div>
+    <div class="modal-box-foot">
+      <button type="button" class="link-btn" onclick="closePropertyBookingPayment()">Pay later</button>
+    </div>
   </div>
 </div>
 
@@ -4679,7 +4884,8 @@ function isStayBookableProperty(p){
 }
 function propertyPrimaryActionHTML(p){
   const id=p.id;
-  if(p.status!=='available') return `<button class="pill-btn booked" disabled>${p.status==='booked'?'Booked':'Unavailable'}</button>`;
+  // Owner-managed Available / Booked status is not a global customer booking lock.
+  // Customers can still submit requests; the owner reviews and confirms them.
   if(isStayBookableProperty(p)) return `<button class="pill-btn book" onclick="openPropertyBooking('${id}')">Book</button>`;
   return `<button class="pill-btn book" onclick="discussProperty('${id}','${escapeHtml(p.title||'Property').replace(/'/g,"\\'")}')">Enquire</button>`;
 }
@@ -4696,14 +4902,14 @@ function renderPropertyPurposeMeta(p){
   return `<div class="prop-meta"><span><i class="fas fa-bed"></i> ${p.bedrooms||0}</span><span><i class="fas fa-bath"></i> ${p.bathrooms||0}</span><span><i class="fas fa-car"></i> ${p.garages||p.parking_spaces||0}</span></div><span class="purpose-chip"><i class="fas fa-house"></i>${escapeHtml(purposeLabel)}</span>`;
 }
 
-let propertyBookingState={property:null,paymentMethod:'cash'};
+let propertyBookingState={property:null,booking:null,paymentMethods:[]};
 function bookProperty(id){ openPropertyBooking(id); }
 function openPropertyBooking(id){
   if(!requireLogin()) return;
   const p=(allProperties||[]).find(x=>String(x.id)===String(id));
   if(!p) return showToast('Property details are still loading','info');
   if(!isStayBookableProperty(p)) return discussProperty(id,(p.title||'Property').replace(/'/g,"\\'"));
-  propertyBookingState={property:p,paymentMethod:'cash'};
+  propertyBookingState={property:p,booking:null,paymentMethods:[]};
   document.getElementById('bookingPropertyTitle').textContent=p.title||'Property booking';
   document.getElementById('bookingPropertyPurpose').textContent=(p.property_purpose||p.listing_type||'Stay').replaceAll('_',' ');
   document.getElementById('bookingUnitPrice').value=`${p.price_currency||'ZAR'} ${Number(p.base_price||p.price||0).toLocaleString()} ${p.booking_unit?'/ '+String(p.booking_unit).replace('_',' '):''}`;
@@ -4715,18 +4921,11 @@ function openPropertyBooking(id){
   document.getElementById('bookingCheckIn').value=local(now);
   document.getElementById('bookingCheckOut').value=local(tomorrow);
   document.getElementById('bookingError').textContent='';
-  selectPropertyPaymentMethod('cash');
   updatePropertyBookingEstimate();
   document.getElementById('propertyBookingModal').classList.add('show');
   document.body.style.overflow='hidden';
 }
 function closePropertyBooking(){document.getElementById('propertyBookingModal')?.classList.remove('show');document.body.style.overflow='';}
-function selectPropertyPaymentMethod(method){
-  propertyBookingState.paymentMethod=method;
-  document.querySelectorAll('#propertyBookingModal .payment-choice').forEach(b=>b.classList.toggle('active',b.dataset.paymentMethod===method));
-  const btn=document.getElementById('confirmPropertyBookingBtn');
-  if(btn)btn.innerHTML=method==='card'?'<i class="fas fa-lock me-1"></i> Continue to Yoco':'<i class="fas fa-calendar-check me-1"></i> Book with cash';
-}
 function updatePropertyBookingEstimate(){
   const p=propertyBookingState.property;if(!p)return;
   const start=new Date(document.getElementById('bookingCheckIn').value),end=new Date(document.getElementById('bookingCheckOut').value);
@@ -4735,20 +4934,102 @@ function updatePropertyBookingEstimate(){
 }
 document.getElementById('bookingCheckIn')?.addEventListener('change',updatePropertyBookingEstimate);
 document.getElementById('bookingCheckOut')?.addEventListener('change',updatePropertyBookingEstimate);
+
+function openPropertyBookingPayment(booking, methods, amount, currency){
+  propertyBookingState.booking=booking;
+  propertyBookingState.paymentMethods=Array.isArray(methods)?methods:[];
+  const title=document.getElementById('propertyCheckoutTitle');
+  const ref=document.getElementById('propertyCheckoutReference');
+  const total=document.getElementById('propertyCheckoutTotal');
+  const choices=document.getElementById('propertyBookingPaymentChoices');
+  const err=document.getElementById('propertyBookingPaymentError');
+  title.textContent=propertyBookingState.property?.title||'Booking saved';
+  ref.textContent=`Booking ${booking.booking_reference||('#'+booking.id)} · Your request is recorded`;
+  total.textContent=`${currency||booking.currency||propertyBookingState.property?.price_currency||'ZAR'} ${Number(amount||booking.total_amount||booking.total_price||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+  err.textContent='';
+  const cards=[];
+  if(propertyBookingState.paymentMethods.includes('cash')){
+    cards.push(`<button type="button" class="payment-choice cash" onclick="startPropertyBookingPayment('cash')"><strong><i class="fas fa-money-bill-wave"></i> Pay cash</strong><span>Pay the property owner or host directly. OppoGlobe will track the payment until receipt is confirmed.</span></button>`);
+  }
+  if(propertyBookingState.paymentMethods.includes('card')){
+    cards.push(`<button type="button" class="payment-choice card" onclick="startPropertyBookingPayment('card')"><strong><i class="fas fa-credit-card"></i> Pay by card · Yoco</strong><span>Secure hosted card checkout. OppoGlobe does not store your card number.</span></button>`);
+  }
+  choices.innerHTML=cards.length?cards.join(''):'<div class="pay-setup-banner">No payment method is currently enabled for this property. Your booking is saved; please contact the property owner to arrange payment.</div>';
+  document.getElementById('propertyBookingPaymentModal').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function closePropertyBookingPayment(){
+  document.getElementById('propertyBookingPaymentModal')?.classList.remove('show');
+  document.body.style.overflow='';
+}
+
+async function startPropertyBookingPayment(method){
+  const booking=propertyBookingState.booking;
+  if(!booking?.id)return;
+  const choices=document.getElementById('propertyBookingPaymentChoices');
+  const err=document.getElementById('propertyBookingPaymentError');
+  err.textContent='';
+  choices.querySelectorAll('button').forEach(button=>button.disabled=true);
+  try{
+    const response=await fetch(`/api/bookings/${encodeURIComponent(booking.id)}/payment/`,{
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken(),'Accept':'application/json'},
+      body:JSON.stringify({payment_method:method})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.success)throw new Error(data.error||`Payment request failed (HTTP ${response.status}).`);
+    if(method==='card'){
+      const redirectUrl=data.redirect_url||data.checkout_url||data.payment_url;
+      if(!redirectUrl)throw new Error('The card payment was created but Yoco did not return a checkout link. No payment has been confirmed.');
+      window.location.assign(redirectUrl);
+      return;
+    }
+    closePropertyBookingPayment();
+    showToast('Cash selected. Your booking is saved, but payment remains pending until the host confirms receipt.','info');
+    loadProperties();
+  }catch(error){
+    err.textContent=error.message||'Could not start this payment.';
+    choices.querySelectorAll('button').forEach(button=>button.disabled=false);
+  }
+}
+
 async function submitPropertyBooking(){
   const p=propertyBookingState.property;if(!p)return;
   const err=document.getElementById('bookingError'),btn=document.getElementById('confirmPropertyBookingBtn');err.textContent='';
   const checkIn=document.getElementById('bookingCheckIn').value,checkOut=document.getElementById('bookingCheckOut').value;
   if(!checkIn||!checkOut){err.textContent='Choose check-in and check-out.';return;}
-  const old=btn.innerHTML;btn.disabled=true;btn.innerHTML='<span class="spin" style="width:13px;height:13px;"></span> Processing…';
+  if(new Date(checkOut)<=new Date(checkIn)){err.textContent='Check-out must be after check-in.';return;}
+  const old=btn.innerHTML;btn.disabled=true;btn.innerHTML='<span class="spin" style="width:13px;height:13px;"></span> Saving booking…';
   try{
-    const response=await fetch(`/api/properties/${encodeURIComponent(p.id)}/book/`,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken(),'Accept':'application/json'},body:JSON.stringify({check_in:new Date(checkIn).toISOString(),check_out:new Date(checkOut).toISOString(),number_of_guests:Number(document.getElementById('bookingGuests').value||1),special_requests:document.getElementById('bookingSpecialRequests').value||'',payment_method:propertyBookingState.paymentMethod})});
-    const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||'Could not create booking.');
-    if(propertyBookingState.paymentMethod==='card'&&data.redirect_url){window.location.href=data.redirect_url;return;}
-    closePropertyBooking();showToast('Booking created — cash selected','success');loadProperties();
-  }catch(e){err.textContent=e.message||'Could not create booking.';}finally{btn.disabled=false;btn.innerHTML=old;}
+    const response=await fetch(`/api/properties/${encodeURIComponent(p.id)}/book/`,{
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken(),'Accept':'application/json'},
+      body:JSON.stringify({
+        check_in:new Date(checkIn).toISOString(),
+        check_out:new Date(checkOut).toISOString(),
+        number_of_guests:Number(document.getElementById('bookingGuests').value||1),
+        special_requests:document.getElementById('bookingSpecialRequests').value||''
+      })
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.success)throw new Error(data.error||`Could not create booking (HTTP ${response.status}).`);
+    if(!data.booking?.id)throw new Error('The server responded without a booking reference. Please check My bookings before trying again.');
+    const booking=data.booking;
+    const available=data.available_methods||data.payment_methods||[];
+    const amount=data.amount||booking.total_amount||booking.total_price||0;
+    const currency=data.currency||booking.currency||p.price_currency||'ZAR';
+    closePropertyBooking();
+    showToast('Booking request saved. Choose a payment method to continue.','success');
+    openPropertyBookingPayment(booking,available,amount,currency);
+  }catch(e){
+    err.textContent=e.message||'Could not create booking.';
+  }finally{
+    btn.disabled=false;
+    btn.innerHTML=old;
+  }
 }
-
 async function openPropertyPaymentSetup(){
   document.getElementById('profileMenu')?.classList.remove('show');
   document.getElementById('propertyPaymentSetupModal').classList.add('show');document.body.style.overflow='hidden';
@@ -5208,7 +5489,7 @@ function enterReelsFullscreen(reelEl){
   document.body.classList.add('reels-fullscreen');
   document.getElementById('mobileBottomNav')?.classList.add('hide');
   document.getElementById('aiToggle')?.style.setProperty('visibility','hidden');
-  document.getElementById('carWashQuickWidget')?.style.setProperty('visibility','hidden');
+  document.getElementById('carWashWidgetDock')?.style.setProperty('visibility','hidden');
   const target=reelEl||feed.querySelector('.reels-item');
   if(target){
     requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'auto'}));
@@ -5219,7 +5500,7 @@ function exitReelsFullscreen(){
   document.body.classList.remove('reels-fullscreen');
   document.getElementById('mobileBottomNav')?.classList.remove('hide');
   document.getElementById('aiToggle')?.style.removeProperty('visibility');
-  document.getElementById('carWashQuickWidget')?.style.removeProperty('visibility');
+  document.getElementById('carWashWidgetDock')?.style.removeProperty('visibility');
 }
 document.getElementById('reelsFullscreenClose')?.addEventListener('click',exitReelsFullscreen);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('reels-fullscreen'))exitReelsFullscreen();});
@@ -5990,6 +6271,7 @@ function ogEducationImageFallback(img){
   if (!root) return;
 
   var PRODUCTS_URL = root.dataset.productsUrl;
+  var SUPERMARKET_URL = root.dataset.supermarketUrl;
   var OFFERS_URL = root.dataset.offersUrl;      // e.g. /pricecheck/api/products/0/offers/
   var BRANCHES_URL = root.dataset.branchesUrl;
 
@@ -6003,8 +6285,8 @@ function ogEducationImageFallback(img){
   var radiusWrap = root.querySelector('.pc-radius');
   var radiusEl = document.getElementById('pcRadius');
 
-  var state = { q: '', category: '', view: 'products', product: null, coords: null, nearOnly: false, radius: 25 };
-  var controller = null, timer = null, lastFocus = null, prevOverflow = '';
+  var state = { q: '', category: '', view: 'products', product: null, coords: null, nearOnly: false, radius: 25, supermarketPage: 1, supermarketHasMore: false, supermarketTotal: 0, supermarketLoadingMore: false };
+  var controller = null, supermarketController = null, timer = null, lastFocus = null, prevOverflow = '';
 
   /* ---------- helpers ---------- */
   function esc(v) {
@@ -6051,6 +6333,85 @@ function ogEducationImageFallback(img){
           return d;
         });
       });
+  }
+  function getSupermarketJson(url) {
+    if (supermarketController) supermarketController.abort();
+    supermarketController = new AbortController();
+    return fetch(url, {
+      headers: { Accept: 'application/json' },
+      credentials: 'same-origin',
+      signal: supermarketController.signal
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) throw new Error(d.error || ('Supermarket request failed (' + r.status + ')'));
+        return d;
+      });
+    });
+  }
+  var PC_CATEGORY_ORDER = [
+    'groceries', 'airtime', 'digital_vouchers', 'electronics', 'fashion', 'home_living',
+    'beauty_personal_care', 'health', 'baby_kids', 'household', 'automotive',
+    'stationery_office', 'sports_outdoors', 'pets', 'alcohol_beverages', 'other'
+  ];
+  var PC_CATEGORY_META = {
+    groceries: ['Groceries', 'Food, fresh produce, drinks and everyday food products'],
+    airtime: ['Airtime & Data', 'Mobile network airtime, data bundles and voice packages'],
+    digital_vouchers: ['Digital Vouchers', 'Gift cards, app credits, gaming and other prepaid digital vouchers'],
+    electronics: ['Electronics', 'Phones, computers, TVs, accessories and electronic devices'],
+    fashion: ['Fashion', 'Clothing, footwear, bags and fashion accessories'],
+    home_living: ['Home & Living', 'Furniture, bedding, kitchenware and home décor'],
+    beauty_personal_care: ['Beauty & Personal Care', 'Skincare, haircare, cosmetics and personal care'],
+    health: ['Health', 'Health, pharmacy and wellness products'],
+    baby_kids: ['Baby & Kids', 'Baby care, nappies, feeding and children’s products'],
+    household: ['Household', 'Cleaning, laundry, paper products and household essentials'],
+    automotive: ['Automotive', 'Car care, vehicle accessories and automotive products'],
+    stationery_office: ['Stationery & Office', 'School, stationery, printing and office supplies'],
+    sports_outdoors: ['Sports & Outdoors', 'Sports, fitness, camping and outdoor equipment'],
+    pets: ['Pets', 'Pet food, treats and pet-care products'],
+    alcohol_beverages: ['Alcohol & Beverages', 'Alcoholic drinks and beverage products'],
+    other: ['Other products', 'Retailer products that need a more specific product description']
+  };
+  function pcCategorySlug(value) {
+    var raw = String(value || '').toLowerCase().trim().replace(/&/g, ' and ');
+    raw = raw.replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    var aliases = {
+      'home_and_living': 'home_living', 'beauty': 'beauty_personal_care',
+      'beauty_and_personal_care': 'beauty_personal_care', 'personal_care': 'beauty_personal_care',
+      'baby': 'baby_kids', 'baby_and_kids': 'baby_kids', 'stationery': 'stationery_office',
+      'stationery_and_office': 'stationery_office', 'sports': 'sports_outdoors',
+      'sports_and_outdoors': 'sports_outdoors', 'alcohol': 'alcohol_beverages',
+      'beverages': 'alcohol_beverages', 'data': 'airtime', 'airtime_and_data': 'airtime',
+      'digital_voucher': 'digital_vouchers', 'gift_cards': 'digital_vouchers', 'vouchers': 'digital_vouchers'
+    };
+    return aliases[raw] || raw;
+  }
+  function pcClassifySupermarketProduct(p) {
+    var supplied = pcCategorySlug(p && (p.category || p.category_label));
+    var text = String((p && p.title) || '') + ' ' + String((p && p.product_url) || '');
+    var rules = [
+      // Airtime requires clear telecom, data, voice or recharge wording.
+      ['airtime', /\b(?:airtime|air\s*time|mobile\s+recharge|prepaid\s+data|data\s+bundle|data\s+voucher|sim\s+card|voice\s+bundle|voice\s+voucher|minutes?\s+(?:voice|all[ -]?net)|direct\s+top[\s-]?up|top[\s-]?up)\b|\b(?:mtn|vodacom|telkom|cell\s*c|rain|k['’]?nect)\b.*\b(?:airtime|data|voice|minutes?|recharge|prepaid|bundle|top[\s-]?up)\b/i],
+      // Generic vouchers are not Airtime. Telecom-specific signals above win first.
+      ['digital_vouchers', /\b(?:digital\s+voucher|voucher\s+code|gift\s+card|gift\s+voucher|1voucher|blu\s+voucher|google\s+play|roblox|steam\s+wallet|gaming\s+voucher|playstation\s+(?:store|network)|xbox\s+gift|uber\s+(?:rider|eats)|ott\s+.*voucher)\b/i],
+      ['electronics', /\b(?:iphone|ipad|macbook|imac|galaxy\s+[a-z]?\d*|smartphone|mobile\s+phone|cellphone|laptop|notebook|tablet|smart\s*tv|television|headphones|earbuds|charger|power\s*bank|camera|gaming\s+console|playstation|xbox|keyboard|computer\s+mouse|monitor|printer|router|speaker|usb\s+(?:cable|drive)|hard\s+drive|memory\s+card|appliance|electronics?)\b/i],
+      ['fashion', /\b(?:t[ -]?shirt|shirt|blouse|dress|jeans|trousers|pants|shorts|skirt|jacket|coat|hoodie|sweater|socks|underwear|bra|shoes|sneakers|trainers|boots|sandals|handbag|backpack|belt|cap|hat|scarf)\b/i],
+      ['baby_kids', /\b(?:baby|infant|newborn|nappy|nappies|diaper|diapers|baby\s+wipes|baby\s+food|formula|feeding\s+bottle|stroller|pram|cot|toddler|kids?\s+toy|toy\s+for\s+kids)\b/i],
+      ['health', /\b(?:paracetamol|ibuprofen|aspirin|pain\s+relief|cough\s+mixture|cold\s+and\s+flu|vitamin|supplement|antiseptic|bandage|plaster|thermometer|pharmacy|medical|first\s+aid|sanitary\s+pad|tampon)\b/i],
+      ['beauty_personal_care', /\b(?:shampoo|conditioner|body\s+wash|soap|face\s+wash|moisturiser|moisturizer|lotions?|body\s+cream|face\s+cream|hand\s+cream|lotions?\s+or\s+creams?|roll[\s-]?on|sunscreen|deodorant|toothpaste|toothbrush|mouthwash|perfume|fragrance|makeup|mascara|lipstick|foundation|skincare|hair\s+colour|hair\s+color|razor|shaving\s+cream)\b/i],
+      ['household', /\b(?:washing\s+powder|laundry\s+detergent|fabric\s+softener|dishwashing|dish\s+soap|dishwasher|bleach|disinfectant|floor\s+cleaner|surface\s+cleaner|toilet\s+cleaner|toilet\s+paper|tissue|paper\s+towel|refuse\s+bag|bin\s+liner|garbage\s+bag|cleaning\s+cloth|sponge|air\s+freshener)\b/i],
+      ['home_living', /\b(?:furniture|sofa|couch|chair|table|desk|bed|mattress|pillow|duvet|blanket|bedding|bedsheet|curtain|rug|carpet|lamp|lighting|decor|ornament|cookware|pot\s+set|pan\b|kettle|toaster|microwave|vacuum\s+cleaner|storage\s+box|garden\s+tool|planter)\b/i],
+      ['automotive', /\b(?:motor\s+oil|engine\s+oil|car\s+wash|car\s+care|tyre|tire|windscreen|windshield|car\s+mat|vehicle\s+accessory|brake\s+fluid|coolant|car\s+battery|automotive)\b/i],
+      ['stationery_office', /\b(?:pen|pencil|marker|highlighter|notebook|exercise\s+book|school\s+book|crayon|ruler|eraser|glue\s+stick|stapler|paper\s+ream|printer\s+paper|file\s+folder|office\s+suppl|stationery)\b/i],
+      ['sports_outdoors', /\b(?:football|soccer\s+ball|rugby(?:\s+ball)?|basketball|tennis|cricket|gym|fitness|dumbbell|yoga|camping|tent|sleeping\s+bag|hiking|bicycle|cycling|sports\s+wear|exercise\s+mat)\b/i],
+      ['pets', /\b(?:dog\s+food|cat\s+food|pet\s+food|puppy|kitten|cat\s+litter|pet\s+treat|pet\s+shampoo|bird\s+seed|fish\s+food|pet\s+care)\b/i],
+      ['alcohol_beverages', /\b(?:beer|lager|cider|wine|whisky|whiskey|vodka|gin|rum|brandy|champagne|sparkling\s+wine|liqueur)\b/i],
+      ['groceries', /\b(?:milk|bread|loaf|butter|margarine|cheese|yogh?urt|eggs?|chicken|beef|lamb|pork|fish|seafood|mince|sausage|bacon|ham|rice|pasta|noodles|cereal|flakes|oats|flour|sugar|salt|oil|sauce|ketchup|tomato|potato|onion|carrot|apple|banana|orange|grape|berry|lettuce|spinach|vegetable|fruit|bean|lentil|soup|canned|biscuit|cookie|chocolate|sweet|candy|snack|chips|crisps|spread|coffee|tea|juice|water|soda|cooldrink|soft\s+drink|energy\s+drink|frozen\s+food|pizza|ice\s+cream|bakery|food|grocery)\b/i]
+    ];
+    for (var i = 0; i < rules.length; i++) {
+      if (rules[i][1].test(text)) return rules[i][0];
+    }
+    // Use source category only when the title/URL does not give a clear match.
+    return PC_CATEGORY_META[supplied] ? supplied : 'other';
   }
   function setBody(html) { bodyEl.innerHTML = html; bodyEl.scrollTop = 0; }
   function note(msg) { noteEl.textContent = msg || ''; }
@@ -6114,16 +6475,93 @@ function ogEducationImageFallback(img){
 
   function loadProducts() {
     state.view = 'products';
+    state.supermarketPage = 1;
+    state.supermarketHasMore = false;
+    state.supermarketTotal = 0;
+    state.supermarketLoadingMore = false;
     syncChrome();
     setBody(skeleton(6));
-    getJson(PRODUCTS_URL + '?' + qs({ q: state.q, category: state.category })).then(function (d) {
-      var list = d.results || [];
-      if (!list.length) {
-        setBody(empty('fa-magnifying-glass', 'No products found', 'Try another word, a brand name or a barcode — or pick a different category.'));
+
+    var merchantRequest = getJson(PRODUCTS_URL + '?' + qs({ q: state.q, category: state.category }))
+      .catch(function (err) {
+        if (err && err.name === 'AbortError') throw err;
+        console.warn('Merchant product search failed:', err);
+        return { results: [], requestFailed: true };
+      });
+
+    // The scraper records are independent of Product/Offer, so request them separately.
+    // Do not present supermarket catalogue records as nearby stock: those records are not branch-specific.
+    var selectedCategory = pcCategorySlug(state.category);
+    // Supermarket listings are classified into all catalogue categories by the API.
+    // Do not restrict the request to Groceries/Airtime: Electronics, Fashion, etc. belong here too.
+    var showSupermarkets = !state.nearOnly && !!SUPERMARKET_URL;
+    var supermarketRequest = (showSupermarkets && SUPERMARKET_URL)
+      ? getSupermarketJson(SUPERMARKET_URL + '?' + qs({ q: state.q, limit: 100, page: 1, in_stock: 'true', category: state.category }))
+          .catch(function (err) {
+            if (err && err.name === 'AbortError') throw err;
+            console.warn('Supermarket price search failed:', err);
+            return { results: [], requestFailed: true };
+          })
+      : Promise.resolve({ results: [] });
+
+    Promise.all([merchantRequest, supermarketRequest]).then(function (responses) {
+      var merchantData = responses[0] || {};
+      var supermarketData = responses[1] || {};
+      var merchants = merchantData.results || [];
+      var supermarkets = supermarketData.results || [];
+      state.supermarketPage = Number(supermarketData.page || 1);
+      state.supermarketHasMore = Boolean(supermarketData.has_more);
+      state.supermarketTotal = Number(supermarketData.total_count || supermarkets.length);
+
+      if (!merchants.length && !supermarkets.length) {
+        var message = state.nearOnly
+          ? 'No nearby merchant products were found. Supermarket listings are hidden in Near me mode because they are not branch-specific.'
+          : (selectedCategory === 'airtime' ? 'No airtime or data vouchers matched that search yet.' : 'No products in this category matched that search. Try another word or choose a different category.');
+        setBody(empty('fa-magnifying-glass', 'No products found', message));
         return;
       }
-      setBody('<div class="pc-grid">' + list.map(productCard).join('') + '</div>' +
-        '<p class="pc-disclaimer">Prices are supplied by retailers and can change. Always confirm the price in store or at checkout.</p>');
+
+      var html = '';
+      if (merchants.length) {
+        html += resultSectionHeading('OppoGlobe merchants', 'Products listed by participating local businesses', merchants.length);
+        html += '<div class="pc-grid">' + merchants.map(productCard).join('') + '</div>';
+      }
+      if (supermarkets.length) {
+        var grouped = {};
+        supermarkets.forEach(function (item) {
+          var category = pcClassifySupermarketProduct(item);
+          if (selectedCategory && category !== selectedCategory) return;
+          if (!grouped[category]) grouped[category] = [];
+          grouped[category].push(item);
+        });
+
+        var categoryOrder = PC_CATEGORY_ORDER.slice();
+        Object.keys(grouped).forEach(function (category) {
+          if (categoryOrder.indexOf(category) === -1) categoryOrder.push(category);
+        });
+        categoryOrder.forEach(function (category) {
+          var items = grouped[category] || [];
+          if (!items.length) return;
+          var meta = PC_CATEGORY_META[category] || PC_CATEGORY_META.other;
+          html += resultSectionHeading(meta[0], meta[1], items.length);
+          html += '<div class="pc-grid">' + items.map(supermarketCard).join('') + '</div>';
+        });
+        html += '<div id="pcSupermarketMoreContainer"></div>';
+        html += '<p class="pc-supermarket-disclaimer">Products are automatically grouped by product name and listing details. Check the product, pack size, price and retailer terms before purchase. Prices and availability can vary by store or delivery area; listings do not confirm branch stock.</p>';
+      }
+      if (state.nearOnly) {
+        html += '<p class="pc-disclaimer">Near me filters participating merchant offers only. Supermarket catalogue prices are not branch-specific.</p>';
+      } else {
+        html += '<p class="pc-disclaimer">Prices are supplied by retailers and merchants and can change. Confirm the product, price and availability with the seller before purchase.</p>';
+      }
+      if (state.supermarketHasMore) {
+        var remaining = Math.max(0, state.supermarketTotal - supermarkets.length);
+        html += '<div class="pc-load-more-wrap"><button type="button" class="pc-load-more" data-pc-load-more>Load 100 more products' + (remaining ? ' · ' + esc(remaining) + ' remaining' : '') + '</button></div>';
+      }
+      setBody(html);
+      if ((merchantData.requestFailed || supermarketData.requestFailed) && !noteEl.textContent) {
+        note('Some price sources could not be loaded. The available results are still shown.');
+      }
     }).catch(handleError);
   }
 
@@ -6142,25 +6580,176 @@ function ogEducationImageFallback(img){
       (p.brand ? '<span class="pc-product-brand">' + esc(p.brand) + '</span>' : '') + price + '</span></button>';
   }
 
+  function resultSectionHeading(title, subtitle, count) {
+    return '<div class="pc-result-section"><div class="pc-result-heading"><div><strong>' + esc(title) + '</strong><small>' + esc(subtitle) + '</small></div>' +
+      '<span class="pc-result-count">' + esc(count) + '</span></div></div>';
+  }
+
+  function loadMoreSupermarkets() {
+    if (!SUPERMARKET_URL || !state.supermarketHasMore || state.supermarketLoadingMore) return;
+    var button = root.querySelector('[data-pc-load-more]');
+    if (!button) return;
+    state.supermarketLoadingMore = true;
+    button.disabled = true;
+    button.textContent = 'Loading more products…';
+
+    var nextPage = state.supermarketPage + 1;
+    getSupermarketJson(SUPERMARKET_URL + '?' + qs({
+      q: state.q,
+      limit: 100,
+      page: nextPage,
+      in_stock: 'true',
+      category: state.category
+    })).then(function (data) {
+      var items = data.results || [];
+      var grouped = {};
+      items.forEach(function (item) {
+        var category = pcClassifySupermarketProduct(item);
+        if (!grouped[category]) grouped[category] = [];
+        grouped[category].push(item);
+      });
+
+      var moreHtml = '';
+      Object.keys(grouped).forEach(function (category) {
+        var meta = PC_CATEGORY_META[category] || PC_CATEGORY_META.other;
+        var list = grouped[category];
+        moreHtml += resultSectionHeading(meta[0] + ' · More', meta[1], list.length);
+        moreHtml += '<div class="pc-grid">' + list.map(supermarketCard).join('') + '</div>';
+      });
+      var container = document.getElementById('pcSupermarketMoreContainer');
+      if (container && moreHtml) container.insertAdjacentHTML('beforeend', moreHtml);
+
+      state.supermarketPage = Number(data.page || nextPage);
+      state.supermarketHasMore = Boolean(data.has_more);
+      state.supermarketTotal = Number(data.total_count || state.supermarketTotal);
+      state.supermarketLoadingMore = false;
+
+      if (state.supermarketHasMore) {
+        var remaining = Math.max(0, state.supermarketTotal - (state.supermarketPage * 100));
+        button.disabled = false;
+        button.textContent = 'Load 100 more products' + (remaining ? ' · ' + remaining + ' remaining' : '');
+      } else {
+        button.parentNode && button.parentNode.remove();
+      }
+    }).catch(function (err) {
+      state.supermarketLoadingMore = false;
+      if (err && err.name === 'AbortError') return;
+      button.disabled = false;
+      button.textContent = 'Try loading more products again';
+      note('Could not load the next catalogue page: ' + (err && err.message ? err.message : 'Please try again.'));
+    });
+  }
+
+  function supermarketCard(p) {
+    var retailer = p.retailer_name || p.retailer || 'Supermarket';
+    var image = safeUrl(p.image_url);
+    var url = safeUrl(p.product_url);
+    var regular = Number(p.price);
+    var promo = p.promo_price == null ? NaN : Number(p.promo_price);
+    var promoAvailable = isFinite(promo) && promo > 0 && isFinite(regular) && promo < regular;
+    // Keep the promotional label, but hide a wildly implausible "Was" amount
+    // when a source has parsed a malformed original price (e.g. R200,001).
+    var hasPromo = promoAvailable && regular <= promo * 10;
+    var effective = p.effective_price != null ? p.effective_price : (promoAvailable ? promo : p.price);
+    var bundle = /\bbuy\s+(?:any\s+)?\d+\s+for\b/i.test(String(p.title || ''));
+    var priceLabel = bundle ? 'Advertised bundle total' : (promoAvailable ? 'Promotional price' : 'Listed price');
+    var was = hasPromo ? '<span class="pc-supermarket-was">Was ' + esc(money(regular)) + '</span>' : '';
+    var checked = p.last_synced ? 'Checked ' + ago(p.last_synced) : 'Last check not supplied';
+    var productCategory = pcClassifySupermarketProduct(p);
+    var categoryMeta = PC_CATEGORY_META[productCategory] || PC_CATEGORY_META.other;
+    var kind = categoryMeta[0];
+    var noteText = bundle ? 'Multi-buy offer: confirm the qualifying quantity and terms.' : (productCategory === 'airtime' ? 'Mobile airtime, data or voice package. Confirm the network and voucher terms before purchase.' : (productCategory === 'digital_vouchers' ? 'Digital gift or service voucher. Confirm its value, validity and redemption terms before purchase.' : 'Automatically classified retailer listing; confirm final price and availability with the store.'));
+
+    return '<article class="pc-product pc-supermarket-card">' +
+      '<div class="pc-supermarket-top"><span class="pc-supermarket-store">' + esc(retailer) + '</span><span class="pc-supermarket-kind">' + esc(kind) + '</span></div>' +
+      '<span class="pc-product-img">' + (image ? '<img src="' + esc(image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '<i class="fas fa-basket-shopping" aria-hidden="true"></i>') + '</span>' +
+      '<span class="pc-product-info"><span class="pc-product-name">' + esc(p.title || 'Supermarket product') + '</span>' +
+      '<span class="pc-supermarket-price-line"><strong class="pc-product-price">' + esc(money(effective)) + '</strong>' + was + '</span>' +
+      '<span class="pc-supermarket-price-label">' + esc(priceLabel) + '</span>' +
+      '<span class="pc-supermarket-note">' + esc(noteText) + '</span>' +
+      '<span class="pc-supermarket-checked">' + esc(checked) + '</span>' +
+      (url ? '<a class="pc-supermarket-link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer nofollow">Open retailer <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>' : '') +
+      '</span></article>';
+  }
+
   function loadOffers() {
     var p = state.product;
     if (!p) return loadProducts();
     state.view = 'offers';
     syncChrome();
     setBody(skeleton(4, 'row'));
+
     var params = locParams();
     if (state.nearOnly && state.coords) params.nearby = '1';
-    getJson(offersUrl(p.id) + '?' + qs(params)).then(function (d) {
-      var list = d.offers || [];
+    var merchantRequest = getJson(offersUrl(p.id) + '?' + qs(params))
+      .catch(function (err) {
+        if (err && err.name === 'AbortError') throw err;
+        console.warn('Merchant offer lookup failed:', err);
+        return { offers: [], requestFailed: true };
+      });
+    var supermarketRequest = (!state.nearOnly && SUPERMARKET_URL)
+      ? getSupermarketJson(SUPERMARKET_URL + '?' + qs({ q: p.name, limit: 30, in_stock: 'true' }))
+          .catch(function (err) {
+            if (err && err.name === 'AbortError') throw err;
+            console.warn('Related supermarket lookup failed:', err);
+            return { results: [], requestFailed: true };
+          })
+      : Promise.resolve({ results: [] });
+
+    Promise.all([merchantRequest, supermarketRequest]).then(function (responses) {
+      var merchantData = responses[0] || {};
+      var supermarketData = responses[1] || {};
+      var list = merchantData.offers || [];
+      var supermarkets = supermarketData.results || [];
       var head = '<div class="pc-offer-head">' + productImage({ image: p.image }) + '<div><strong>' + esc(p.name) + '</strong><span>' + esc(p.brand || 'Compare stores') + '</span><div class="pc-social-inline"><button type="button" class="pc-market-btn outline" data-pc-social="reviews">★ Ratings & reviews</button><button type="button" class="pc-market-btn outline" data-pc-social="share">↗ Share</button></div></div></div>';
-      if (!list.length) {
-        setBody(head + empty('fa-store-slash', state.nearOnly ? 'No nearby stores have this' : 'No prices available yet',
-          state.nearOnly ? 'Try a bigger radius, or switch off Near me to compare every store.' : 'Check back soon — retailers update prices regularly.'));
+      var html = head;
+
+      if (!list.length && !supermarkets.length) {
+        setBody(head + empty('fa-store-slash', state.nearOnly ? 'No nearby merchant offers' : 'No prices available yet',
+          state.nearOnly ? 'Try a bigger radius, or switch off Near me to compare all merchant and supermarket listings.' : 'Check back soon — retailers and merchants update listings regularly.'));
         return;
       }
-      setBody(head + '<ul class="pc-offers">' + list.map(function (o, i) { return offerRow(o, i === 0); }).join('') + '</ul>' +
-        '<p class="pc-disclaimer">Prices are supplied by retailers and can change. Delivery fees and stock are not guaranteed — confirm before you buy.</p>');
+
+      if (list.length) {
+        html += resultSectionHeading('OppoGlobe merchant offers', 'Offers from participating local businesses', list.length);
+        html += '<ul class="pc-offers">' + list.map(function (o, i) { return offerRow(o, i === 0); }).join('') + '</ul>';
+      }
+      if (supermarkets.length) {
+        html += resultSectionHeading('Potential supermarket matches', 'Matched by product name — check brand, size and pack quantity', supermarkets.length);
+        html += '<ul class="pc-offers">' + supermarkets.map(function (o, i) { return supermarketOfferRow(o, i === 0); }).join('') + '</ul>';
+      }
+      if (state.nearOnly) {
+        html += '<p class="pc-disclaimer">Near me filters participating merchant offers only. Supermarket catalogue prices are not branch-specific and are hidden in this view.</p>';
+      } else {
+        html += '<p class="pc-disclaimer">Supermarket matches are based on product-name text and may not be the exact same brand or pack size. Confirm details, offer conditions, availability and final price with the retailer.</p>';
+      }
+      setBody(html);
+      if ((merchantData.requestFailed || supermarketData.requestFailed) && !noteEl.textContent) {
+        note('Some price sources could not be loaded. The available results are still shown.');
+      }
     }).catch(handleError);
+  }
+
+  function supermarketOfferRow(o, best) {
+    var retailer = o.retailer_name || o.retailer || 'Supermarket';
+    var url = safeUrl(o.product_url);
+    var regular = Number(o.price);
+    var promo = o.promo_price == null ? NaN : Number(o.promo_price);
+    var hasPromo = isFinite(promo) && promo > 0 && isFinite(regular) && promo < regular && regular <= promo * 10;
+    var effective = o.effective_price != null ? o.effective_price : (hasPromo ? promo : o.price);
+    var bundle = /\bbuy\s+(?:any\s+)?\d+\s+for\b/i.test(String(o.title || ''));
+    var meta = [];
+    if (o.last_synced) meta.push('<i class="far fa-clock" aria-hidden="true"></i> Checked ' + esc(ago(o.last_synced)));
+    meta.push(bundle ? 'Multi-buy offer — confirm qualifying quantity' : 'Retailer catalogue listing');
+    return '<li class="pc-offer' + (best ? ' best' : '') + '"><div class="pc-offer-main"><strong>' + esc(retailer) + '</strong>' +
+      '<span class="pc-supermarket-offer-title">' + esc(o.title || '') + '</span>' +
+      '<span class="pc-offer-meta">' + meta.join('<br>') + '</span></div>' +
+      '<div class="pc-offer-side">' + (best ? '<span class="pc-best">Lowest supermarket listing</span>' : '') +
+      '<span class="pc-price">' + esc(money(effective)) + '</span>' +
+      (hasPromo ? '<small class="pc-supermarket-was">Was ' + esc(money(regular)) + '</small>' : '') +
+      (url ? '<a class="pc-link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer nofollow">Open retailer <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>' : '') +
+      '<small class="pc-market-unavailable">Retailer listing · availability not verified</small>' +
+      '</div></li>';
   }
 
   function offerRow(o, best) {
@@ -6182,6 +6771,7 @@ function ogEducationImageFallback(img){
   function loadStores() {
     state.view = 'stores';
     syncChrome();
+    if (supermarketController) supermarketController.abort();
     if (!state.coords) {
       setBody(empty('fa-location-crosshairs', 'See stores close to you', 'Share your location to find participating stores within your chosen distance.',
         '<br><button type="button" data-pc-act="locate">Use my location</button>'));
@@ -6225,6 +6815,7 @@ function ogEducationImageFallback(img){
   function close() {
     if (!root.classList.contains('open')) return;
     if (controller) controller.abort();
+    if (supermarketController) supermarketController.abort();
     root.classList.remove('open');
     root.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = prevOverflow;
@@ -6261,6 +6852,7 @@ function ogEducationImageFallback(img){
 
   root.addEventListener('click', function (e) {
     var t = e.target;
+    if (t.closest('[data-pc-load-more]')) return loadMoreSupermarkets();
     if (t === root || t.closest('[data-pc-close]')) return close();
     if (t.closest('[data-pc-back]')) { state.view = 'products'; state.product = null; return loadProducts(); }
     var prod = t.closest('[data-pc-product]');
@@ -7342,5 +7934,363 @@ body:is([data-theme="dark"],.dark) .header-inner .nav-icons .role-chip{
 :is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(#educationTab,#ogEducationHub) :is(a,button,input){-webkit-tap-highlight-color:transparent}
 @media(max-width:640px){#educationTab .edu-filter-row{display:flex!important;overflow-x:auto!important;overscroll-behavior-x:contain;gap:8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}#educationTab .edu-filter-row .edu-chip{flex:0 0 88px;min-width:88px;scroll-snap-align:start;min-height:58px}#educationTab .edu-search-wrap input{min-height:44px}}
 </style>
+
+<style id="pc-supermarket-listings">
+.pc-result-section{margin:0 0 18px}
+.pc-result-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:0 1px 9px}
+.pc-result-heading strong{display:block;font-size:14px;font-weight:800;color:var(--ink,#16241f)}
+.pc-result-heading small{display:block;margin-top:2px;font-size:10.5px;line-height:1.45;color:var(--ink-faint,#8b958f)}
+.pc-result-count{flex:none;padding:3px 8px;border-radius:999px;background:var(--jade-wash,#e7f1ec);color:var(--jade-deep,#154f41);font-size:10px;font-weight:800}
+.pc-supermarket-card{cursor:default;min-height:100%}
+.pc-supermarket-card:hover{cursor:default}
+.pc-supermarket-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line,#e4e7e2);background:#f8faf8;font-size:10px}
+.pc-supermarket-store{font-weight:800;color:var(--jade-deep,#154f41);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-supermarket-kind{flex:none;color:var(--ink-faint,#8b958f);font-size:9px;font-weight:700}
+.pc-supermarket-price-line{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.pc-supermarket-was{font-size:10px;color:var(--ink-faint,#8b958f);text-decoration:line-through}
+.pc-supermarket-price-label{font-size:9.5px;color:var(--ink-faint,#8b958f);font-weight:600}
+.pc-supermarket-note{font-size:10px;line-height:1.45;color:var(--ink-soft,#5b6660);margin-top:3px}
+.pc-supermarket-checked{font-size:9px;color:var(--ink-faint,#8b958f);margin-top:2px}
+.pc-supermarket-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;margin-top:8px;padding:0 11px;border-radius:999px;background:#16241f;color:#fff!important;font-size:10px;font-weight:800;text-decoration:none}
+.pc-supermarket-link:hover{background:#154f41}
+.pc-supermarket-offer-title{display:block;font-size:11px;color:var(--ink-soft,#5b6660);line-height:1.4;margin-top:3px}
+.pc-supermarket-disclaimer{margin:9px 2px 0;font-size:10.5px;line-height:1.5;color:var(--ink-faint,#8b958f)}
+.pc-load-more-wrap{display:flex;justify-content:center;padding:16px 4px 8px}.pc-load-more{min-height:42px;padding:0 20px;border:1px solid var(--jade,#1f6f5c);border-radius:999px;background:var(--surface,#fff);color:var(--jade-deep,#154f41);font:inherit;font-weight:700;font-size:13px;cursor:pointer}.pc-load-more:disabled{opacity:.6;cursor:wait}.pc-load-more:hover:not(:disabled){background:var(--jade-wash,#e7f1ec)}
+@media(max-width:380px){.pc-result-heading strong{font-size:13px}.pc-supermarket-top{padding:7px 8px}}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-result-heading strong{color:#f5faf6}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.pc-result-heading small,.pc-supermarket-kind,.pc-supermarket-was,.pc-supermarket-price-label,.pc-supermarket-note,.pc-supermarket-checked,.pc-supermarket-disclaimer,.pc-supermarket-offer-title){color:#bed0c2}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-supermarket-top{background:#202d24;border-color:#415748}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-supermarket-store{color:#a8e6bf}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .pc-result-count{background:#294434;color:#b6e8c4}
+</style>
+
+
+<script id="og-policy-bottom-dock-v15">
+/* Identify the cookie/privacy notice rendered by oppo_seo/consent.html and dock it
+   below the first-visit welcome tour without changing its consent actions. */
+(function(){
+  'use strict';
+  var NAME_RE=/(cookie|consent|privacy|policy)/i;
+  var TEXT_RE=/(cookie|cookies|privacy|personal data|consent|policy)/i;
+  var ACTION_RE=/(accept|reject|necessary|preferences|settings|allow|save|continue|manage)/i;
+  function visible(el){
+    if(!el||!el.getBoundingClientRect)return false;
+    var r=el.getBoundingClientRect(),cs=getComputedStyle(el);
+    return r.width>0&&r.height>0&&cs.display!=='none'&&cs.visibility!=='hidden';
+  }
+  function area(el){var r=el.getBoundingClientRect();return r.width*r.height;}
+  function words(el){return String(el.innerText||el.textContent||'').slice(0,5000);}
+  function hasActions(el){return !!el.querySelector('button,input[type="button"],input[type="submit"],[role="button"],a.btn,a.button');}
+
+  function locate(){
+    var selector='[id],[class],[role="dialog"],[aria-modal="true"],[data-cookie-consent]';
+    var found=Array.from(document.querySelectorAll(selector)).filter(function(el){
+      if(el===document.body||el===document.documentElement||!visible(el))return false;
+      var name=(String(el.id||'')+' '+(typeof el.className==='string'?el.className:'')).slice(0,500);
+      if(!NAME_RE.test(name))return false;
+      var txt=words(el);
+      return TEXT_RE.test(txt)&&ACTION_RE.test(txt)&&hasActions(el)&&area(el)>3500;
+    });
+    if(!found.length)return null;
+    /* Prefer the smallest named container that still contains the copy and actions. */
+    found.sort(function(a,b){return area(a)-area(b);});
+    var card=found[0];
+    var inner=card.querySelector('[role="document"],.consent-card,.cookie-card,.policy-card,.modal-content,[class*="dialog"],[class*="card"]');
+    if(inner&&visible(inner)&&hasActions(inner)&&area(inner)<area(card)*.92)card=inner;
+    return card;
+  }
+
+  function dock(){
+    var card=locate();
+    if(!card||card.classList.contains('og-policy-dock-card'))return;
+    card.classList.add('og-policy-dock-card');
+    var ancestor=card.parentElement,overlay=null,vw=window.innerWidth,vh=window.innerHeight;
+    while(ancestor&&ancestor!==document.body&&ancestor!==document.documentElement){
+      var r=ancestor.getBoundingClientRect(),cs=getComputedStyle(ancestor);
+      var coversViewport=r.width>=vw*.82&&r.height>=vh*.68;
+      var fixedLayer=cs.position==='fixed'||cs.position==='absolute';
+      if(coversViewport&&fixedLayer){overlay=ancestor;break;}
+      ancestor=ancestor.parentElement;
+    }
+    if(overlay){
+      overlay.classList.add('og-policy-dock-overlay');
+      overlay.style.setProperty('pointer-events','none','important');
+      overlay.style.setProperty('height','auto','important');
+      overlay.style.setProperty('top','auto','important');
+      overlay.style.setProperty('bottom','max(12px, env(safe-area-inset-bottom))','important');
+      card.style.setProperty('pointer-events','auto','important');
+    }else{
+      card.style.setProperty('position','fixed','important');
+      card.style.setProperty('left','50%','important');
+      card.style.setProperty('right','auto','important');
+      card.style.setProperty('bottom','max(12px, env(safe-area-inset-bottom))','important');
+      card.style.setProperty('top','auto','important');
+      card.style.setProperty('transform','translateX(-50%)','important');
+    }
+    card.setAttribute('data-og-policy-docked','true');
+  }
+
+  function run(){dock();}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});else run();
+  /* Some consent implementations reveal or re-render the card after initialization. */
+  var observer=new MutationObserver(function(){dock();});
+  observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden','aria-hidden']});
+  window.addEventListener('resize',function(){var card=document.querySelector('[data-og-policy-docked="true"]');if(card){card.style.maxWidth='540px';}});
+})();
+</script>
+
+
+<style id="og-carwash-popup-card-v2">
+  /* Floating Car Wash card: controls are part of the card, not floating outside it. */
+  #carWashWidgetDock.og-carwash-dock{
+    position:fixed!important;
+    z-index:5000!important;
+    right:16px;
+    bottom:calc(var(--bottom-nav-h, 0px) + 86px + var(--safe-b, 0px));
+    left:auto;
+    top:auto;
+    width:min(292px,calc(100vw - 24px));
+    max-width:calc(100vw - 16px);
+    touch-action:pan-y;
+    user-select:none;
+    -webkit-user-select:none;
+    transition:left .18s ease,top .18s ease;
+  }
+  #carWashWidgetDock .og-carwash-card{
+    display:block;
+    overflow:hidden;
+    border:1px solid rgba(15,69,56,.42);
+    border-radius:18px;
+    background:#154F41;
+    box-shadow:0 18px 44px rgba(8,39,30,.34),0 4px 13px rgba(0,0,0,.16);
+  }
+  #carWashWidgetDock .og-carwash-toolbar{
+    min-height:43px;
+    display:flex!important;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    padding:7px 8px 7px 12px;
+    background:linear-gradient(110deg,#103F34,#1F6F5C);
+    color:#fff;
+  }
+  #carWashWidgetDock .og-carwash-brandline{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    min-width:0;
+    color:#fff;
+    white-space:nowrap;
+  }
+  #carWashWidgetDock .og-carwash-live-dot{
+    width:7px;height:7px;flex:0 0 7px;border-radius:50%;
+    background:#E8A93B;box-shadow:0 0 0 3px rgba(232,169,59,.20);
+  }
+  #carWashWidgetDock .og-carwash-brandname{
+    font-size:12px!important;font-weight:800!important;line-height:1.1!important;color:#fff!important;
+  }
+  #carWashWidgetDock .og-carwash-brandtag{
+    font-size:8px!important;font-weight:800!important;letter-spacing:.11em!important;
+    color:#C7E2D7!important;opacity:.9;
+  }
+  #carWashWidgetDock .og-carwash-controls{
+    display:flex!important;align-items:center;gap:5px;flex:0 0 auto;
+  }
+  #carWashWidgetDock .og-carwash-control{
+    box-sizing:border-box!important;
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    gap:5px!important;min-width:30px!important;height:28px!important;padding:0 8px!important;
+    border:1px solid rgba(255,255,255,.30)!important;border-radius:9px!important;
+    background:rgba(255,255,255,.13)!important;color:#fff!important;
+    box-shadow:none!important;font:700 10px/1 system-ui,-apple-system,Segoe UI,sans-serif!important;
+    opacity:1!important;visibility:visible!important;cursor:pointer!important;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #carWashWidgetDock .og-carwash-control i{display:inline-block!important;color:inherit!important;font-size:11px!important;line-height:1!important;}
+  #carWashWidgetDock .og-carwash-control:hover,
+  #carWashWidgetDock .og-carwash-control:focus-visible{
+    background:rgba(255,255,255,.25)!important;border-color:#E8A93B!important;
+    outline:2px solid #E8A93B!important;outline-offset:1px!important;
+  }
+  #carWashWidgetDock .og-carwash-drag{cursor:grab!important;touch-action:none!important;}
+  #carWashWidgetDock .og-carwash-drag:active{cursor:grabbing!important;}
+  #carWashWidgetDock .og-carwash-dismiss{width:30px!important;padding:0!important;background:#fff!important;color:#9B2929!important;border-color:#fff!important;}
+  #carWashWidgetDock #carWashQuickWidget{
+    position:relative!important;inset:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+    display:flex!important;align-items:center!important;gap:10px!important;
+    width:100%!important;max-width:none!important;min-height:76px;box-sizing:border-box!important;
+    margin:0!important;padding:11px 12px!important;
+    border:0!important;border-top:1px solid rgba(255,255,255,.12)!important;
+    border-radius:0!important;background:linear-gradient(135deg,#1F6F5C 0%,#154F41 100%)!important;
+    color:#fff!important;text-decoration:none!important;
+    box-shadow:none!important;transform:none;
+  }
+  #carWashWidgetDock #carWashQuickWidget:hover,
+  #carWashWidgetDock #carWashQuickWidget:focus-visible{
+    background:linear-gradient(135deg,#25846B 0%,#154F41 100%)!important;
+    border-color:rgba(255,255,255,.14)!important;box-shadow:none!important;transform:none!important;
+  }
+  #carWashWidgetDock #carWashQuickWidget .og-wash-avatar{
+    display:block!important;box-sizing:border-box;width:47px!important;height:47px!important;
+    min-width:47px!important;max-width:47px!important;flex:0 0 47px!important;
+    object-fit:cover!important;object-position:center;border:2px solid rgba(255,255,255,.84)!important;
+    border-radius:13px!important;
+  }
+  #carWashWidgetDock #carWashQuickWidget .carwash-widget-copy{display:block;min-width:0;flex:1;}
+  #carWashWidgetDock #carWashQuickWidget .carwash-widget-title{
+    display:flex!important;align-items:center;gap:6px;color:#fff!important;
+    font-size:13px!important;font-weight:800!important;line-height:1.2!important;
+  }
+  #carWashWidgetDock #carWashQuickWidget .carwash-widget-title .live-dot{
+    display:inline-block;width:6px;height:6px;flex:0 0 6px;border-radius:50%;
+    background:#E8A93B!important;box-shadow:0 0 0 3px rgba(232,169,59,.22)!important;
+  }
+  #carWashWidgetDock #carWashQuickWidget .carwash-widget-intro{
+    display:block;margin-top:4px;color:#E7F1EC!important;font-size:10.5px!important;line-height:1.35!important;
+  }
+  #carWashWidgetDock #carWashQuickWidget .carwash-widget-arrow{
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    width:28px!important;height:28px!important;min-width:28px!important;flex:0 0 28px!important;
+    border-radius:9px!important;background:#E8A93B!important;color:#154F41!important;font-size:11px!important;
+  }
+  #carWashWidgetDock .og-carwash-restore-card{
+    box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:9px!important;
+    width:100%;min-height:58px;padding:8px 11px!important;
+    border:1px solid rgba(15,69,56,.48)!important;border-radius:16px!important;
+    background:linear-gradient(135deg,#1F6F5C 0%,#154F41 100%)!important;color:#fff!important;
+    box-shadow:0 14px 34px rgba(8,39,30,.32)!important;
+    font:inherit!important;text-align:left!important;cursor:pointer!important;
+    opacity:1!important;visibility:visible!important;
+  }
+  #carWashWidgetDock .og-carwash-restore-card[hidden]{display:none!important;}
+  #carWashWidgetDock .og-carwash-restore-icon{
+    display:grid;place-items:center;width:37px;height:37px;flex:0 0 37px;border-radius:11px;
+    background:#E8A93B;color:#154F41;font-size:16px;
+  }
+  #carWashWidgetDock .og-carwash-restore-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px;}
+  #carWashWidgetDock .og-carwash-restore-copy strong{font-size:12px!important;line-height:1.1;color:#fff!important;}
+  #carWashWidgetDock .og-carwash-restore-copy small{font-size:9px!important;line-height:1.2;color:#D7EBE2!important;}
+  #carWashWidgetDock .og-carwash-restore-arrow{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:rgba(255,255,255,.13);color:#fff;}
+  #carWashWidgetDock.og-carwash-minimized #ogCarWashCard,
+  #carWashWidgetDock.og-carwash-hidden-card #ogCarWashCard{display:none!important;}
+  #carWashWidgetDock.og-carwash-hidden-card .og-carwash-restore-card{
+    width:52px!important;height:52px!important;min-height:52px!important;padding:0!important;
+    justify-content:center!important;border-radius:17px!important;
+  }
+  #carWashWidgetDock.og-carwash-hidden-card .og-carwash-restore-copy,
+  #carWashWidgetDock.og-carwash-hidden-card .og-carwash-restore-arrow{display:none!important;}
+  #carWashWidgetDock.og-carwash-hidden-card .og-carwash-restore-icon{width:36px;height:36px;flex-basis:36px;}
+  #carWashWidgetDock.og-carwash-dragging{transition:none!important;z-index:6000!important;}
+  #carWashWidgetDock.og-carwash-dragging #carWashQuickWidget{transform:none!important;transition:none!important;}
+  .og-carwash-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;}
+  @media(min-width:1000px){#carWashWidgetDock.og-carwash-dock{right:16px;bottom:86px;}}
+  @media(max-width:480px){
+    #carWashWidgetDock.og-carwash-dock{right:10px;bottom:calc(var(--bottom-nav-h, 0px) + 82px + var(--safe-b, 0px));width:min(278px,calc(100vw - 20px));}
+    #carWashWidgetDock .og-carwash-toolbar{padding-left:10px;}
+    #carWashWidgetDock .og-carwash-brandtag{display:none;}
+  }
+  @media(max-width:350px){
+    #carWashWidgetDock.og-carwash-dock{width:calc(100vw - 16px);right:8px;}
+    #carWashWidgetDock .og-carwash-control{min-width:28px!important;height:27px!important;padding:0 6px!important;}
+    #carWashWidgetDock .og-carwash-drag{font-size:9px!important;}
+  }
+  @media(prefers-reduced-motion:reduce){#carWashWidgetDock,#carWashWidgetDock *{scroll-behavior:auto!important;transition:none!important;}}
+</style>
+<script id="og-carwash-popup-card-script-v2">
+(function(){
+  'use strict';
+  var dock=document.getElementById('carWashWidgetDock');
+  if(!dock)return;
+  var handle=document.getElementById('ogCarWashDragHandle');
+  var dismiss=document.getElementById('ogCarWashDismiss');
+  var minimize=document.getElementById('ogCarWashMinimize');
+  var restore=document.getElementById('ogCarWashRestoreCard');
+  if(!handle||!dismiss||!minimize||!restore)return;
+  var HIDDEN_KEY='og_carwash_widget_hidden_v2';
+  var MINIMIZED_KEY='og_carwash_widget_minimized_v2';
+  var POSITION_KEY='og_carwash_widget_position_v1';
+  var active=null;
+
+  function read(key){try{return localStorage.getItem(key);}catch(_){return null;}}
+  function write(key,value){try{localStorage.setItem(key,value);}catch(_){}}
+  function remove(key){try{localStorage.removeItem(key);}catch(_){}}
+  function clamp(value,min,max){return Math.max(min,Math.min(value,Math.max(min,max)));}
+  function applyPosition(pos){
+    if(!pos||!Number.isFinite(pos.left)||!Number.isFinite(pos.top))return;
+    var r=dock.getBoundingClientRect();
+    var left=clamp(pos.left,8,window.innerWidth-r.width-8);
+    var top=clamp(pos.top,8,window.innerHeight-r.height-8);
+    dock.style.left=left+'px';dock.style.top=top+'px';
+    dock.style.right='auto';dock.style.bottom='auto';
+  }
+  function clampSavedPosition(){
+    var raw=read(POSITION_KEY);if(!raw)return;
+    try{applyPosition(JSON.parse(raw));}catch(_){remove(POSITION_KEY);}
+  }
+  function showWidget(){
+    dock.classList.remove('og-carwash-minimized','og-carwash-hidden-card');
+    restore.hidden=true;
+    remove(HIDDEN_KEY);remove(MINIMIZED_KEY);
+    requestAnimationFrame(clampSavedPosition);
+  }
+  function minimizeWidget(){
+    dock.classList.remove('og-carwash-hidden-card');
+    dock.classList.add('og-carwash-minimized');
+    restore.hidden=false;
+    remove(HIDDEN_KEY);write(MINIMIZED_KEY,'1');
+    restore.setAttribute('aria-label','Restore minimized Car Wash card');
+    restore.title='Restore Car Wash card';
+  }
+  function hideWidget(){
+    dock.classList.remove('og-carwash-minimized');
+    dock.classList.add('og-carwash-hidden-card');
+    restore.hidden=false;
+    write(HIDDEN_KEY,'1');remove(MINIMIZED_KEY);
+    restore.setAttribute('aria-label','Bring back Car Wash card');
+    restore.title='Bring back Car Wash card';
+  }
+  window.ogShowCarWashWidget=showWidget;
+  dismiss.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();hideWidget();});
+  minimize.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();minimizeWidget();});
+  restore.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();showWidget();});
+
+  handle.addEventListener('pointerdown',function(e){
+    if(e.button!==undefined&&e.button!==0)return;
+    e.preventDefault();
+    var rect=dock.getBoundingClientRect();
+    active={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,left:rect.left,top:rect.top,moved:false};
+    dock.classList.add('og-carwash-dragging');
+    try{handle.setPointerCapture(e.pointerId);}catch(_){}
+  });
+  handle.addEventListener('pointermove',function(e){
+    if(!active||e.pointerId!==active.pointerId)return;
+    var dx=e.clientX-active.startX,dy=e.clientY-active.startY;
+    if(!active.moved&&Math.hypot(dx,dy)<3)return;
+    active.moved=true;
+    var rect=dock.getBoundingClientRect();
+    var left=clamp(active.left+dx,8,window.innerWidth-rect.width-8);
+    var top=clamp(active.top+dy,8,window.innerHeight-rect.height-8);
+    dock.style.left=left+'px';dock.style.top=top+'px';
+    dock.style.right='auto';dock.style.bottom='auto';
+  });
+  function endDrag(e){
+    if(!active||(e&&e.pointerId!==undefined&&e.pointerId!==active.pointerId))return;
+    if(active.moved){
+      var rect=dock.getBoundingClientRect();
+      write(POSITION_KEY,JSON.stringify({left:rect.left,top:rect.top}));
+    }
+    active=null;dock.classList.remove('og-carwash-dragging');
+  }
+  handle.addEventListener('pointerup',endDrag);
+  handle.addEventListener('pointercancel',endDrag);
+  handle.addEventListener('lostpointercapture',endDrag);
+  window.addEventListener('resize',function(){if(!dock.classList.contains('og-carwash-hidden-card')&&!dock.classList.contains('og-carwash-minimized'))clampSavedPosition();});
+
+  if(read(HIDDEN_KEY)==='1')hideWidget();
+  else if(read(MINIMIZED_KEY)==='1')minimizeWidget();
+  else{restore.hidden=true;requestAnimationFrame(clampSavedPosition);}
+})();
+</script>
+
 </body>
 </html>
