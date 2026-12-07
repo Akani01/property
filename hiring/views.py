@@ -1246,34 +1246,95 @@ def property_analytics(request):
 
 @login_required
 def property_bookings_manage(request):
-    """
-    Manage bookings for business properties
-    """
-    # Only allow admin users
+    """Manage property bookings. Superusers see every property booking."""
     if request.user.user_type != 'admin' and not request.user.is_superuser:
         return HttpResponseForbidden("You don't have permission to access this page.")
-    
-    # Get all bookings for properties owned by this business
-    bookings = Booking.objects.filter(
-        property__company__user=request.user
-    ).select_related('property', 'guest', 'room').order_by('-created_at')
-    
-    # Filter by status
-    status_filter = request.GET.get('status', '')
+
+    # A superuser must not be restricted to property__company__user=request.user:
+    # many existing properties are linked by owner/listing_agent, and the
+    # platform superuser must see every booking regardless of ownership.
+    if request.user.is_superuser:
+        all_bookings = Booking.objects.all()
+    else:
+        all_bookings = Booking.objects.filter(
+            Q(property__owner=request.user)
+            | Q(property__listing_agent=request.user)
+            | Q(property__company__user=request.user)
+        ).distinct()
+
+    all_bookings = all_bookings.select_related(
+        'property', 'guest', 'room', 'business'
+    ).order_by('-created_at')
+
+    # Calculate dashboard totals BEFORE applying the page filters, so choosing
+    # Pending/Confirmed does not make the headline totals collapse to zero.
+    total_count = all_bookings.count()
+    pending_count = all_bookings.filter(status='pending').count()
+    confirmed_count = all_bookings.filter(status='confirmed').count()
+    completed_count = all_bookings.filter(status='completed').count()
+
+    status_filter = (request.GET.get('status') or '').strip()
+    search_query = (request.GET.get('search') or '').strip()
+    date_from = (request.GET.get('date_from') or '').strip()
+    date_to = (request.GET.get('date_to') or '').strip()
+
+    bookings = all_bookings
     if status_filter:
         bookings = bookings.filter(status=status_filter)
-    
-    # Pagination
+
+    if search_query:
+        bookings = bookings.filter(
+            Q(booking_reference__icontains=search_query)
+            | Q(property__title__icontains=search_query)
+            | Q(property__city__icontains=search_query)
+            | Q(guest__username__icontains=search_query)
+            | Q(guest__first_name__icontains=search_query)
+            | Q(guest__last_name__icontains=search_query)
+            | Q(guest__email__icontains=search_query)
+        )
+
+    if date_from:
+        try:
+            parsed_date_from = datetime.strptime(date_from, '%Y-%m-%d').date()
+            bookings = bookings.filter(check_in__date__gte=parsed_date_from)
+        except ValueError:
+            date_from = ''
+
+    if date_to:
+        try:
+            parsed_date_to = datetime.strptime(date_to, '%Y-%m-%d').date()
+            bookings = bookings.filter(check_out__date__lte=parsed_date_to)
+        except ValueError:
+            date_to = ''
+
     paginator = Paginator(bookings, 20)
-    page_number = request.GET.get('page', 1)
-    page_obj = paginator.get_page(page_number)
-    
-    # Stats
-    total_count = bookings.count()
-    pending_count = bookings.filter(status='pending').count()
-    confirmed_count = bookings.filter(status='confirmed').count()
-    completed_count = bookings.filter(status='completed').count()
-    
+    page_obj = paginator.get_page(request.GET.get('page', 1))
+
+    # Also provide payment records to templates that show a per-booking payment
+    # badge. This is read-only and does not alter or recreate existing payments.
+    try:
+        from realestate.models import PropertyBookingPayment
+        page_payments = PropertyBookingPayment.objects.filter(
+            booking_id__in=[booking.pk for booking in page_obj.object_list]
+        ).select_related('booking', 'payer')
+        payment_rows = {payment.booking_id: payment for payment in page_payments}
+        all_payments = PropertyBookingPayment.objects.filter(booking__in=all_bookings)
+        payment_records_count = all_payments.count()
+        gross_received = sum(
+            (Decimal(payment.amount or 0) for payment in all_payments if payment.status == 'paid'),
+            Decimal('0.00')
+        )
+        awaiting_payment = sum(
+            (Decimal(payment.amount or 0) for payment in all_payments if payment.status in {'pending', 'processing'}),
+            Decimal('0.00')
+        )
+    except Exception:
+        logger.exception('Could not load property booking payment summary.')
+        payment_rows = {}
+        payment_records_count = 0
+        gross_received = Decimal('0.00')
+        awaiting_payment = Decimal('0.00')
+
     context = {
         'bookings': page_obj,
         'total_count': total_count,
@@ -1282,8 +1343,17 @@ def property_bookings_manage(request):
         'completed_count': completed_count,
         'status_filter': status_filter,
         'status_choices': Booking.BOOKING_STATUS,
+        'search_query': search_query,
+        'date_from': date_from,
+        'date_to': date_to,
+        'payment_rows': payment_rows,
+        'payment_records_count': payment_records_count,
+        'gross_received': gross_received,
+        'awaiting_payment': awaiting_payment,
+        'user': request.user,
     }
-    
+
+    # Keep the template path already used by your project.
     return render(request, 'hiring/property_bookings.html', context)
 
 
@@ -1327,28 +1397,53 @@ def property_booking_update(request, booking_id):
 
 @login_required
 def property_rooms_manage(request, property_id):
-    """
-    Manage rooms for a specific property
-    """
-    # Only allow admin users
+    """Manage rooms for one property and provide the room dashboard counts."""
     if request.user.user_type != 'admin' and not request.user.is_superuser:
         return HttpResponseForbidden("You don't have permission to access this page.")
-    
+
     property_obj = get_object_or_404(Property, id=property_id)
-    
-    # Check permission
-    if property_obj.company and property_obj.company.user != request.user and not request.user.is_superuser:
-        return HttpResponseForbidden("You don't have permission to manage rooms for this property")
-    
-    rooms = Room.objects.filter(property=property_obj, is_active=True)
-    
+
+    # Superusers can manage every property's rooms. A non-superuser admin may
+    # manage only a property linked to them as owner, listing agent or company user.
+    company_user_id = getattr(getattr(property_obj, 'company', None), 'user_id', None)
+    can_manage = (
+        request.user.is_superuser
+        or property_obj.owner_id == request.user.id
+        or property_obj.listing_agent_id == request.user.id
+        or company_user_id == request.user.id
+    )
+    if not can_manage:
+        return HttpResponseForbidden("You don't have permission to manage rooms for this property.")
+
+    rooms = Room.objects.filter(
+        property=property_obj,
+        is_active=True,
+    ).order_by('room_number', 'room_name')
+
+    # These counts were missing from the old context, so the template's
+    # default values displayed 0 even while room cards were rendered.
+    total_rooms = rooms.count()
+    available_rooms = rooms.filter(room_status='available').count()
+    booked_rooms = rooms.filter(room_status__in=['booked', 'occupied', 'reserved']).count()
+    maintenance_rooms = rooms.filter(room_status__in=['maintenance', 'cleaning']).count()
+
     context = {
         'property': property_obj,
         'rooms': rooms,
         'room_types': Room.ROOM_TYPES,
         'room_statuses': Room.ROOM_STATUS,
+        'total_rooms': total_rooms,
+        'available_rooms': available_rooms,
+        'booked_rooms': booked_rooms,
+        'maintenance_rooms': maintenance_rooms,
+        # Aliases retained for templates using *_count naming.
+        'total_count': total_rooms,
+        'available_count': available_rooms,
+        'booked_count': booked_rooms,
+        'maintenance_count': maintenance_rooms,
+        'user': request.user,
     }
-    
+
     return render(request, 'hiring/property_rooms.html', context)
 
 
