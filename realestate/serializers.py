@@ -532,9 +532,10 @@ class BookingSerializer(serializers.ModelSerializer):
         return 'Guest'
 
 
+#Booking Create Serializer
 class BookingCreateSerializer(serializers.ModelSerializer):
-    """Serializer for creating bookings"""
-    
+    """Create accommodation booking requests without automatic availability rejection."""
+
     class Meta:
         model = Booking
         fields = [
@@ -543,51 +544,68 @@ class BookingCreateSerializer(serializers.ModelSerializer):
             'special_requests', 'notes', 'booking_mode',
             'pickup_location', 'dropoff_location'
         ]
-    
+
     def validate(self, data):
-        if data['check_in'] >= data['check_out']:
-            raise serializers.ValidationError("Check-out must be after check-in")
-        
-        property_obj = data['property']
+        check_in = data.get('check_in')
+        check_out = data.get('check_out')
+        property_obj = data.get('property')
+        room = data.get('room')
+
+        if check_in and check_out and check_in >= check_out:
+            raise serializers.ValidationError(
+                "Check-out must be after check-in."
+            )
+
+        if not property_obj:
+            raise serializers.ValidationError(
+                "Please select a property."
+            )
+
+        # This serializer is exclusively for accommodation bookings.
+        # Other transaction types retain their own workflows.
+        if property_obj.listing_type != 'booking':
+            raise serializers.ValidationError(
+                "This booking process is only for accommodation properties."
+            )
+
+        # Keep the explicit bookable switch.
+        # Do NOT check property status, room status, calendar blocks,
+        # existing bookings, or date overlaps here.
         if not property_obj.is_bookable:
-            raise serializers.ValidationError("This property is not available for booking")
-        
-        overlapping = Booking.objects.filter(
-            property=data['property'],
-            status__in=['pending', 'confirmed', 'checked_in'],
-            check_in__lt=data['check_out'],
-            check_out__gt=data['check_in']
-        )
-        if data.get('room'):
-            overlapping = overlapping.filter(room=data['room'])
-        
-        if overlapping.exists():
-            raise serializers.ValidationError("This property/room is already booked for the selected dates")
-        
+            raise serializers.ValidationError(
+                "This property is not accepting booking requests."
+            )
+
+        # A selected room must belong to this property.
+        if room and room.property_id != property_obj.id:
+            raise serializers.ValidationError(
+                "The selected room does not belong to this property."
+            )
+
         return data
-    
+
     def create(self, validated_data):
         property_obj = validated_data['property']
         check_in = validated_data['check_in']
         check_out = validated_data['check_out']
-        
+
         duration = (check_out - check_in).days
         if duration <= 0:
             duration = 1
+
         validated_data['duration_days'] = duration
-        
-        base_price = property_obj.base_price or 0
+
+        base_price = property_obj.base_price or Decimal('0.00')
         subtotal = base_price * duration
-        
-        if validated_data.get('room') and validated_data['room'].price_per_night:
-            room_price = validated_data['room'].price_per_night
-            subtotal = room_price * duration
-        
+
+        room = validated_data.get('room')
+        if room and room.price_per_night:
+            subtotal = room.price_per_night * duration
+
         validated_data['subtotal'] = subtotal
         validated_data['total_amount'] = subtotal
-        
-        return super().create(validated_data)
 
+        return super().create(validated_data)
 
 # ============================================
 # 5. DRIVER LOCATION SERIALIZER
