@@ -746,10 +746,10 @@ class PropertyViewSet(viewsets.ModelViewSet):
                 'error': 'This property is not accepting online bookings. Please contact the property manager.'
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        if not prop.is_active:
-            return Response({'success': False, 'error': 'This property is currently unavailable.'}, status=400)
-        if (prop.status or '').lower() in {'maintenance', 'closed', 'sold', 'rented', 'coming_soon'}:
-            return Response({'success': False, 'error': 'This property is not currently available for booking.'}, status=400)
+        # is_bookable is the customer's permission to submit a booking request.
+        # Property status/active state is managed separately by the superuser.
+        # A booked, occupied, closed or inactive accommodation can still receive
+        # a request for the superuser to review and allocate.
 
         check_in_raw = request.data.get('check_in')
         check_out_raw = request.data.get('check_out')
@@ -778,16 +778,16 @@ class PropertyViewSet(viewsets.ModelViewSet):
         if isinstance(room_value, dict):
             room_value = room_value.get('id')
 
-        active_rooms = prop.rooms.filter(is_active=True)
+        property_rooms = prop.rooms.all()
         room = None
         if room_value:
-            room = active_rooms.filter(pk=room_value).first()
+            room = property_rooms.filter(pk=room_value).first()
             if room is None:
                 return Response({
                     'success': False,
-                    'error': 'The selected room does not belong to this property or is no longer active.'
+                    'error': 'The selected room does not belong to this property.'
                 }, status=400)
-        elif active_rooms.exists():
+        elif property_rooms.exists():
             return Response({
                 'success': False,
                 'error': 'Please select a room before continuing with this booking.'
@@ -804,19 +804,8 @@ class PropertyViewSet(viewsets.ModelViewSet):
                     'error': f'Minimum stay for this property is {minimum} day(s).'
                 }, status=400)
 
-        check_in_date = check_in.date()
-        check_out_date = check_out.date()
-        for label, available_from, available_until in (
-            ('property', prop.available_from, prop.available_until),
-            ('room', getattr(room, 'available_from', None), getattr(room, 'available_until', None)),
-        ):
-            if available_from and check_in_date < available_from:
-                return Response({'success': False, 'error': f'The {label} is not available until {available_from}.'}, status=400)
-            if available_until and check_out_date > available_until:
-                return Response({'success': False, 'error': f'The selected dates fall outside the {label} availability period.'}, status=400)
-
-        if room is not None and (room.room_status or '').lower() in {'maintenance', 'cleaning', 'closed'}:
-            return Response({'success': False, 'error': 'This room is temporarily unavailable.'}, status=400)
+        # Availability dates and room status are intentionally not checked here.
+        # Customers may submit requests; the superuser controls room allocation.
 
         try:
             guest_count = int(request.data.get('number_of_guests') or 1)
@@ -829,10 +818,6 @@ class PropertyViewSet(viewsets.ModelViewSet):
                 'success': False,
                 'error': f'This room has a maximum capacity of {room.capacity} guest(s).'
             }, status=400)
-
-        calendar_error = _calendar_unavailability_error(prop, room, check_in, check_out)
-        if calendar_error:
-            return Response({'success': False, 'error': calendar_error}, status=409)
 
         # Calculate units using the property's configured booking unit. When a
         # room has its own price, prefer the matching room rate and fall back to
@@ -886,21 +871,11 @@ class PropertyViewSet(viewsets.ModelViewSet):
             if str(getattr(settings, 'YOCO_SECRET_KEY', '') or '').strip():
                 available_methods.append('card')
 
-        # Serialize booking creation per property. Pending requests may overlap
-        # while awaiting admin review, but confirmed bookings and active card
-        # checkouts already hold the selected inventory.
+        # Create the request even when dates overlap existing bookings.
+        # Room/date allocation is deliberately left to the platform superuser.
         try:
             with transaction.atomic():
                 locked_property = Property.objects.select_for_update().get(pk=prop.pk)
-                conflict = _overlapping_confirmed_booking_queryset(
-                    locked_property, room, check_in, check_out
-                ).exists()
-                if conflict:
-                    return Response({
-                        'success': False,
-                        'error': 'The selected room or property is already reserved for some of these dates.'
-                    }, status=409)
-
                 booking = Booking.objects.create(
                     property=locked_property,
                     room=room,
@@ -1393,12 +1368,8 @@ class BookingViewSet(viewsets.ModelViewSet):
         if method == 'card' and not str(getattr(settings, 'YOCO_SECRET_KEY', '') or '').strip():
             return Response({'success': False, 'error': 'Card payments are temporarily unavailable. Please choose cash or contact the property manager.'}, status=503)
 
-        if method == 'card':
-            conflict = _overlapping_confirmed_booking_queryset(
-                booking.property, booking.room, booking.check_in, booking.check_out
-            ).exclude(pk=booking.pk).exists()
-            if conflict:
-                return Response({'success': False, 'error': 'These dates are no longer available. Please contact the property manager.'}, status=409)
+        # Do not reject payment because another booking/calendar entry uses
+        # these dates. The superuser controls final room allocation.
 
         with transaction.atomic():
             payment, _ = PropertyBookingPayment.objects.select_for_update().get_or_create(
@@ -1515,20 +1486,9 @@ class BookingViewSet(viewsets.ModelViewSet):
 
         with transaction.atomic():
             Property.objects.select_for_update().get(pk=booking.property_id)
-            if new_status == 'confirmed':
-                conflict = _overlapping_confirmed_booking_queryset(
-                    booking.property, booking.room, booking.check_in, booking.check_out
-                ).exclude(pk=booking.pk).exists()
-                if conflict:
-                    return Response({
-                        'success': False,
-                        'error': 'These dates overlap another confirmed booking or an active card checkout for this room/property.'
-                    }, status=409)
-                calendar_error = _calendar_unavailability_error(
-                    booking.property, booking.room, booking.check_in, booking.check_out
-                )
-                if calendar_error:
-                    return Response({'success': False, 'error': calendar_error}, status=409)
+            # The platform superuser is responsible for checking and allocating
+            # rooms before confirming. Do not block this action using stale
+            # calendar/overlap checks.
 
             booking.status = new_status
             fields = ['status', 'updated_at']
@@ -1567,17 +1527,8 @@ class BookingViewSet(viewsets.ModelViewSet):
             if payment.payment_method != 'cash' or payment.gateway != 'cash':
                 return Response({'success': False, 'error': 'The payment record is not a cash payment.'}, status=400)
 
-            if booking.status == 'pending':
-                conflict = _overlapping_confirmed_booking_queryset(
-                    booking.property, booking.room, booking.check_in, booking.check_out
-                ).exclude(pk=booking.pk).exists()
-                if conflict:
-                    return Response({'success': False, 'error': 'These dates have since been allocated to another booking. Do not record this cash payment; resolve the booking conflict first.'}, status=409)
-                calendar_error = _calendar_unavailability_error(
-                    booking.property, booking.room, booking.check_in, booking.check_out
-                )
-                if calendar_error:
-                    return Response({'success': False, 'error': calendar_error}, status=409)
+            # Cash receipt recording is an admin action. The superuser decides
+            # how to resolve any room/date allocation conflicts.
 
             reference = str(request.data.get('reference') or '').strip()
             payment.status = 'paid'
@@ -1591,8 +1542,8 @@ class BookingViewSet(viewsets.ModelViewSet):
             payment.save(update_fields=['status', 'paid_at', 'gateway_response', 'updated_at'])
 
             booking.payment_status = 'paid'
-            if booking.status == 'pending':
-                booking.status = 'confirmed'
+            # Payment does not automatically confirm or allocate a room.
+            # The superuser changes booking.status after reviewing the request.
             if reference:
                 booking.payment_reference = reference
             elif not booking.payment_reference:
@@ -1739,9 +1690,9 @@ class BookingViewSet(viewsets.ModelViewSet):
                 booking.payment_status = 'paid'
                 booking.payment_method = 'card'
                 booking.payment_reference = str(checkout_id or locked_payment.yoco_checkout_id or '')
-                if booking.status == 'pending':
-                    booking.status = 'confirmed'
-                booking.save(update_fields=['payment_status', 'payment_method', 'payment_reference', 'status', 'updated_at'])
+                # A successful payment marks the payment as paid only.
+                # Booking confirmation and room allocation remain admin-controlled.
+                booking.save(update_fields=['payment_status', 'payment_method', 'payment_reference', 'updated_at'])
             if newly_paid:
                 _notify_property_booking(booking, event='paid', sound=True)
         elif failed:

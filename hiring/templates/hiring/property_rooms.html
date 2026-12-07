@@ -2,608 +2,1206 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Manage Rooms | OppoGlobe</title>
+<script>
+(function(){
+  try {
+    var p=localStorage.getItem('og_home_appearance_choice')||'light';
+    var d=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);
+    var r=document.documentElement;
+    r.setAttribute('data-og-theme',d?'dark':'light');
+    r.setAttribute('data-theme',d?'dark':'light');
+    r.style.colorScheme=d?'dark':'light';
+  } catch(e){}
+})();
+</script>
 
-    <style>
-        :root {
-            --primary: #c62828;
-            --bg: #f5f6f8;
-            --text: #202124;
-            --muted: #6b7280;
-            --border: #e5e7eb;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>OppoGlobe - Manage Rooms</title>
 
-        * { box-sizing: border-box; }
+{% include 'partials/brand_head.html' %}
 
-        body {
-            margin: 0;
-            background: var(--bg);
-            color: var(--text);
-            font-family: Arial, sans-serif;
-        }
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 
-        .page {
-            max-width: 1150px;
-            margin: 30px auto;
-            padding: 0 18px;
-        }
+<style>
+:root {
+  --ink:#16241F;--ink-soft:#5B6660;--ink-faint:#8B958F;
+  --paper:#F6F7F5;--surface:#FFFFFF;--line:#E4E7E2;--line-soft:#EEF0ED;
+  --jade:#1F6F5C;--jade-deep:#154F41;--jade-wash:#E7F1EC;
+  --coral:#FF6B4A;--gold:#E8A93B;--plum:#7A5AA3;--plum-wash:#F1EBF9;
+  --sky:#2E8BC0;--sky-wash:#E7F3FA;--danger:#D64545;--success:#2C9A5B;
+  --radius-xs:8px;--radius-sm:12px;--radius-md:16px;--radius-lg:22px;
+  --font-display:'Fraunces',Georgia,serif;--font-body:'Inter',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+  --shadow-sm:0 1px 3px rgba(22,36,31,.06);
+  --shadow-md:0 8px 24px rgba(22,36,31,.08);
+  --shadow-lg:0 20px 48px rgba(22,36,31,.14);
+  --header-h:64px;--bottom-nav-h:66px;--rail-w:212px;
+  --primary:var(--jade);--primary-dark:var(--jade-deep);
+  --primary-light:var(--jade-wash);--border:var(--line);
+  --transition:all .18s ease;
+}
+html[data-og-theme="dark"],html[data-theme="dark"] {
+  --paper:#101714;--surface:#19221e;--line:#34433b;--line-soft:#2a3730;
+  --ink:#edf4ef;--ink-soft:#bdc9c0;--ink-faint:#a0b2a6;
+  --jade-wash:#254438;--jade-deep:#8dd5b7;--plum-wash:#352942;
+  --gold-wash:#3c3321;--sky-wash:#1e3541;
+  --shadow-sm:none;--shadow-md:none;color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{overflow-x:hidden}
+body{font-family:var(--font-body);background:var(--paper);color:var(--ink);
+  padding-top:var(--header-h);padding-bottom:32px;overflow-x:hidden}
+h1,h2,h3,h4,h5{font-family:var(--font-display);letter-spacing:-.01em}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;border:0;background:none;font-family:inherit}
+img{max-width:100%}
+.hidden{display:none!important}
+:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
 
-        .header, .room-card, .stat, .modal-content {
-            background: #fff;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-        }
+/* Header */
+.header-area{position:fixed;inset:0 0 auto;height:var(--header-h);background:var(--surface);
+  border-bottom:1px solid var(--line);z-index:3000;display:flex;align-items:center}
+.header-inner{width:100%;max-width:1400px;margin:auto;padding:0 clamp(10px,3vw,24px);
+  display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:9px;color:var(--ink)}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--jade),var(--jade-deep));
+  display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-display);font-weight:700;font-size:17px}
+.brand-word{font-family:var(--font-display);font-weight:600;font-size:20px}
+.nav-icons{display:flex;align-items:center;gap:4px;list-style:none}
+.icon-btn{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;color:var(--ink-soft);font-size:17px}
+.icon-btn:hover{background:var(--jade-wash);color:var(--jade)}
+.role-chip{font-size:11px;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--plum-wash);color:var(--plum)}
+.avatar-btn{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--coral),var(--gold));
+  color:white;font-weight:700;position:relative}
+.status-dot{position:absolute;bottom:-1px;right:-1px;width:10px;height:10px;border-radius:50%;
+  background:var(--success);border:2px solid var(--surface)}
+.rel{position:relative}
+.dropdown-panel{position:absolute;top:calc(100% + 10px);right:0;width:220px;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-lg);
+  padding:6px;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(6px);transition:.16s;z-index:9999}
+.dropdown-panel.show{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+.dropdown-panel a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--radius-sm);font-size:13px}
+.dropdown-panel a:hover{background:var(--paper)}
+.dropdown-panel i{width:18px;color:var(--ink-faint)}
+.dropdown-divider{height:1px;background:var(--line-soft);margin:5px}
 
-        .header {
-            padding: 24px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
+/* Desktop navigation */
+.biz-rail{display:none}
+@media(min-width:960px){
+  .biz-rail{display:block;position:fixed;top:80px;left:max(16px,calc((100vw - 1400px)/2 + 16px));
+    width:var(--rail-w);z-index:900}
+  body{padding-left:calc(var(--rail-w) + 40px)}
+}
+.biz-rail .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:16px}
+.card-title{font-family:var(--font-display);font-weight:600;font-size:15px;margin-bottom:10px}
+.card-title i{color:var(--coral);margin-right:8px}
+.quick-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;margin-bottom:5px;
+  border-radius:12px;background:var(--paper);font-size:13px}
+.quick-btn i{width:18px;color:var(--jade)}
+.quick-btn.active{background:var(--jade);color:#fff}
+.quick-btn.active i{color:#fff}
 
-        h1 { margin: 0 0 7px; font-size: 25px; }
-        h2 { font-size: 19px; margin: 25px 0 15px; }
-        p { color: var(--muted); margin: 0; }
+/* Mobile navigation */
+.bottom-nav{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));
+  height:var(--bottom-nav-h);z-index:1300;background:var(--surface);border:1px solid var(--line);
+  border-radius:22px;box-shadow:0 6px 22px rgba(0,0,0,.14);display:grid;grid-template-columns:repeat(5,1fr)}
+@media(min-width:960px){.bottom-nav{display:none}}
+@media(max-width:959px){body{padding-bottom:calc(var(--bottom-nav-h) + 28px)}}
+.bn-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  color:var(--ink-faint);font-size:9.5px;font-weight:600;border-radius:14px}
+.bn-item i{font-size:18px}
+.bn-item.active{background:var(--jade-wash);color:var(--jade-deep)}
 
-        button {
-            border: 0;
-            border-radius: 7px;
-            padding: 11px 16px;
-            cursor: pointer;
-            font-weight: 600;
-        }
+/* Page */
+.main-layout{max-width:1180px;margin:0 auto;padding:16px clamp(10px,2.5vw,20px)}
+.page-header{background:linear-gradient(135deg,var(--plum),#5a3f80);color:#fff;
+  border-radius:var(--radius-md);padding:24px clamp(16px,4vw,30px);margin-bottom:16px;
+  box-shadow:var(--shadow-md);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.page-header h1{display:flex;align-items:center;gap:14px;font-size:clamp(19px,3vw,24px);font-weight:600;color:#fff}
+.page-header-icon{width:46px;height:46px;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.35)}
+.subtitle{display:block;margin-top:3px;font-family:var(--font-body);font-size:13px;font-weight:400;color:rgba(255,255,255,.85)}
 
-        button:disabled { opacity: .6; cursor: wait; }
+/* Buttons */
+.btn{padding:10px 20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border-radius:999px;font-size:13px;font-weight:600;transition:var(--transition)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-primary{background:var(--jade);color:#fff}
+.btn-primary:hover{background:var(--jade-deep)}
+.btn-secondary{background:transparent;border:1px solid var(--line);color:var(--ink-soft)}
+.btn-outline{border:1px solid var(--jade);color:var(--jade-deep)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-sm{padding:6px 12px;font-size:12px}
 
-        .primary { background: var(--primary); color: white; }
-        .secondary { background: #f0f1f3; color: #222; }
-        .danger { background: #fff0f0; color: #b42318; }
+/* Statistics */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:16px}
+.stats-card{padding:16px 20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md)}
+.stats-label{font-size:10.5px;font-weight:700;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.04em}
+.stats-number{font-family:var(--font-mono);font-size:27px;font-weight:700;margin-top:5px}
+.stats-number.blue{color:#1976d2}.stats-number.green{color:var(--success)}
+.stats-number.orange{color:#d18a1e}.stats-number.red{color:var(--danger)}
 
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 14px;
-            margin-top: 18px;
-        }
+/* Room cards */
+.room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-bottom:20px}
+.room-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);
+  overflow:hidden;box-shadow:var(--shadow-sm);transition:var(--transition)}
+.room-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.room-image{height:170px;position:relative;overflow:hidden;background:var(--paper)}
+.room-image img{width:100%;height:100%;object-fit:cover}
+.room-placeholder{height:100%;display:flex;align-items:center;justify-content:center;color:var(--ink-faint);opacity:.4}
+.room-placeholder i{font-size:48px}
+.room-number{position:absolute;top:12px;left:12px;background:rgba(22,36,31,.78);color:#fff;
+  padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700}
+.room-status{position:absolute;top:12px;right:12px;padding:4px 11px;border-radius:20px;
+  font-size:10px;font-weight:700;text-transform:uppercase}
+.room-status.available{background:var(--success);color:#fff}
+.room-status.booked{background:var(--gold);color:#3c2c05}
+.room-status.occupied{background:#2e8bc0;color:#fff}
+.room-status.reserved{background:var(--plum);color:#fff}
+.room-status.maintenance{background:var(--danger);color:#fff}
+.room-status.cleaning{background:#e8a93b;color:#3c2c05}
+.room-status.closed{background:#626b66;color:#fff}
+.room-body{padding:16px 18px}
+.room-name{font-family:var(--font-display);font-weight:600;font-size:17px;margin-bottom:3px}
+.room-type{font-size:12px;color:var(--ink-faint);margin-bottom:8px}
+.room-price{font-family:var(--font-mono);font-size:17px;font-weight:700;color:var(--jade)}
+.room-price small{font-family:var(--font-body);font-size:12px;font-weight:400;color:var(--ink-faint)}
+.room-specs{display:flex;gap:16px;padding-top:10px;margin-top:10px;border-top:1px solid var(--line-soft);
+  font-size:12px;color:var(--ink-soft);flex-wrap:wrap}
+.room-specs span{display:flex;align-items:center;gap:5px}
+.room-specs i{color:var(--jade)}
+.room-actions{padding:12px 18px;background:var(--paper);border-top:1px solid var(--line-soft);display:flex;gap:8px}
+.room-actions .btn{flex:1;padding:8px 12px}
+.room-actions .btn-danger{flex:0 0 auto}
 
-        .stat { padding: 19px; }
-        .stat small { color: var(--muted); }
-        .stat strong {
-            display: block;
-            font-size: 27px;
-            margin-top: 8px;
-        }
-
-        .rooms {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 16px;
-        }
-
-        .room-card { overflow: hidden; }
-        .room-image {
-            width: 100%;
-            height: 170px;
-            object-fit: cover;
-            background: #eee;
-        }
-
-        .room-body { padding: 17px; }
-        .room-body h3 { margin: 0 0 8px; }
-        .room-meta {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin: 12px 0;
-        }
-
-        .tag {
-            background: #f1f2f4;
-            border-radius: 20px;
-            padding: 5px 9px;
-            font-size: 12px;
-        }
-
-        .status {
-            font-size: 12px;
-            font-weight: bold;
-            text-transform: capitalize;
-        }
-
-        .room-actions {
-            display: flex;
-            gap: 8px;
-            margin-top: 15px;
-        }
-
-        .room-actions button { flex: 1; }
-
-        .empty {
-            background: white;
-            border: 1px dashed #ccc;
-            padding: 35px;
-            text-align: center;
-            border-radius: 12px;
-            color: var(--muted);
-        }
-
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,.55);
-            z-index: 1000;
-            padding: 20px;
-            overflow-y: auto;
-        }
-
-        .modal.show { display: block; }
-
-        .modal-content {
-            max-width: 700px;
-            margin: 25px auto;
-            padding: 24px;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 14px;
-        }
-
-        .field { margin-bottom: 14px; }
-        .field.full { grid-column: 1 / -1; }
-
-        label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 6px;
-        }
-
-        input, select, textarea {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #d1d5db;
-            border-radius: 7px;
-            font: inherit;
-            background: white;
-        }
-
-        textarea { min-height: 90px; resize: vertical; }
-
-        .checks {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-        }
-
-        .checks label {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: normal;
-        }
-
-        .checks input { width: auto; }
-
-        .modal-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 20px;
-        }
-
-        #roomMessage {
-            white-space: pre-line;
-            margin: 12px 0;
-            font-size: 13px;
-            color: #b42318;
-        }
-
-        @media (max-width: 650px) {
-            .stats { grid-template-columns: repeat(2, 1fr); }
-            .form-grid { grid-template-columns: 1fr; }
-            .field.full { grid-column: auto; }
-            .header { align-items: flex-start; }
-        }
-    </style>
+/* Modal */
+.modal-overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:4000;
+  padding:16px;background:rgba(22,36,31,.55)}
+.modal-overlay.show{display:flex}
+.modal-box{max-width:760px;width:100%;max-height:92vh;overflow-y:auto;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-lg)}
+.modal-head{position:sticky;top:0;z-index:5;padding:16px 20px;display:flex;justify-content:space-between;
+  align-items:center;font-family:var(--font-display);font-weight:600;font-size:17px;
+  border-bottom:1px solid var(--line);background:var(--surface)}
+.close-btn{font-size:24px;color:var(--ink-faint);padding:0 8px}
+.modal-body{padding:20px}
+.modal-foot{position:sticky;bottom:0;background:var(--surface);padding:12px 20px;display:flex;
+  justify-content:flex-end;gap:10px;border-top:1px solid var(--line)}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;margin-bottom:6px;font-size:11.5px;font-weight:700;color:var(--ink-soft)}
+.form-control{width:100%;padding:10px 13px;border:1px solid var(--line);border-radius:8px;
+  background:var(--surface);color:var(--ink);font-family:var(--font-body);font-size:13px}
+.form-control:focus{outline:0;border-color:var(--jade)}
+textarea.form-control{resize:vertical;min-height:85px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-row-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.help-text{font-size:11px;color:var(--ink-faint);margin-top:5px;line-height:1.5}
+.required{color:var(--danger)}
+.toggle-group{display:flex;flex-wrap:wrap;gap:8px}
+.toggle-item{display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);
+  border-radius:999px;background:var(--paper);color:var(--ink-soft);font-size:12px;cursor:pointer}
+.toggle-item input{accent-color:var(--jade)}
+.toggle-item:has(input:checked){background:var(--jade-wash);border-color:var(--jade);color:var(--jade-deep);font-weight:600}
+.form-section-title{font-family:var(--font-display);font-size:15px;margin:18px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line-soft)}
+.form-section-title:first-child{margin-top:0}
+.dynamic-list{display:flex;flex-direction:column;gap:9px}
+.dynamic-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
+.dynamic-row.details-row{grid-template-columns:1fr 1fr auto}
+.dynamic-row .form-control{min-width:0}
+.remove-row{width:36px;height:36px;border-radius:9px;color:var(--danger);background:var(--paper);border:1px solid var(--line)}
+.add-row-btn{margin-top:10px;color:var(--jade);font-size:12px;font-weight:700;padding:7px 0}
+.add-row-btn:hover{text-decoration:underline}
+.subsection-note{font-size:11px;color:var(--ink-faint);margin:-5px 0 12px;line-height:1.5}
+.empty-state{text-align:center;padding:48px 20px;background:var(--surface);border:1px dashed var(--line);
+  border-radius:var(--radius-md);grid-column:1/-1}
+.empty-state i{font-size:44px;color:var(--jade);opacity:.4;margin-bottom:12px}
+.empty-state h4{font-size:16px;margin-bottom:5px}
+.empty-state p{font-size:13px;color:var(--ink-faint);margin-bottom:15px}
+.toast-container{position:fixed;top:calc(var(--header-h) + 8px);right:16px;z-index:9999;
+  display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 32px)}
+.toast-item{padding:12px 16px;color:#fff;border-radius:12px;display:flex;align-items:center;gap:10px;
+  min-width:260px;box-shadow:var(--shadow-lg);font-size:12.5px;animation:slideIn .25s ease}
+.toast-item.success{background:var(--jade)}.toast-item.error{background:var(--danger)}.toast-item.info{background:var(--sky)}
+.toast-item .close-toast{margin-left:auto;color:#fff;font-size:18px}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn-loading{pointer-events:none;opacity:.7}
+.btn-loading i{animation:spin .8s linear infinite}
+.og-global-theme-toggle{position:fixed;right:16px;bottom:calc(var(--bottom-nav-h) + 24px);z-index:9000;
+  width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:18px}
+@media(min-width:960px){.og-global-theme-toggle{bottom:16px}}
+@media(max-width:576px){
+  .stats-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .stats-card{padding:13px}.stats-number{font-size:22px}
+  .room-grid{grid-template-columns:1fr}
+  .form-row,.form-row-3{grid-template-columns:1fr}
+  .dynamic-row,.dynamic-row.details-row{grid-template-columns:1fr 1fr auto}
+  .modal-body{padding:15px}.modal-foot{flex-direction:column-reverse}
+  .modal-foot .btn{width:100%}.role-chip{display:none}.brand-word{font-size:16px}
+}
+@media(max-width:380px){.stats-grid{grid-template-columns:1fr}.dynamic-row,.dynamic-row.details-row{grid-template-columns:1fr auto}}
+</style>
 </head>
 
 <body>
-<div class="page">
 
-    <div class="header">
-        <div>
-            <h1>Manage Rooms</h1>
-            <p>{{ property.title }} · Manage your accommodation rooms</p>
-        </div>
-        <button class="primary" type="button" onclick="openRoomModal()">
-            + Add Room
+<header class="header-area">
+  <div class="header-inner">
+    <a href="/" class="brand">
+      <span class="brand-mark">O</span>
+      <span class="brand-word">OppoGlobe</span>
+    </a>
+    <ul class="nav-icons">
+      <li><a href="/" class="icon-btn" aria-label="Home"><i class="fas fa-house"></i></a></li>
+      <li><span class="role-chip"><i class="fas fa-building"></i> Business</span></li>
+      <li><a href="/messaging/" class="icon-btn" aria-label="Messages"><i class="fas fa-comment-dots"></i></a></li>
+      <li class="rel">
+        <button type="button" class="avatar-btn" onclick="ogBizMenu(event)" aria-label="Account menu">
+          {{ user.username|first|upper }}<span class="status-dot"></span>
         </button>
+        <div class="dropdown-panel" id="bizProfileMenu">
+          <a href="/profile/"><i class="fas fa-user"></i> Profile</a>
+          <a href="/admin-portal/"><i class="fas fa-th-large"></i> Dashboard</a>
+          <a href="/properties/manage/"><i class="fas fa-home"></i> Properties</a>
+          <a href="/properties/add/"><i class="fas fa-plus-circle"></i> Add Property</a>
+          <a href="/properties/bookings/"><i class="fas fa-calendar-check"></i> Bookings</a>
+          <a href="/features/manage/"><i class="fas fa-star"></i> Features</a>
+          <a href="/property-map/"><i class="fas fa-map"></i> Map View</a>
+          <a href="/properties/reports/"><i class="fas fa-file-pdf"></i> Reports</a>
+          <a href="/admin-portal/settings/"><i class="fas fa-gear"></i> Settings</a>
+          <div class="dropdown-divider"></div>
+          <a href="/logout/"><i class="fas fa-arrow-right-from-bracket"></i> Log out</a>
+        </div>
+      </li>
+    </ul>
+  </div>
+</header>
+
+<aside class="biz-rail" aria-label="Business navigation">
+  <div class="card">
+    <div class="card-title"><i class="fas fa-compass"></i>Business</div>
+    <a class="quick-btn" href="/admin-portal/"><i class="fas fa-th-large"></i>Dashboard</a>
+    <a class="quick-btn active" href="/properties/manage/"><i class="fas fa-home"></i>Properties</a>
+    <a class="quick-btn" href="/properties/add/"><i class="fas fa-plus-circle"></i>Add property</a>
+    <a class="quick-btn" href="/properties/bookings/"><i class="fas fa-calendar-check"></i>Bookings</a>
+    <a class="quick-btn" href="/features/manage/"><i class="fas fa-star"></i>Features</a>
+    <a class="quick-btn" href="/property-map/"><i class="fas fa-map"></i>Map view</a>
+    <a class="quick-btn" href="/admin-portal/jobs/"><i class="fas fa-briefcase"></i>Jobs</a>
+    <a class="quick-btn" href="/admin-portal/applications/"><i class="fas fa-file-alt"></i>Applications</a>
+  </div>
+</aside>
+
+<nav class="bottom-nav" aria-label="Mobile navigation">
+  <a href="/admin-portal/" class="bn-item"><i class="fas fa-gauge"></i><span>Dashboard</span></a>
+  <a href="/properties/manage/" class="bn-item active"><i class="fas fa-home"></i><span>Properties</span></a>
+  <a href="/properties/add/" class="bn-item"><i class="fas fa-circle-plus"></i><span>Add</span></a>
+  <a href="/properties/bookings/" class="bn-item"><i class="fas fa-calendar-check"></i><span>Bookings</span></a>
+  <a href="/profile/" class="bn-item"><i class="fas fa-user"></i><span>Profile</span></a>
+</nav>
+
+<main class="main-layout">
+  <div class="page-header">
+    <h1>
+      <span class="page-header-icon"><i class="fas fa-door-open"></i></span>
+      <span>Manage Rooms<span class="subtitle">For: {{ property.title }}</span></span>
+    </h1>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn btn-primary" onclick="openAddRoomModal()">
+        <i class="fas fa-plus"></i> Add Room
+      </button>
+      <a href="/properties/manage/" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back
+      </a>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stats-card"><div class="stats-label">Total Rooms</div><div class="stats-number blue">{{ total_rooms|default:0 }}</div></div>
+    <div class="stats-card"><div class="stats-label">Available</div><div class="stats-number green">{{ available_rooms|default:0 }}</div></div>
+    <div class="stats-card"><div class="stats-label">Booked</div><div class="stats-number orange">{{ booked_rooms|default:0 }}</div></div>
+    <div class="stats-card"><div class="stats-label">Maintenance</div><div class="stats-number red">{{ maintenance_rooms|default:0 }}</div></div>
+  </div>
+
+  <div class="room-grid" id="roomGrid">
+    {% for room in rooms %}
+    <div class="room-card" data-room-id="{{ room.id }}">
+      <div class="room-image">
+        {% if room.room_image %}
+          <img src="{{ room.room_image.url }}" alt="{{ room.room_name|default:room.room_number|default:'Room' }}" loading="lazy">
+        {% else %}
+          <div class="room-placeholder"><i class="fas fa-door-open"></i></div>
+        {% endif %}
+        <span class="room-number">#{{ room.room_number|default:room.id }}</span>
+        <span class="room-status {{ room.room_status }}">{{ room.get_room_status_display }}</span>
+      </div>
+      <div class="room-body">
+        <div class="room-name">{{ room.room_name|default:room.room_number|default:"Unnamed Room" }}</div>
+        <div class="room-type">
+          {{ room.get_room_type_display }}
+          {% if room.custom_room_type %} · {{ room.custom_room_type }}{% endif %}
+        </div>
+        <div class="room-price">
+          {% if room.price_per_night %}
+            ZAR {{ room.price_per_night|floatformat:2 }} <small>/night</small>
+          {% else %}
+            Price not set
+          {% endif %}
+        </div>
+        <div class="room-specs">
+          <span><i class="fas fa-bed"></i> {{ room.bed_count|default:1 }} beds</span>
+          <span><i class="fas fa-user"></i> {{ room.capacity|default:1 }} guests</span>
+          {% if room.size_sq_meters %}<span><i class="fas fa-vector-square"></i> {{ room.size_sq_meters }} m²</span>{% endif %}
+        </div>
+      </div>
+      <div class="room-actions">
+        <button type="button" class="btn btn-outline" onclick="editRoom('{{ room.id }}')">
+          <i class="fas fa-edit"></i> Edit
+        </button>
+        <button type="button" class="btn btn-danger" aria-label="Delete room" onclick="deleteRoom(this,'{{ room.id }}')">
+          <i class="fas fa-trash"></i>
+        </button>
+      </div>
+    </div>
+    {% empty %}
+    <div class="empty-state" id="emptyRooms">
+      <i class="fas fa-door-open"></i>
+      <h4>No Rooms Added</h4>
+      <p>This property doesn't have any rooms yet. Add your first room.</p>
+      <button type="button" class="btn btn-primary" onclick="openAddRoomModal()">
+        <i class="fas fa-plus"></i> Add First Room
+      </button>
+    </div>
+    {% endfor %}
+  </div>
+</main>
+
+<!-- ROOM FORM -->
+<div class="modal-overlay" id="roomModal" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <span id="modalTitle">Add Room</span>
+      <button type="button" class="close-btn" onclick="closeRoomModal()" aria-label="Close">&times;</button>
     </div>
 
-    <div class="stats">
-        <div class="stat">
-            <small>Total Rooms</small>
-            <strong>{{ total_rooms|default:0 }}</strong>
+    <div class="modal-body">
+      <form id="roomForm" enctype="multipart/form-data" onsubmit="return false;">
+        <input type="hidden" id="roomProperty" value="{{ property.id }}">
+        <input type="hidden" id="roomId">
+
+        <div class="form-section-title">Room information</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="roomName">Room name</label>
+            <input type="text" class="form-control" id="roomName" placeholder="e.g. Executive Suite">
+          </div>
+          <div class="form-group">
+            <label for="roomNumber">Room number</label>
+            <input type="text" class="form-control" id="roomNumber" placeholder="e.g. 101">
+          </div>
         </div>
-        <div class="stat">
-            <small>Available</small>
-            <strong>{{ available_rooms|default:0 }}</strong>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="roomType">Room type <span class="required">*</span></label>
+            <select class="form-control" id="roomType" required>
+              <option value="single">Single Room</option>
+              <option value="double">Double Room</option>
+              <option value="twin">Twin Room</option>
+              <option value="triple">Triple Room</option>
+              <option value="suite">Suite</option>
+              <option value="studio">Studio</option>
+              <option value="apartment">Apartment Unit</option>
+              <option value="office">Office Space</option>
+              <option value="retail">Retail Unit</option>
+              <option value="warehouse">Warehouse Unit</option>
+              <option value="storage">Storage Unit</option>
+              <option value="common">Common Area</option>
+              <option value="meeting">Meeting Room</option>
+              <option value="conference">Conference Room</option>
+              <option value="function">Function Room</option>
+              <option value="dormitory">Dormitory</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="customRoomType">Other room type (optional)</label>
+            <input type="text" class="form-control" id="customRoomType" placeholder="Enter room type if needed">
+          </div>
         </div>
-        <div class="stat">
-            <small>Booked</small>
-            <strong>{{ booked_rooms|default:0 }}</strong>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="roomStatus">Room status</label>
+            <select class="form-control" id="roomStatus">
+              <option value="available">Available</option>
+              <option value="booked">Booked</option>
+              <option value="occupied">Occupied</option>
+              <option value="reserved">Reserved</option>
+              <option value="maintenance">Under Maintenance</option>
+              <option value="cleaning">Being Cleaned</option>
+              <option value="closed">Closed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="roomCapacity">Maximum guests</label>
+            <input type="number" class="form-control" id="roomCapacity" min="1" value="1" required>
+          </div>
         </div>
-        <div class="stat">
-            <small>Maintenance</small>
-            <strong>{{ maintenance_rooms|default:0 }}</strong>
+
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="roomBeds">Number of beds</label>
+            <input type="number" class="form-control" id="roomBeds" min="0" value="1">
+          </div>
+          <div class="form-group">
+            <label for="roomSize">Room size (m²)</label>
+            <input type="number" class="form-control" id="roomSize" min="0" step="0.01" placeholder="e.g. 25">
+          </div>
+          <div class="form-group">
+            <label for="roomAvailableFrom">Available from</label>
+            <input type="date" class="form-control" id="roomAvailableFrom">
+          </div>
         </div>
+
+        <div class="form-group">
+          <label for="roomAvailableUntil">Available until</label>
+          <input type="date" class="form-control" id="roomAvailableUntil">
+        </div>
+
+        <div class="form-section-title">Rental prices</div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="roomPrice">Price per night (R)</label>
+            <input type="number" class="form-control" id="roomPrice" min="0" step="0.01" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label for="roomWeeklyPrice">Price per week (R)</label>
+            <input type="number" class="form-control" id="roomWeeklyPrice" min="0" step="0.01" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label for="roomMonthlyPrice">Price per month (R)</label>
+            <input type="number" class="form-control" id="roomMonthlyPrice" min="0" step="0.01" placeholder="0.00">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Other rental rates</label>
+          <p class="subsection-note">Add special prices for weekends, holidays or other rental periods.</p>
+          <div id="pricingRows" class="dynamic-list"></div>
+          <button type="button" class="add-row-btn" onclick="addPricingRow()">
+            <i class="fas fa-plus-circle"></i> Add another rental rate
+          </button>
+        </div>
+
+        <div class="form-section-title">Beds and room facilities</div>
+        <div class="form-group">
+          <label for="bedTypes">Bed configuration</label>
+          <input type="text" class="form-control" id="bedTypes" placeholder="e.g. 1 Queen bed, 2 Single beds">
+          <div class="help-text">Describe the types of beds available in this room.</div>
+        </div>
+
+        <div class="form-group">
+          <label>Room facilities</label>
+          <div class="toggle-group">
+            <label class="toggle-item"><input type="checkbox" id="hasPrivateBathroom"> Private bathroom</label>
+            <label class="toggle-item"><input type="checkbox" id="hasKitchenette"> Kitchenette</label>
+            <label class="toggle-item"><input type="checkbox" id="hasBalcony"> Balcony</label>
+            <label class="toggle-item"><input type="checkbox" id="hasAC"> Air conditioning</label>
+            <label class="toggle-item"><input type="checkbox" id="hasHeating"> Heating</label>
+            <label class="toggle-item"><input type="checkbox" id="hasWifi"> Wi-Fi</label>
+            <label class="toggle-item"><input type="checkbox" id="hasTV"> Television</label>
+            <label class="toggle-item"><input type="checkbox" id="hasSafe"> Safe</label>
+            <label class="toggle-item"><input type="checkbox" id="isAccessible"> Wheelchair accessible</label>
+            <label class="toggle-item"><input type="checkbox" id="hasWindow"> Window</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="amenities">Other facilities and extras</label>
+          <input type="text" class="form-control" id="amenities" placeholder="e.g. Desk, Mini fridge, Wardrobe">
+          <div class="help-text">Separate each item with a comma.</div>
+        </div>
+
+        <div class="form-section-title">Room photos</div>
+        <div class="form-group">
+          <label for="roomImage">Main room photo</label>
+          <input type="file" class="form-control" id="roomImage" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+          <div class="help-text">Upload a JPG, PNG or WEBP image. When editing, leave this empty to keep the current photo.</div>
+          <div id="currentImageWrap" class="hidden" style="margin-top:12px">
+            <img id="currentRoomImage" src="" alt="Current room photo" style="width:130px;height:90px;object-fit:cover;border-radius:10px">
+            <div class="help-text">Current room photo</div>
+          </div>
+          <div id="imagePreviewWrap" class="hidden" style="margin-top:12px">
+            <img id="imagePreview" src="" alt="New room photo preview" style="width:130px;height:90px;object-fit:cover;border-radius:10px">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Additional photo links (optional)</label>
+          <p class="subsection-note">If you have other room photos hosted online, you can add their web addresses here.</p>
+          <div id="additionalImageRows" class="dynamic-list"></div>
+          <button type="button" class="add-row-btn" onclick="addImageRow()">
+            <i class="fas fa-plus-circle"></i> Add another photo link
+          </button>
+        </div>
+
+        <div class="form-section-title">Description and notes</div>
+        <div class="form-group">
+          <label for="roomDescription">Room description</label>
+          <textarea class="form-control" id="roomDescription" placeholder="Tell guests what makes this room special..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="roomNotes">Private notes for your team</label>
+          <textarea class="form-control" id="roomNotes" placeholder="Notes for your own management team. These are not intended for guests."></textarea>
+        </div>
+
+        <div class="form-section-title">Additional room details</div>
+        <p class="subsection-note">Add any other useful information about this room, such as floor number, parking or views.</p>
+        <div id="customFieldRows" class="dynamic-list"></div>
+        <button type="button" class="add-row-btn" onclick="addDetailRow()">
+          <i class="fas fa-plus-circle"></i> Add another detail
+        </button>
+
+        <div class="form-section-title">Room visibility</div>
+        <div class="form-group">
+          <label class="toggle-item">
+            <input type="checkbox" id="roomIsActive" checked>
+            Show this room as active
+          </label>
+          <div class="help-text">Turn this off if you want to temporarily hide this room from listings.</div>
+        </div>
+      </form>
     </div>
 
-    <h2>Rooms at this property</h2>
-
-    {% if rooms %}
-        <div class="rooms">
-            {% for room in rooms %}
-                <div class="room-card">
-                    {% if room.room_image %}
-                        <img class="room-image"
-                             src="{{ room.room_image.url }}"
-                             alt="{{ room.room_name|default:room.room_number }}">
-                    {% else %}
-                        <div class="room-image"></div>
-                    {% endif %}
-
-                    <div class="room-body">
-                        <h3>
-                            {{ room.room_name|default:room.room_number|default:"Unnamed Room" }}
-                        </h3>
-
-                        <p>Room {{ room.room_number|default:"Not numbered" }}</p>
-
-                        <div class="room-meta">
-                            <span class="tag">{{ room.get_room_type_display }}</span>
-                            <span class="tag">{{ room.capacity }} guests</span>
-                            <span class="tag">{{ room.bed_count }} beds</span>
-                        </div>
-
-                        <p class="status">
-                            Status: {{ room.get_room_status_display }}
-                        </p>
-
-                        {% if room.price_per_night %}
-                            <p style="margin-top:10px;">
-                                R{{ room.price_per_night|floatformat:2 }} / night
-                            </p>
-                        {% endif %}
-
-                        {% if room.price_per_week %}
-                            <p>R{{ room.price_per_week|floatformat:2 }} / week</p>
-                        {% endif %}
-
-                        {% if room.price_per_month %}
-                            <p>R{{ room.price_per_month|floatformat:2 }} / month</p>
-                        {% endif %}
-
-                        <div class="room-actions">
-                            <button class="secondary"
-                                    type="button"
-                                    onclick="editRoom('{{ room.id|escapejs }}')">
-                                Edit
-                            </button>
-
-                            <button class="danger"
-                                    type="button"
-                                    onclick="deactivateRoom('{{ room.id|escapejs }}')">
-                                Deactivate
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
-    {% else %}
-        <div class="empty">
-            <h3>No rooms added yet</h3>
-            <p>Add your first room to start managing accommodation availability.</p>
-        </div>
-    {% endif %}
-
+    <div class="modal-foot">
+      <button type="button" class="btn btn-secondary" onclick="closeRoomModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" id="saveRoomBtn" onclick="saveRoom()">
+        <i class="fas fa-save"></i> Save Room
+      </button>
+    </div>
+  </div>
 </div>
 
-<!-- ROOM MODAL -->
-<div class="modal" id="roomModal">
-    <div class="modal-content">
-        <h2 id="modalTitle">Add Room</h2>
-
-        <form id="roomForm" enctype="multipart/form-data">
-            {% csrf_token %}
-
-            <div class="form-grid">
-
-                <div class="field">
-                    <label for="roomName">Room Name</label>
-                    <input id="roomName" name="room_name" type="text">
-                </div>
-
-                <div class="field">
-                    <label for="roomNumber">Room Number</label>
-                    <input id="roomNumber" name="room_number" type="text">
-                </div>
-
-                <div class="field">
-                    <label for="roomType">Room Type</label>
-                    <select id="roomType" name="room_type">
-                        {% for value, label in room_types %}
-                            <option value="{{ value }}">{{ label }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div class="field">
-                    <label for="roomStatus">Room Status</label>
-                    <select id="roomStatus" name="room_status">
-                        {% for value, label in room_statuses %}
-                            <option value="{{ value }}">{{ label }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div class="field">
-                    <label for="roomCapacity">Guest Capacity</label>
-                    <input id="roomCapacity" name="capacity" type="number" min="1" value="2">
-                </div>
-
-                <div class="field">
-                    <label for="roomBeds">Number of Beds</label>
-                    <input id="roomBeds" name="bed_count" type="number" min="1" value="1">
-                </div>
-
-                <div class="field">
-                    <label for="roomSize">Size (m²)</label>
-                    <input id="roomSize" name="size_sq_meters" type="number" min="0" step="0.01">
-                </div>
-
-                <div class="field">
-                    <label for="roomImage">Room Image</label>
-                    <input id="roomImage" name="room_image" type="file" accept="image/*">
-                </div>
-
-                <div class="field">
-                    <label for="roomPricePerNight">Price per Night (R)</label>
-                    <input id="roomPricePerNight" name="price_per_night" type="number" min="0" step="0.01">
-                </div>
-
-                <div class="field">
-                    <label for="roomPricePerWeek">Price per Week (R)</label>
-                    <input id="roomPricePerWeek" name="price_per_week" type="number" min="0" step="0.01">
-                </div>
-
-                <div class="field">
-                    <label for="roomPricePerMonth">Price per Month (R)</label>
-                    <input id="roomPricePerMonth" name="price_per_month" type="number" min="0" step="0.01">
-                </div>
-
-                <div class="field full">
-                    <label for="roomDescription">Description</label>
-                    <textarea id="roomDescription" name="description"></textarea>
-                </div>
-
-                <div class="field full">
-                    <label>Room Facilities</label>
-                    <div class="checks">
-                        <label><input type="checkbox" name="has_private_bathroom"> Private bathroom</label>
-                        <label><input type="checkbox" name="has_kitchenette"> Kitchenette</label>
-                        <label><input type="checkbox" name="has_balcony"> Balcony</label>
-                        <label><input type="checkbox" name="has_ac"> Air conditioning</label>
-                        <label><input type="checkbox" name="has_heating"> Heating</label>
-                        <label><input type="checkbox" name="has_wifi"> Wi-Fi</label>
-                        <label><input type="checkbox" name="has_tv"> Television</label>
-                        <label><input type="checkbox" name="has_safe"> Safe</label>
-                        <label><input type="checkbox" name="is_accessible"> Accessible</label>
-                        <label><input type="checkbox" name="has_window"> Window</label>
-                    </div>
-                </div>
-
-            </div>
-
-            <div id="roomMessage"></div>
-
-            <div class="modal-actions">
-                <button type="button" class="secondary" onclick="closeRoomModal()">
-                    Cancel
-                </button>
-                <button type="submit" class="primary" id="saveRoomButton">
-                    Save Room
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
+<div class="toast-container" id="toastContainer"></div>
 
 <script>
-    const roomApiBase = '/api/rooms/';
-    const propertyId = '{{ property.id|escapejs }}';
-    let editingRoomId = null;
+/* =========================================================
+   OPPOGLOBE ROOM MANAGEMENT
+   DRF RoomViewSet:
+   GET/POST  /api/rooms/
+   GET/PATCH /api/rooms/<uuid>/
+   DELETE    /api/rooms/<uuid>/
+========================================================= */
 
-    const roomForm = document.getElementById('roomForm');
-    const roomModal = document.getElementById('roomModal');
-    const roomMessage = document.getElementById('roomMessage');
-    const saveRoomButton = document.getElementById('saveRoomButton');
+const ROOM_API = '/api/rooms/';
+const PROPERTY_ID = '{{ property.id|escapejs }}';
+const SAVE_HTML = '<i class="fas fa-save"></i> Save Room';
+const UPDATE_HTML = '<i class="fas fa-save"></i> Update Room';
 
-    function getCSRFToken() {
-        return roomForm.querySelector('[name=csrfmiddlewaretoken]').value;
+let editingRoomId = null;
+let imagePreviewUrl = null;
+
+function ogBizMenu(e) {
+  e.stopPropagation();
+  document.getElementById('bizProfileMenu')?.classList.toggle('show');
+}
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.rel')) {
+    document.getElementById('bizProfileMenu')?.classList.remove('show');
+  }
+});
+
+function escapeHtml(value) {
+  const element = document.createElement('div');
+  element.textContent = value == null ? '' : String(value);
+  return element.innerHTML;
+}
+
+function showToast(message, type='success') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast-item ' + type;
+
+  const icon = type === 'success' ? 'fa-check-circle' :
+               type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+
+  toast.innerHTML = '<i class="fas '+icon+'"></i><span>'+escapeHtml(message)+'</span>' +
+    '<button type="button" class="close-toast" aria-label="Close">&times;</button>';
+
+  toast.querySelector('.close-toast').addEventListener('click', () => toast.remove());
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 5500);
+}
+
+function getCSRFToken() {
+  const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+  return match ? decodeURIComponent(match[1]) : '';
+}
+
+function getErrorMessage(data, fallback) {
+  if (!data) return fallback;
+  if (typeof data === 'string') return data;
+  if (data.detail) return data.detail;
+  if (data.error) return data.error;
+  if (data.message) return data.message;
+
+  const messages = [];
+  Object.entries(data).forEach(([key, value]) => {
+    if (Array.isArray(value)) messages.push(key + ': ' + value.join(', '));
+    else if (typeof value === 'string') messages.push(key + ': ' + value);
+    else if (value && typeof value === 'object') {
+      messages.push(key + ': ' + getErrorMessage(value, 'Invalid value'));
+    }
+  });
+  return messages.length ? messages.join(' | ') : fallback;
+}
+
+async function readApiResponse(response) {
+  if (response.status === 204) return null;
+  const contentType = response.headers.get('content-type') || '';
+  if (contentType.includes('application/json')) return await response.json();
+  const text = await response.text();
+  return text || null;
+}
+
+async function apiRequest(url, options={}) {
+  const headers = new Headers(options.headers || {});
+  headers.set('X-CSRFToken', getCSRFToken());
+  headers.set('X-Requested-With', 'XMLHttpRequest');
+
+  const response = await fetch(url, {
+    ...options,
+    credentials: 'same-origin',
+    headers
+  });
+
+  const data = await readApiResponse(response);
+
+  if (!response.ok) {
+    let message = getErrorMessage(data, 'The request could not be completed.');
+
+    if (response.status === 401) {
+      message = 'Your session has expired. Please sign in again.';
+    } else if (response.status === 403) {
+      message = "You don't have permission to manage rooms. Only platform administrators can make changes with the current access settings.";
+    } else if (response.status === 404) {
+      message = 'Room not found. It may have been removed.';
+    } else if (response.status >= 500) {
+      message = 'A server error occurred. Please try again or check the server logs.';
     }
 
-    function openRoomModal() {
-        editingRoomId = null;
-        roomForm.reset();
-        roomForm.querySelector('[name=property]').value = propertyId;
-        document.getElementById('modalTitle').textContent = 'Add Room';
-        saveRoomButton.textContent = 'Save Room';
-        roomMessage.textContent = '';
-        roomModal.classList.add('show');
-    }
+    throw new Error(message);
+  }
 
-    function closeRoomModal() {
-        roomModal.classList.remove('show');
-    }
+  return data;
+}
 
-    function setField(name, value) {
-        const field = roomForm.elements.namedItem(name);
-        if (field && field.type !== 'file') {
-            field.value = value ?? '';
+/* Dynamic form rows */
+
+function addPricingRow(label='', price='') {
+  const row = document.createElement('div');
+  row.className = 'dynamic-row pricing-row';
+  row.innerHTML = `
+    <input type="text" class="form-control pricing-label" placeholder="Rental period (e.g. Weekend)" value="${escapeHtml(label)}">
+    <input type="number" class="form-control pricing-value" min="0" step="0.01" placeholder="Price (R)" value="${escapeHtml(price)}">
+    <button type="button" class="remove-row" aria-label="Remove rate"><i class="fas fa-times"></i></button>
+  `;
+  row.querySelector('.remove-row').addEventListener('click', () => row.remove());
+  document.getElementById('pricingRows').appendChild(row);
+}
+
+function addImageRow(url='') {
+  const row = document.createElement('div');
+  row.className = 'dynamic-row image-row';
+  row.innerHTML = `
+    <input type="url" class="form-control additional-image-url" placeholder="https://example.com/room-photo.jpg" value="${escapeHtml(url)}">
+    <span class="help-text">Photo web address</span>
+    <button type="button" class="remove-row" aria-label="Remove photo link"><i class="fas fa-times"></i></button>
+  `;
+  row.querySelector('.remove-row').addEventListener('click', () => row.remove());
+  document.getElementById('additionalImageRows').appendChild(row);
+}
+
+function addDetailRow(name='', value='') {
+  const row = document.createElement('div');
+  row.className = 'dynamic-row details-row';
+  row.innerHTML = `
+    <input type="text" class="form-control detail-name" placeholder="Detail (e.g. Floor)" value="${escapeHtml(name)}">
+    <input type="text" class="form-control detail-value" placeholder="Value (e.g. First floor)" value="${escapeHtml(value)}">
+    <button type="button" class="remove-row" aria-label="Remove detail"><i class="fas fa-times"></i></button>
+  `;
+  row.querySelector('.remove-row').addEventListener('click', () => row.remove());
+  document.getElementById('customFieldRows').appendChild(row);
+}
+
+function clearDynamicRows() {
+  document.getElementById('pricingRows').innerHTML = '';
+  document.getElementById('additionalImageRows').innerHTML = '';
+  document.getElementById('customFieldRows').innerHTML = '';
+}
+
+function readPricingRows() {
+  const pricing = {};
+  document.querySelectorAll('.pricing-row').forEach(row => {
+    const label = row.querySelector('.pricing-label').value.trim();
+    const price = row.querySelector('.pricing-value').value.trim();
+    if (label && price !== '') pricing[label] = Number(price);
+  });
+  return pricing;
+}
+
+function readImageRows() {
+  const images = [];
+  document.querySelectorAll('.additional-image-url').forEach(input => {
+    const url = input.value.trim();
+    if (url) {
+      try {
+        const parsed = new URL(url);
+        if (!['http:', 'https:'].includes(parsed.protocol)) {
+          throw new Error('Invalid URL');
         }
+        images.push(url);
+      } catch (e) {
+        throw new Error('Please enter a valid web address for each additional photo.');
+      }
     }
+  });
+  return images;
+}
 
-    function setCheckbox(name, value) {
-        const field = roomForm.elements.namedItem(name);
-        if (field) field.checked = Boolean(value);
+function readCustomDetails() {
+  const details = {};
+  document.querySelectorAll('.details-row').forEach(row => {
+    const name = row.querySelector('.detail-name').value.trim();
+    const value = row.querySelector('.detail-value').value.trim();
+    if (name && value) details[name] = value;
+    else if (name || value) throw new Error('Please complete both fields for each additional room detail.');
+  });
+  return details;
+}
+
+function splitCommaList(value) {
+  return (value || '').split(',').map(item => item.trim()).filter(Boolean);
+}
+
+/* Modal */
+
+function resetImagePreview() {
+  if (imagePreviewUrl) {
+    URL.revokeObjectURL(imagePreviewUrl);
+    imagePreviewUrl = null;
+  }
+  document.getElementById('imagePreviewWrap').classList.add('hidden');
+  document.getElementById('imagePreview').src = '';
+}
+
+function openAddRoomModal() {
+  editingRoomId = null;
+  document.getElementById('roomForm').reset();
+  clearDynamicRows();
+  resetImagePreview();
+
+  document.getElementById('roomId').value = '';
+  document.getElementById('roomProperty').value = PROPERTY_ID;
+  document.getElementById('roomStatus').value = 'available';
+  document.getElementById('roomType').value = 'single';
+  document.getElementById('roomCapacity').value = '1';
+  document.getElementById('roomBeds').value = '1';
+  document.getElementById('roomIsActive').checked = true;
+  document.getElementById('hasWifi').checked = true;
+  document.getElementById('hasWindow').checked = true;
+
+  document.getElementById('modalTitle').textContent = 'Add Room';
+  document.getElementById('saveRoomBtn').innerHTML = SAVE_HTML;
+  document.getElementById('saveRoomBtn').disabled = false;
+  document.getElementById('currentImageWrap').classList.add('hidden');
+
+  document.getElementById('roomModal').classList.add('show');
+  document.getElementById('roomModal').setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeRoomModal() {
+  document.getElementById('roomModal').classList.remove('show');
+  document.getElementById('roomModal').setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  editingRoomId = null;
+  resetImagePreview();
+}
+
+/* Populate edit form */
+
+function populateRoomForm(room) {
+  document.getElementById('roomId').value = room.id || '';
+  document.getElementById('roomProperty').value = room.property || PROPERTY_ID;
+
+  document.getElementById('roomName').value = room.room_name || '';
+  document.getElementById('roomNumber').value = room.room_number || '';
+  document.getElementById('roomType').value = room.room_type || 'single';
+  document.getElementById('customRoomType').value = room.custom_room_type || '';
+  document.getElementById('roomStatus').value = room.room_status || 'available';
+
+  document.getElementById('roomCapacity').value = room.capacity ?? 1;
+  document.getElementById('roomBeds').value = room.bed_count ?? 1;
+  document.getElementById('roomSize').value = room.size_sq_meters ?? '';
+
+  document.getElementById('roomPrice').value = room.price_per_night ?? '';
+  document.getElementById('roomWeeklyPrice').value = room.price_per_week ?? '';
+  document.getElementById('roomMonthlyPrice').value = room.price_per_month ?? '';
+
+  document.getElementById('roomAvailableFrom').value = room.available_from || '';
+  document.getElementById('roomAvailableUntil').value = room.available_until || '';
+  document.getElementById('roomDescription').value = room.description || '';
+  document.getElementById('roomNotes').value = room.notes || '';
+
+  document.getElementById('bedTypes').value = Array.isArray(room.bed_types)
+    ? room.bed_types.join(', ') : '';
+
+  document.getElementById('amenities').value = Array.isArray(room.amenities)
+    ? room.amenities.join(', ') : '';
+
+  document.getElementById('hasPrivateBathroom').checked = !!room.has_private_bathroom;
+  document.getElementById('hasKitchenette').checked = !!room.has_kitchenette;
+  document.getElementById('hasBalcony').checked = !!room.has_balcony;
+  document.getElementById('hasAC').checked = !!room.has_ac;
+  document.getElementById('hasHeating').checked = !!room.has_heating;
+  document.getElementById('hasWifi').checked = !!room.has_wifi;
+  document.getElementById('hasTV').checked = !!room.has_tv;
+  document.getElementById('hasSafe').checked = !!room.has_safe;
+  document.getElementById('isAccessible').checked = !!room.is_accessible;
+  document.getElementById('hasWindow').checked = !!room.has_window;
+  document.getElementById('roomIsActive').checked = room.is_active !== false;
+
+  clearDynamicRows();
+
+  const pricing = room.custom_pricing || {};
+  if (Array.isArray(pricing)) {
+    pricing.forEach(item => {
+      if (item && typeof item === 'object') {
+        addPricingRow(item.label || item.period || '', item.price ?? '');
+      }
+    });
+  } else if (typeof pricing === 'object') {
+    Object.entries(pricing).forEach(([label, price]) => addPricingRow(label, price));
+  }
+
+  (Array.isArray(room.additional_images) ? room.additional_images : []).forEach(url => addImageRow(url));
+
+  const details = room.custom_fields || {};
+  if (Array.isArray(details)) {
+    details.forEach(item => {
+      if (item && typeof item === 'object') addDetailRow(item.name || '', item.value || '');
+    });
+  } else if (typeof details === 'object') {
+    Object.entries(details).forEach(([name, value]) => addDetailRow(name, value));
+  }
+
+  const imageWrap = document.getElementById('currentImageWrap');
+  const imageElement = document.getElementById('currentRoomImage');
+
+  if (room.room_image) {
+    imageElement.src = room.room_image;
+    imageWrap.classList.remove('hidden');
+  } else {
+    imageElement.src = '';
+    imageWrap.classList.add('hidden');
+  }
+
+  resetImagePreview();
+}
+
+/* Edit room */
+
+async function editRoom(roomId) {
+  if (!roomId) {
+    showToast('Invalid room ID.', 'error');
+    return;
+  }
+
+  editingRoomId = String(roomId);
+  const button = document.getElementById('saveRoomBtn');
+
+  button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+  button.disabled = true;
+
+  document.getElementById('modalTitle').textContent = 'Loading Room...';
+  document.getElementById('roomModal').classList.add('show');
+  document.getElementById('roomModal').setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+
+  try {
+    const room = await apiRequest(ROOM_API + encodeURIComponent(roomId) + '/', {method:'GET'});
+
+    if (!room || !room.id) throw new Error('The server returned an invalid room response.');
+
+    populateRoomForm(room);
+    editingRoomId = String(room.id);
+    document.getElementById('modalTitle').textContent = 'Edit Room';
+    button.innerHTML = UPDATE_HTML;
+    button.disabled = false;
+  } catch (error) {
+    closeRoomModal();
+    showToast(error.message || 'Unable to load room.', 'error');
+  }
+}
+
+/* Build data for the RoomSerializer */
+
+function buildRoomFormData() {
+  const fd = new FormData();
+  const value = id => document.getElementById(id).value;
+
+  fd.set('property', PROPERTY_ID);
+  fd.set('room_name', value('roomName').trim());
+  fd.set('room_number', value('roomNumber').trim());
+  fd.set('room_type', value('roomType'));
+  fd.set('custom_room_type', value('customRoomType').trim());
+  fd.set('room_status', value('roomStatus'));
+
+  fd.set('capacity', value('roomCapacity') || '1');
+  fd.set('bed_count', value('roomBeds') || '1');
+
+  const size = value('roomSize');
+  if (size !== '') fd.set('size_sq_meters', size);
+
+  const night = value('roomPrice');
+  const week = value('roomWeeklyPrice');
+  const month = value('roomMonthlyPrice');
+
+  if (night !== '') fd.set('price_per_night', night);
+  if (week !== '') fd.set('price_per_week', week);
+  if (month !== '') fd.set('price_per_month', month);
+
+  fd.set('bed_types', JSON.stringify(splitCommaList(value('bedTypes'))));
+  fd.set('amenities', JSON.stringify(splitCommaList(value('amenities'))));
+
+  fd.set('custom_pricing', JSON.stringify(readPricingRows()));
+  fd.set('additional_images', JSON.stringify(readImageRows()));
+  fd.set('custom_fields', JSON.stringify(readCustomDetails()));
+
+  fd.set('description', value('roomDescription'));
+  fd.set('notes', value('roomNotes'));
+  fd.set('available_from', value('roomAvailableFrom'));
+  fd.set('available_until', value('roomAvailableUntil'));
+
+  const booleanFields = {
+    has_private_bathroom:'hasPrivateBathroom',
+    has_kitchenette:'hasKitchenette',
+    has_balcony:'hasBalcony',
+    has_ac:'hasAC',
+    has_heating:'hasHeating',
+    has_wifi:'hasWifi',
+    has_tv:'hasTV',
+    has_safe:'hasSafe',
+    is_accessible:'isAccessible',
+    has_window:'hasWindow',
+    is_active:'roomIsActive'
+  };
+
+  Object.entries(booleanFields).forEach(([field, id]) => {
+    fd.set(field, document.getElementById(id).checked ? 'true' : 'false');
+  });
+
+  const imageInput = document.getElementById('roomImage');
+  if (imageInput.files && imageInput.files.length) {
+    fd.set('room_image', imageInput.files[0]);
+  }
+
+  return fd;
+}
+
+/* Save room */
+
+async function saveRoom() {
+  const form = document.getElementById('roomForm');
+  if (!form.reportValidity()) return;
+
+  const button = document.getElementById('saveRoomBtn');
+  const isEdit = !!editingRoomId;
+  const roomId = editingRoomId;
+
+  let formData;
+
+  try {
+    formData = buildRoomFormData();
+  } catch (error) {
+    showToast(error.message, 'error');
+    return;
+  }
+
+  const imageInput = document.getElementById('roomImage');
+  if (imageInput.files.length) {
+    const file = imageInput.files[0];
+    const allowedTypes = ['image/jpeg','image/png','image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      showToast('Please upload a JPG, PNG or WEBP image.', 'error');
+      return;
     }
+  }
 
-    async function editRoom(roomId) {
-        try {
-            const response = await fetch(roomApiBase + roomId + '/', {
-                headers: { 'Accept': 'application/json' },
-                credentials: 'same-origin'
-            });
+  button.disabled = true;
+  button.classList.add('btn-loading');
+  button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
 
-            const room = await response.json();
-
-            if (!response.ok) {
-                throw new Error(room.detail || 'Unable to load room.');
-            }
-
-            editingRoomId = roomId;
-            roomForm.reset();
-
-            setField('room_name', room.room_name);
-            setField('room_number', room.room_number);
-            setField('room_type', room.room_type);
-            setField('room_status', room.room_status);
-            setField('capacity', room.capacity);
-            setField('bed_count', room.bed_count);
-            setField('size_sq_meters', room.size_sq_meters);
-            setField('price_per_night', room.price_per_night);
-            setField('price_per_week', room.price_per_week);
-            setField('price_per_month', room.price_per_month);
-            setField('description', room.description);
-
-            [
-                'has_private_bathroom',
-                'has_kitchenette',
-                'has_balcony',
-                'has_ac',
-                'has_heating',
-                'has_wifi',
-                'has_tv',
-                'has_safe',
-                'is_accessible',
-                'has_window'
-            ].forEach(name => setCheckbox(name, room[name]));
-
-            document.getElementById('modalTitle').textContent = 'Edit Room';
-            saveRoomButton.textContent = 'Update Room';
-            roomMessage.textContent = '';
-            roomModal.classList.add('show');
-
-        } catch (error) {
-            console.error('Room load error:', error);
-            alert(error.message);
-        }
-    }
-
-    roomForm.addEventListener('submit', async function(event) {
-        event.preventDefault();
-
-        const formData = new FormData(roomForm);
-        formData.set('property', propertyId);
-
-        const url = editingRoomId
-            ? roomApiBase + editingRoomId + '/'
-            : roomApiBase;
-
-        const method = editingRoomId ? 'PATCH' : 'POST';
-
-        saveRoomButton.disabled = true;
-        saveRoomButton.textContent = 'Saving...';
-        roomMessage.textContent = '';
-
-        try {
-            const response = await fetch(url, {
-                method: method,
-                headers: {
-                    'X-CSRFToken': getCSRFToken(),
-                    'Accept': 'application/json'
-                },
-                credentials: 'same-origin',
-                body: formData
-            });
-
-            const data = response.status === 204 ? {} : await response.json();
-
-            if (!response.ok) {
-                const errors = Object.entries(data)
-                    .map(([key, value]) =>
-                        key + ': ' + (Array.isArray(value) ? value.join(', ') : value)
-                    ).join('\n');
-
-                throw new Error(errors || 'Room could not be saved.');
-            }
-
-            closeRoomModal();
-            window.location.reload();
-
-        } catch (error) {
-            console.error('Room save error:', error);
-            roomMessage.textContent = error.message;
-        } finally {
-            saveRoomButton.disabled = false;
-            saveRoomButton.textContent = editingRoomId ? 'Update Room' : 'Save Room';
-        }
+  try {
+    const url = isEdit ? ROOM_API + encodeURIComponent(roomId) + '/' : ROOM_API;
+    const result = await apiRequest(url, {
+      method: isEdit ? 'PATCH' : 'POST',
+      body: formData
     });
 
-    async function deactivateRoom(roomId) {
-        if (!confirm('Deactivate this room? It will no longer be listed as an active room.')) {
-            return;
-        }
-
-        try {
-            const response = await fetch(roomApiBase + roomId + '/', {
-                method: 'PATCH',
-                headers: {
-                    'X-CSRFToken': getCSRFToken(),
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json'
-                },
-                credentials: 'same-origin',
-                body: JSON.stringify({ is_active: false })
-            });
-
-            const data = response.status === 204 ? {} : await response.json();
-
-            if (!response.ok) {
-                throw new Error(JSON.stringify(data));
-            }
-
-            window.location.reload();
-
-        } catch (error) {
-            console.error('Room deactivation error:', error);
-            alert('Could not deactivate room: ' + error.message);
-        }
+    if (!result || !result.id) {
+      throw new Error('The server did not return a valid saved room.');
     }
 
-    roomModal.addEventListener('click', function(event) {
-        if (event.target === roomModal) closeRoomModal();
-    });
+    closeRoomModal();
+    showToast(isEdit ? 'Room updated successfully.' : 'Room created successfully.', 'success');
+
+    setTimeout(() => window.location.reload(), 900);
+  } catch (error) {
+    showToast(error.message || 'Unable to save room.', 'error');
+    button.disabled = false;
+    button.classList.remove('btn-loading');
+    button.innerHTML = isEdit ? UPDATE_HTML : SAVE_HTML;
+  }
+}
+
+/* Delete room */
+
+async function deleteRoom(button, roomId) {
+  if (!roomId) {
+    showToast('Invalid room ID.', 'error');
+    return;
+  }
+
+  if (!confirm('Are you sure you want to delete this room? This action cannot be undone.')) return;
+
+  const originalHtml = button.innerHTML;
+  button.disabled = true;
+  button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+  try {
+    await apiRequest(ROOM_API + encodeURIComponent(roomId) + '/', {method:'DELETE'});
+
+    const card = button.closest('.room-card');
+    if (card) card.remove();
+
+    showToast('Room deleted successfully.', 'success');
+
+    if (!document.querySelector('#roomGrid .room-card')) {
+      setTimeout(() => window.location.reload(), 700);
+    }
+  } catch (error) {
+    button.disabled = false;
+    button.innerHTML = originalHtml;
+    showToast(error.message || 'Unable to delete room.', 'error');
+  }
+}
+
+/* Main image preview */
+
+document.getElementById('roomImage').addEventListener('change', function() {
+  const previewWrap = document.getElementById('imagePreviewWrap');
+  const preview = document.getElementById('imagePreview');
+
+  resetImagePreview();
+
+  if (!this.files || !this.files[0]) return;
+
+  const file = this.files[0];
+  const allowedTypes = ['image/jpeg','image/png','image/webp'];
+
+  if (!allowedTypes.includes(file.type)) {
+    this.value = '';
+    showToast('Only JPG, PNG and WEBP images are supported.', 'error');
+    return;
+  }
+
+  imagePreviewUrl = URL.createObjectURL(file);
+  preview.src = imagePreviewUrl;
+  previewWrap.classList.remove('hidden');
+});
+
+/* Modal controls */
+
+document.getElementById('roomModal').addEventListener('click', function(event) {
+  if (event.target === this) closeRoomModal();
+});
+
+document.addEventListener('keydown', function(event) {
+  if (event.key === 'Escape') closeRoomModal();
+});
+
+/* Theme toggle */
+
+(function() {
+  const KEY = 'og_home_appearance_choice';
+  const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  function choice() {
+    try { return localStorage.getItem(KEY) || 'light'; }
+    catch(e) { return 'light'; }
+  }
+
+  function applyTheme() {
+    const preference = choice();
+    const dark = preference === 'dark' || (preference === 'system' && media && media.matches);
+    const theme = dark ? 'dark' : 'light';
+    const root = document.documentElement;
+
+    root.setAttribute('data-og-theme', theme);
+    root.setAttribute('data-theme', theme);
+    root.style.colorScheme = theme;
+
+    const button = document.getElementById('og-global-theme-toggle');
+    if (button) {
+      button.textContent = dark ? '\u2600' : '\u263E';
+      button.title = dark ? 'Switch to light theme' : 'Switch to dark theme';
+      button.setAttribute('aria-label', button.title);
+    }
+  }
+
+  function initTheme() {
+    if (!document.getElementById('og-global-theme-toggle')) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.id = 'og-global-theme-toggle';
+      button.className = 'og-global-theme-toggle';
+
+      button.addEventListener('click', function() {
+        const current = document.documentElement.getAttribute('data-og-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem(KEY, next); } catch(e) {}
+        applyTheme();
+      });
+
+      document.body.appendChild(button);
+    }
+    applyTheme();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTheme);
+  } else {
+    initTheme();
+  }
+
+  window.addEventListener('storage', function(event) {
+    if (event.key === KEY) applyTheme();
+  });
+
+  if (media && media.addEventListener) media.addEventListener('change', applyTheme);
+})();
 </script>
 
+<script src="/static/hiring/js/notifications-global.js" defer></script>
 </body>
 </html>
+
+
