@@ -1,7 +1,7 @@
 from rest_framework import viewsets, status, filters
 from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly, AllowAny
+from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly, AllowAny, BasePermission
 from django_filters.rest_framework import DjangoFilterBackend
 from django.db.models import F, Count, Avg, Q
 from django.db import transaction
@@ -55,17 +55,75 @@ from hiring.serializers import (
 from .models import *
 from .serializers import *
 
+def _is_platform_admin_user(user):
+    """Use the platform's existing admin convention for management APIs."""
+    return bool(
+        user and getattr(user, 'is_authenticated', False)
+        and (getattr(user, 'is_superuser', False) or getattr(user, 'user_type', '') == 'admin')
+    )
+
+
+class IsPlatformAdminOrReadOnly(BasePermission):
+    """Allow public reads, but reserve room/calendar changes for platform admins."""
+    def has_permission(self, request, view):
+        if request.method in ('GET', 'HEAD', 'OPTIONS'):
+            return True
+        return _is_platform_admin_user(request.user)
+
+
+def _overlapping_confirmed_booking_queryset(property_obj, room, check_in, check_out):
+    """Bookings which currently hold inventory, including an active card checkout."""
+    queryset = Booking.objects.filter(
+        property=property_obj,
+        check_in__lt=check_out,
+        check_out__gt=check_in,
+    ).filter(
+        Q(status__in=('confirmed', 'checked_in'))
+        | Q(payment_status='paid')
+        | Q(payment_record__status='processing')
+    )
+    if room is not None:
+        # A whole-property booking blocks every room; another room does not.
+        queryset = queryset.filter(Q(room=room) | Q(room__isnull=True))
+    return queryset
+
+
+def _calendar_unavailability_error(property_obj, room, check_in, check_out):
+    """Return a human-readable reason when admin calendar blocks these dates."""
+    start_date = check_in.date()
+    end_date = check_out.date()  # checkout is exclusive
+    calendar = AvailabilityCalendar.objects.filter(
+        property=property_obj,
+        start_date__lt=end_date,
+        end_date__gte=start_date,
+        availability_type__in=('booked', 'blocked', 'maintenance'),
+    )
+    if room is None:
+        calendar = calendar.filter(room__isnull=True)
+    else:
+        calendar = calendar.filter(Q(room__isnull=True) | Q(room=room))
+    if calendar.exists():
+        return 'The selected dates are blocked by the property availability calendar.'
+    return None
+
+
 # ============================================================
 # ROOM VIEWSET
 # ============================================================
 class RoomViewSet(viewsets.ModelViewSet):
-    """Room management"""
-    queryset = Room.objects.filter(is_active=True)
+    """Public room listing; platform admins control room inventory and status."""
+    queryset = Room.objects.all()
     serializer_class = RoomSerializer
-    permission_classes = [IsAuthenticatedOrReadOnly]
+    permission_classes = [IsPlatformAdminOrReadOnly]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ['property', 'room_type', 'room_status']
     search_fields = ['room_number', 'room_name', 'description']
+
+    def get_queryset(self):
+        queryset = super().get_queryset().select_related('property')
+        if not _is_platform_admin_user(self.request.user):
+            queryset = queryset.filter(is_active=True)
+        return queryset
 
 
 # ============================================================
@@ -236,7 +294,7 @@ def _property_yoco_checkout(*, booking, payment, request):
             'business_id': str(booking.business_id or ''),
         },
         currency=booking.currency,
-        idempotency_key=f'property-booking-{booking.id}-{payment.id}',
+        idempotency_key=f'property-booking-{booking.id}-{payment.id}-{int(payment.updated_at.timestamp()) if payment.updated_at else 0}',
     )
 
     if not result.get('success', True):
@@ -672,21 +730,26 @@ class PropertyViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'], url_path='book', permission_classes=[IsAuthenticated])
     def book(self, request, pk=None):
-        """Create a booking first; payment is selected in a separate checkout step."""
+        """Create a pending booking request for the selected property/room."""
         prop = self.get_object()
-        purpose = prop.property_purpose or ''
+        purpose = (prop.property_purpose or '').lower()
 
         if purpose in {'sale', 'land_sale', 'commercial_lease'} or prop.listing_type in {'sale', 'auction'}:
             return Response({
                 'success': False,
                 'error': 'This listing is handled as an enquiry, not a stay booking.'
-            }, status=400)
+            }, status=status.HTTP_400_BAD_REQUEST)
 
-        # Listing status (Available / Booked) is an owner-managed display/control
-        # field. It must not be changed by a customer booking or used to hide the
-        # booking action from other customers. Keep only the listing-type rule here.
         if not prop.is_bookable:
-            return Response({'success': False, 'error': 'This property accepts enquiries rather than stay bookings.'}, status=400)
+            return Response({
+                'success': False,
+                'error': 'This property is not accepting online bookings. Please contact the property manager.'
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        if not prop.is_active:
+            return Response({'success': False, 'error': 'This property is currently unavailable.'}, status=400)
+        if (prop.status or '').lower() in {'maintenance', 'closed', 'sold', 'rented', 'coming_soon'}:
+            return Response({'success': False, 'error': 'This property is not currently available for booking.'}, status=400)
 
         check_in_raw = request.data.get('check_in')
         check_out_raw = request.data.get('check_out')
@@ -697,33 +760,86 @@ class PropertyViewSet(viewsets.ModelViewSet):
             check_in = datetime.fromisoformat(str(check_in_raw).replace('Z', '+00:00'))
             check_out = datetime.fromisoformat(str(check_out_raw).replace('Z', '+00:00'))
             if timezone.is_naive(check_in):
-                check_in = timezone.make_aware(check_in)
+                check_in = timezone.make_aware(check_in, timezone.get_current_timezone())
             if timezone.is_naive(check_out):
-                check_out = timezone.make_aware(check_out)
-        except Exception:
+                check_out = timezone.make_aware(check_out, timezone.get_current_timezone())
+            check_in = check_in.astimezone(timezone.get_current_timezone())
+            check_out = check_out.astimezone(timezone.get_current_timezone())
+        except (TypeError, ValueError, OverflowError):
             return Response({'success': False, 'error': 'Invalid check-in or check-out date.'}, status=400)
 
         if check_out <= check_in:
             return Response({'success': False, 'error': 'Check-out must be after check-in.'}, status=400)
+        if check_in < timezone.now():
+            return Response({'success': False, 'error': 'Check-in cannot be in the past.'}, status=400)
 
-        total_seconds = (check_out - check_in).total_seconds()
-        duration_days = max(1, int((total_seconds + 86399) // 86400))
+        # Accept both payload conventions used by existing clients: room or room_id.
+        room_value = request.data.get('room_id') or request.data.get('room')
+        if isinstance(room_value, dict):
+            room_value = room_value.get('id')
+
+        active_rooms = prop.rooms.filter(is_active=True)
+        room = None
+        if room_value:
+            room = active_rooms.filter(pk=room_value).first()
+            if room is None:
+                return Response({
+                    'success': False,
+                    'error': 'The selected room does not belong to this property or is no longer active.'
+                }, status=400)
+        elif active_rooms.exists():
+            return Response({
+                'success': False,
+                'error': 'Please select a room before continuing with this booking.'
+            }, status=400)
+
+        duration_seconds = (check_out - check_in).total_seconds()
+        duration_days = max(1, int((duration_seconds + 86399) // 86400))
 
         if purpose in {'short_stay', 'vacation_rental'}:
-            minimum = prop.minimum_stay or 1
+            minimum = int(prop.minimum_stay or 1)
             if duration_days < minimum:
                 return Response({
                     'success': False,
                     'error': f'Minimum stay for this property is {minimum} day(s).'
                 }, status=400)
 
-        # Accept booking requests even when another request has overlapping
-        # dates. Requests remain pending until the owner reviews them. A real
-        # double-booking is prevented at the moment the owner confirms a request.
+        check_in_date = check_in.date()
+        check_out_date = check_out.date()
+        for label, available_from, available_until in (
+            ('property', prop.available_from, prop.available_until),
+            ('room', getattr(room, 'available_from', None), getattr(room, 'available_until', None)),
+        ):
+            if available_from and check_in_date < available_from:
+                return Response({'success': False, 'error': f'The {label} is not available until {available_from}.'}, status=400)
+            if available_until and check_out_date > available_until:
+                return Response({'success': False, 'error': f'The selected dates fall outside the {label} availability period.'}, status=400)
 
+        if room is not None and (room.room_status or '').lower() in {'maintenance', 'cleaning', 'closed'}:
+            return Response({'success': False, 'error': 'This room is temporarily unavailable.'}, status=400)
+
+        try:
+            guest_count = int(request.data.get('number_of_guests') or 1)
+            if guest_count < 1:
+                raise ValueError
+        except (TypeError, ValueError):
+            return Response({'success': False, 'error': 'Number of guests must be a positive whole number.'}, status=400)
+        if room is not None and room.capacity and guest_count > room.capacity:
+            return Response({
+                'success': False,
+                'error': f'This room has a maximum capacity of {room.capacity} guest(s).'
+            }, status=400)
+
+        calendar_error = _calendar_unavailability_error(prop, room, check_in, check_out)
+        if calendar_error:
+            return Response({'success': False, 'error': calendar_error}, status=409)
+
+        # Calculate units using the property's configured booking unit. When a
+        # room has its own price, prefer the matching room rate and fall back to
+        # its nightly rate before falling back to the property's base price.
         unit = prop.booking_unit or 'day'
         if unit == 'hour':
-            units = max(1, int((total_seconds + 3599) // 3600))
+            units = max(1, int((duration_seconds + 3599) // 3600))
         elif unit == 'week':
             units = max(1, int((duration_days + 6) // 7))
         elif unit == 'month':
@@ -737,8 +853,23 @@ class PropertyViewSet(viewsets.ModelViewSet):
         else:
             units = duration_days
 
-        price = Decimal(prop.base_price or 0)
-        total_amount = (price * Decimal(units)).quantize(Decimal('0.01'))
+        if room is not None:
+            if unit == 'week' and room.price_per_week is not None:
+                unit_price = Decimal(room.price_per_week or 0)
+            elif unit == 'month' and room.price_per_month is not None:
+                unit_price = Decimal(room.price_per_month or 0)
+            elif unit == 'hour':
+                # Room has no hourly rate field; use the property's hourly rate.
+                unit_price = Decimal(prop.base_price or 0)
+            elif room.price_per_night is not None:
+                unit_price = Decimal(room.price_per_night or 0)
+                units = duration_days if unit != 'once_off' else units
+            else:
+                unit_price = Decimal(prop.base_price or 0)
+        else:
+            unit_price = Decimal(prop.base_price or 0)
+
+        total_amount = (unit_price * Decimal(units)).quantize(Decimal('0.01'))
         if total_amount < 0:
             return Response({'success': False, 'error': 'The booking price is invalid.'}, status=400)
 
@@ -748,42 +879,49 @@ class PropertyViewSet(viewsets.ModelViewSet):
             pay_profile, _ = PropertyPaymentProfile.objects.get_or_create(business=business)
             if pay_profile.accept_cash:
                 available_methods.append('cash')
-            if (
-                pay_profile.accept_card
-                and pay_profile.yoco_enabled
-                and str(getattr(settings, 'YOCO_SECRET_KEY', '') or '').strip()
-            ):
+            if pay_profile.accept_card and pay_profile.yoco_enabled and str(getattr(settings, 'YOCO_SECRET_KEY', '') or '').strip():
                 available_methods.append('card')
         else:
-            # A private owner can still accept cash; card is shown only when
-            # the platform's Yoco secret has been configured.
             available_methods.append('cash')
             if str(getattr(settings, 'YOCO_SECRET_KEY', '') or '').strip():
                 available_methods.append('card')
 
+        # Serialize booking creation per property. Pending requests may overlap
+        # while awaiting admin review, but confirmed bookings and active card
+        # checkouts already hold the selected inventory.
         try:
-            guest_count = max(1, int(request.data.get('number_of_guests') or 1))
-        except (TypeError, ValueError):
-            return Response({'success': False, 'error': 'Number of guests must be a valid whole number.'}, status=400)
+            with transaction.atomic():
+                locked_property = Property.objects.select_for_update().get(pk=prop.pk)
+                conflict = _overlapping_confirmed_booking_queryset(
+                    locked_property, room, check_in, check_out
+                ).exists()
+                if conflict:
+                    return Response({
+                        'success': False,
+                        'error': 'The selected room or property is already reserved for some of these dates.'
+                    }, status=409)
 
-        with transaction.atomic():
-            booking = Booking.objects.create(
-                property=prop,
-                guest=request.user,
-                business=business,
-                check_in=check_in,
-                check_out=check_out,
-                duration_days=duration_days,
-                subtotal=total_amount,
-                total_amount=total_amount,
-                currency=prop.price_currency or 'ZAR',
-                payment_status='pending',
-                payment_method='',
-                status='pending',
-                number_of_guests=guest_count,
-                special_requests=str(request.data.get('special_requests') or ''),
-                booking_mode=prop.booking_mode or 'traditional',
-            )
+                booking = Booking.objects.create(
+                    property=locked_property,
+                    room=room,
+                    guest=request.user,
+                    business=business,
+                    check_in=check_in,
+                    check_out=check_out,
+                    duration_days=duration_days,
+                    subtotal=total_amount,
+                    total_amount=total_amount,
+                    currency=prop.price_currency or 'ZAR',
+                    payment_status='pending',
+                    payment_method='',
+                    status='pending',
+                    number_of_guests=guest_count,
+                    special_requests=str(request.data.get('special_requests') or ''),
+                    booking_mode=prop.booking_mode or 'traditional',
+                )
+        except Exception:
+            logger.exception('Could not create property booking for property %s.', prop.pk)
+            return Response({'success': False, 'error': 'The booking could not be saved. Please try again.'}, status=500)
 
         _notify_property_booking(booking, event='created', sound=True)
         return Response({
@@ -1118,7 +1256,13 @@ def bookings_page(request):
                 payment_message = 'Payment returned from Yoco. Confirmation is still processing.'
                 payment_message_type = 'pending'
         elif return_state == 'cancelled':
-            payment_message = 'Yoco checkout was cancelled. Your booking is still saved.'
+            if selected_payment and selected_payment.gateway == 'yoco' and selected_payment.status == 'processing':
+                selected_payment.status = 'cancelled'
+                selected_payment.save(update_fields=['status', 'updated_at'])
+                if selected_booking.payment_status != 'paid':
+                    selected_booking.payment_status = 'pending'
+                    selected_booking.save(update_fields=['payment_status', 'updated_at'])
+            payment_message = 'Yoco checkout was cancelled. Your booking is still saved and you can try again.'
             payment_message_type = 'warning'
         elif return_state == 'failed':
             payment_message = 'The card payment did not complete. You can try again below.'
@@ -1188,7 +1332,7 @@ def _verify_yoco_webhook_request(request, *, tolerance_seconds=180):
 
 
 class BookingViewSet(viewsets.ModelViewSet):
-    """Customer and property-owner booking management."""
+    """Customer bookings and platform-admin booking/payment management."""
     queryset = Booking.objects.all()
     serializer_class = BookingSerializer
     permission_classes = [IsAuthenticated]
@@ -1199,34 +1343,34 @@ class BookingViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        if user.is_superuser or getattr(user, 'user_type', '') == 'admin':
-            return self.queryset.select_related('property', 'guest', 'business')
-        access = (
-            Q(guest=user)
-            | Q(property__owner=user)
-            | Q(property__listing_agent=user)
-            | Q(property__company__user=user)
-        )
-        return self.queryset.filter(access).select_related(
-            'property', 'guest', 'business'
-        ).distinct()
+        queryset = self.queryset.select_related('property', 'guest', 'business', 'room', 'payment_record')
+        if _is_platform_admin_user(user):
+            return queryset
+        # Guests can see their own bookings. Booking operations are reserved for
+        # platform admins in the Manage Bookings area.
+        return queryset.filter(guest=user)
 
     def _is_booking_manager(self, booking):
-        user = self.request.user
-        if user.is_superuser or getattr(user, 'user_type', '') == 'admin':
-            return True
-        prop = booking.property
-        if prop.owner_id == user.id or prop.listing_agent_id == user.id:
-            return True
-        business = getattr(booking, 'business', None) or getattr(prop, 'company', None)
-        return bool(business and getattr(business, 'user_id', None) == user.id)
+        return _is_platform_admin_user(self.request.user)
 
-    def perform_create(self, serializer):
-        serializer.save(guest=self.request.user)
+    def create(self, request, *args, **kwargs):
+        return Response({
+            'success': False,
+            'error': 'Create bookings through the property booking endpoint so room availability and pricing are validated.'
+        }, status=status.HTTP_405_METHOD_NOT_ALLOWED)
+
+    def update(self, request, *args, **kwargs):
+        return Response({'success': False, 'error': 'Use the booking management actions to change booking status.'}, status=405)
+
+    def partial_update(self, request, *args, **kwargs):
+        return Response({'success': False, 'error': 'Use the booking management actions to change booking status.'}, status=405)
+
+    def destroy(self, request, *args, **kwargs):
+        return Response({'success': False, 'error': 'Bookings cannot be deleted through this endpoint.'}, status=405)
 
     @action(detail=True, methods=['post'], url_path='payment')
     def payment(self, request, pk=None):
-        """Second step of checkout: create cash tracking or a hosted Yoco checkout."""
+        """Create cash tracking or a hosted Yoco checkout for the booking guest."""
         booking = self.get_object()
         if booking.guest_id != request.user.id:
             return Response({'success': False, 'error': 'Only the guest who made this booking can pay for it.'}, status=403)
@@ -1246,47 +1390,77 @@ class BookingViewSet(viewsets.ModelViewSet):
                 return Response({'success': False, 'error': 'This property does not accept cash payments.'}, status=400)
             if method == 'card' and (not pay_profile.accept_card or not pay_profile.yoco_enabled):
                 return Response({'success': False, 'error': 'Yoco card payments are not enabled for this property.'}, status=400)
+        if method == 'card' and not str(getattr(settings, 'YOCO_SECRET_KEY', '') or '').strip():
+            return Response({'success': False, 'error': 'Card payments are temporarily unavailable. Please choose cash or contact the property manager.'}, status=503)
 
-        payment, _ = PropertyBookingPayment.objects.get_or_create(
-            booking=booking,
-            defaults={
-                'payer': request.user,
-                'business': business,
-                'payment_method': method,
-                'gateway': 'cash' if method == 'cash' else 'yoco',
-                'status': 'pending',
-                'amount': booking.total_amount,
-                'currency': booking.currency,
-            }
-        )
-        payment.payer = request.user
-        payment.business = business
-        payment.payment_method = method
-        payment.gateway = 'cash' if method == 'cash' else 'yoco'
-        payment.amount = booking.total_amount
-        payment.currency = booking.currency
-        payment.status = 'pending'
-        payment.save()
+        if method == 'card':
+            conflict = _overlapping_confirmed_booking_queryset(
+                booking.property, booking.room, booking.check_in, booking.check_out
+            ).exclude(pk=booking.pk).exists()
+            if conflict:
+                return Response({'success': False, 'error': 'These dates are no longer available. Please contact the property manager.'}, status=409)
 
-        booking.payment_method = method
-        booking.payment_status = 'pending'
-        booking.save(update_fields=['payment_method', 'payment_status', 'updated_at'])
+        with transaction.atomic():
+            payment, _ = PropertyBookingPayment.objects.select_for_update().get_or_create(
+                booking=booking,
+                defaults={
+                    'payer': request.user,
+                    'business': business,
+                    'payment_method': method,
+                    'gateway': 'cash' if method == 'cash' else 'yoco',
+                    'status': 'pending',
+                    'amount': booking.total_amount,
+                    'currency': booking.currency,
+                }
+            )
+
+            if payment.status == 'paid':
+                return Response({'success': False, 'error': 'This booking is already paid.'}, status=400)
+
+            # Do not switch to cash while a hosted card checkout is still active;
+            # its webhook could otherwise mark a cash-selected booking paid.
+            if method == 'cash' and payment.status == 'processing' and payment.yoco_checkout_id:
+                return Response({
+                    'success': False,
+                    'error': 'A card checkout is already in progress. Complete or cancel that checkout before changing payment method.'
+                }, status=409)
+
+            # Reuse an existing in-progress checkout rather than creating a second
+            # payable session when the guest taps the payment button again.
+            if method == 'card' and payment.status == 'processing' and payment.redirect_url:
+                return Response({
+                    'success': True,
+                    'payment_method': 'card',
+                    'redirect_url': payment.redirect_url,
+                    'payment': PropertyBookingPaymentSerializer(payment).data,
+                    'booking_url': f'/bookings/?booking={booking.id}',
+                }, status=200)
+
+            payment.payer = request.user
+            payment.business = business
+            payment.payment_method = method
+            payment.gateway = 'cash' if method == 'cash' else 'yoco'
+            payment.amount = booking.total_amount
+            payment.currency = booking.currency
+            payment.status = 'processing' if method == 'card' else 'pending'
+            payment.save()
+
+            booking.payment_method = method
+            booking.payment_status = 'pending'
+            booking.save(update_fields=['payment_method', 'payment_status', 'updated_at'])
 
         if method == 'cash':
             return Response({
                 'success': True,
                 'payment_method': 'cash',
-                'message': 'Cash selected. Pay the property owner or host directly. The payment will remain pending until they record receipt.',
+                'message': 'Cash selected. Pay the property owner or host directly. The payment will remain pending until a platform admin records receipt.',
                 'payment': PropertyBookingPaymentSerializer(payment).data,
                 'booking_url': f'/bookings/?booking={booking.id}',
             }, status=201)
 
         try:
-            redirect_url = _property_yoco_checkout(
-                booking=booking,
-                payment=payment,
-                request=request,
-            )
+            redirect_url = _property_yoco_checkout(booking=booking, payment=payment, request=request)
+            payment.refresh_from_db()
             return Response({
                 'success': True,
                 'payment_method': 'card',
@@ -1295,13 +1469,14 @@ class BookingViewSet(viewsets.ModelViewSet):
                 'booking_url': f'/bookings/?booking={booking.id}',
             }, status=201)
         except Exception as exc:
+            logger.exception('Yoco checkout creation failed for booking %s.', booking.id)
             payment.status = 'failed'
             payment.gateway_response = {'error': str(exc)}
             payment.save(update_fields=['status', 'gateway_response', 'updated_at'])
             booking.payment_status = 'failed'
             booking.save(update_fields=['payment_status', 'updated_at'])
             _notify_property_booking(booking, event='payment_failed', sound=True)
-            return Response({'success': False, 'error': f'Yoco checkout failed: {exc}'}, status=502)
+            return Response({'success': False, 'error': 'Yoco checkout could not be started. Please try again or choose another payment method.'}, status=502)
 
     @action(detail=True, methods=['post'])
     def cancel(self, request, pk=None):
@@ -1322,16 +1497,15 @@ class BookingViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'], url_path='update-status')
     def update_status(self, request, pk=None):
-        """Business-side status controls used by the Manage Bookings page."""
+        """Platform-admin status controls used by Manage Bookings."""
         booking = self.get_object()
         if not self._is_booking_manager(booking):
-            return Response({'success': False, 'error': 'Only the property owner, listing agent or business manager can update this booking.'}, status=403)
+            return Response({'success': False, 'error': 'Only a platform superuser/admin can manage property bookings.'}, status=403)
 
         new_status = str(request.data.get('status') or '').strip().lower()
         allowed = {'confirmed', 'completed', 'cancelled'}
         if new_status not in allowed:
             return Response({'success': False, 'error': 'Unsupported booking status.'}, status=400)
-
         if new_status == 'confirmed' and booking.status != 'pending':
             return Response({'success': False, 'error': 'Only pending bookings can be confirmed.'}, status=400)
         if new_status == 'completed' and booking.status not in {'confirmed', 'checked_in', 'checked_out'}:
@@ -1339,35 +1513,34 @@ class BookingViewSet(viewsets.ModelViewSet):
         if new_status == 'cancelled' and booking.status in {'completed', 'cancelled', 'refunded'}:
             return Response({'success': False, 'error': 'This booking can no longer be cancelled.'}, status=400)
 
-        fields = ['status', 'updated_at']
-        if new_status == 'confirmed':
-            # Serialize confirmations for the same property so two managers
-            # cannot confirm overlapping bookings at the same time.
-            with transaction.atomic():
-                Property.objects.select_for_update().get(pk=booking.property_id)
-                conflict = Booking.objects.filter(
-                    property_id=booking.property_id,
-                    status__in=['confirmed', 'checked_in'],
-                    check_in__lt=booking.check_out,
-                    check_out__gt=booking.check_in,
+        with transaction.atomic():
+            Property.objects.select_for_update().get(pk=booking.property_id)
+            if new_status == 'confirmed':
+                conflict = _overlapping_confirmed_booking_queryset(
+                    booking.property, booking.room, booking.check_in, booking.check_out
                 ).exclude(pk=booking.pk).exists()
                 if conflict:
                     return Response({
                         'success': False,
-                        'error': 'These dates overlap an existing confirmed booking. Review the dates before confirming this request.'
+                        'error': 'These dates overlap another confirmed booking or an active card checkout for this room/property.'
                     }, status=409)
-                booking.status = new_status
-                booking.save(update_fields=fields)
-        else:
+                calendar_error = _calendar_unavailability_error(
+                    booking.property, booking.room, booking.check_in, booking.check_out
+                )
+                if calendar_error:
+                    return Response({'success': False, 'error': calendar_error}, status=409)
+
             booking.status = new_status
+            fields = ['status', 'updated_at']
             if new_status == 'cancelled':
                 booking.cancellation_date = timezone.now()
                 fields.append('cancellation_date')
-                payment = PropertyBookingPayment.objects.filter(booking=booking).first()
+                payment = PropertyBookingPayment.objects.select_for_update().filter(booking=booking).first()
                 if payment and payment.status in {'pending', 'processing'}:
                     payment.status = 'cancelled'
                     payment.save(update_fields=['status', 'updated_at'])
             booking.save(update_fields=fields)
+
         _notify_property_booking(booking, event='status', sound=True)
         return Response({
             'success': True,
@@ -1377,36 +1550,55 @@ class BookingViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'], url_path='mark-paid')
     def mark_paid(self, request, pk=None):
-        """Record cash received by the property owner; never used for card payments."""
+        """Record cash received; this action is restricted to platform admins."""
         booking = self.get_object()
         if not self._is_booking_manager(booking):
-            return Response({'success': False, 'error': 'Only the property owner, listing agent or business manager can record cash received.'}, status=403)
+            return Response({'success': False, 'error': 'Only a platform superuser/admin can record payment receipt.'}, status=403)
         if booking.payment_method != 'cash':
             return Response({'success': False, 'error': 'Only a cash payment can be marked received here.'}, status=400)
 
-        payment = PropertyBookingPayment.objects.filter(booking=booking).first()
-        if not payment:
-            return Response({'success': False, 'error': 'No payment record exists for this booking yet.'}, status=404)
-        if payment.status == 'paid':
-            return Response({'success': True, 'message': 'This cash payment was already recorded as received.'})
+        with transaction.atomic():
+            Property.objects.select_for_update().get(pk=booking.property_id)
+            payment = PropertyBookingPayment.objects.select_for_update().filter(booking=booking).first()
+            if not payment:
+                return Response({'success': False, 'error': 'No payment record exists for this booking yet.'}, status=404)
+            if payment.status == 'paid':
+                return Response({'success': True, 'message': 'This cash payment was already recorded as received.'})
+            if payment.payment_method != 'cash' or payment.gateway != 'cash':
+                return Response({'success': False, 'error': 'The payment record is not a cash payment.'}, status=400)
 
-        reference = str(request.data.get('reference') or '').strip()
-        payment.status = 'paid'
-        payment.paid_at = payment.paid_at or timezone.now()
-        payment.gateway_response = {
-            **(payment.gateway_response if isinstance(payment.gateway_response, dict) else {}),
-            'recorded_by': request.user.pk,
-            'recorded_method': 'manual_cash_confirmation',
-            'reference': reference,
-        }
-        payment.save(update_fields=['status', 'paid_at', 'gateway_response', 'updated_at'])
+            if booking.status == 'pending':
+                conflict = _overlapping_confirmed_booking_queryset(
+                    booking.property, booking.room, booking.check_in, booking.check_out
+                ).exclude(pk=booking.pk).exists()
+                if conflict:
+                    return Response({'success': False, 'error': 'These dates have since been allocated to another booking. Do not record this cash payment; resolve the booking conflict first.'}, status=409)
+                calendar_error = _calendar_unavailability_error(
+                    booking.property, booking.room, booking.check_in, booking.check_out
+                )
+                if calendar_error:
+                    return Response({'success': False, 'error': calendar_error}, status=409)
 
-        booking.payment_status = 'paid'
-        if reference:
-            booking.payment_reference = reference
-        elif not booking.payment_reference:
-            booking.payment_reference = f'CASH-{booking.booking_reference or booking.id}'
-        booking.save(update_fields=['payment_status', 'payment_reference', 'updated_at'])
+            reference = str(request.data.get('reference') or '').strip()
+            payment.status = 'paid'
+            payment.paid_at = payment.paid_at or timezone.now()
+            payment.gateway_response = {
+                **(payment.gateway_response if isinstance(payment.gateway_response, dict) else {}),
+                'recorded_by': request.user.pk,
+                'recorded_method': 'manual_cash_confirmation',
+                'reference': reference,
+            }
+            payment.save(update_fields=['status', 'paid_at', 'gateway_response', 'updated_at'])
+
+            booking.payment_status = 'paid'
+            if booking.status == 'pending':
+                booking.status = 'confirmed'
+            if reference:
+                booking.payment_reference = reference
+            elif not booking.payment_reference:
+                booking.payment_reference = f'CASH-{booking.booking_reference or booking.id}'
+            booking.save(update_fields=['payment_status', 'payment_reference', 'status', 'updated_at'])
+
         _notify_property_booking(booking, event='paid', sound=True)
         return Response({'success': True, 'message': 'Cash receipt recorded.', 'payment': PropertyBookingPaymentSerializer(payment).data})
 
@@ -1419,27 +1611,22 @@ class BookingViewSet(viewsets.ModelViewSet):
             return Response({'success': False, 'error': 'This booking is already paid.'}, status=400)
         if booking.status in {'cancelled', 'completed', 'refunded'}:
             return Response({'success': False, 'error': 'Payment cannot be restarted for this booking.'}, status=400)
-
         return self.payment(request, pk=pk)
 
     @action(detail=False, methods=['get'], url_path='payments')
     def payments(self, request):
         user = request.user
-        access = (
-            Q(payer=user)
-            | Q(booking__property__owner=user)
-            | Q(booking__property__listing_agent=user)
-            | Q(booking__property__company__user=user)
-        )
-        rows = PropertyBookingPayment.objects.filter(access).select_related(
-            'booking', 'booking__property', 'payer'
-        ).order_by('-updated_at')
+        if _is_platform_admin_user(user):
+            rows = PropertyBookingPayment.objects.all()
+        else:
+            rows = PropertyBookingPayment.objects.filter(payer=user)
+        rows = rows.select_related('booking', 'booking__property', 'booking__room', 'payer').order_by('-updated_at')
         return Response({'success': True, 'payments': PropertyBookingPaymentSerializer(rows, many=True).data})
 
     @action(detail=False, methods=['get'], url_path='business-finances')
     def business_finances(self, request):
         user = request.user
-        if user.is_superuser or getattr(user, 'user_type', '') == 'admin':
+        if _is_platform_admin_user(user):
             manager_filter = Q()
         else:
             manager_filter = (
@@ -1448,16 +1635,18 @@ class BookingViewSet(viewsets.ModelViewSet):
                 | Q(booking__property__company__user=user)
             )
         rows = PropertyBookingPayment.objects.filter(manager_filter).select_related(
-            'booking', 'booking__property', 'payer'
+            'booking', 'booking__property', 'booking__room', 'payer'
         ).order_by('-updated_at')
         paid_rows = [row for row in rows if row.status == 'paid']
         pending_rows = [row for row in rows if row.status in {'pending', 'processing'}]
         failed_rows = [row for row in rows if row.status in {'failed', 'cancelled'}]
         total_paid = sum((Decimal(row.amount or 0) for row in paid_rows), Decimal('0.00'))
         total_pending = sum((Decimal(row.amount or 0) for row in pending_rows), Decimal('0.00'))
+        currencies = sorted(set(row.currency for row in rows if row.currency))
+        summary_currency = currencies[0] if len(currencies) == 1 else ('MIXED' if currencies else 'ZAR')
         return Response({
             'success': True,
-            'currency': 'ZAR',
+            'currency': summary_currency,
             'summary': {
                 'paid_amount': str(total_paid),
                 'pending_amount': str(total_pending),
@@ -1471,7 +1660,7 @@ class BookingViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['post'], url_path='yoco-webhook', permission_classes=[AllowAny], authentication_classes=[])
     def yoco_webhook(self, request):
-        """Verify Yoco's Standard Webhooks signature and reconcile checkout payment."""
+        """Verify Yoco's Standard Webhooks signature and reconcile booking payment."""
         verified, verification_error = _verify_yoco_webhook_request(request)
         if not verified:
             logger.warning('Rejected Yoco property-booking webhook: %s', verification_error)
@@ -1481,83 +1670,93 @@ class BookingViewSet(viewsets.ModelViewSet):
             payload = json.loads(request.body.decode('utf-8'))
         except (UnicodeDecodeError, json.JSONDecodeError):
             return Response({'success': False, 'error': 'Invalid webhook JSON.'}, status=400)
-
         if not isinstance(payload, dict):
             return Response({'success': False, 'error': 'Invalid webhook payload.'}, status=400)
 
-        # Current Yoco Checkout API: {type, payload:{..., metadata:{checkoutId}}}.
-        event_type = str(
-            payload.get('type') or payload.get('eventType') or
-            payload.get('event_type') or payload.get('event') or ''
-        ).lower()
+        event_type = str(payload.get('type') or payload.get('eventType') or payload.get('event_type') or payload.get('event') or '').lower()
         data = payload.get('payload') or payload.get('data') or {}
         if not isinstance(data, dict):
             data = {}
-
         metadata = data.get('metadata') or payload.get('metadata') or {}
         if not isinstance(metadata, dict):
             metadata = {}
 
         checkout_id = (
-            metadata.get('checkoutId') or metadata.get('checkout_id') or
-            data.get('checkoutId') or data.get('checkout_id') or
-            payload.get('checkoutId') or payload.get('checkout_id')
+            metadata.get('checkoutId') or metadata.get('checkout_id')
+            or data.get('checkoutId') or data.get('checkout_id')
+            or payload.get('checkoutId') or payload.get('checkout_id')
         )
-        booking_id = metadata.get('booking_id') or data.get('booking_id') or payload.get('booking_id')
+        booking_id = metadata.get('booking_id') or metadata.get('property_booking_id') or data.get('booking_id') or payload.get('booking_id')
+        payment_id = metadata.get('property_booking_payment_id') or data.get('property_booking_payment_id')
 
         payment = None
         if checkout_id:
-            payment = PropertyBookingPayment.objects.filter(
-                yoco_checkout_id=str(checkout_id)
-            ).select_related('booking', 'booking__property').first()
+            payment = PropertyBookingPayment.objects.filter(yoco_checkout_id=str(checkout_id)).select_related('booking', 'booking__property', 'booking__room').first()
+        if payment is None and payment_id:
+            payment = PropertyBookingPayment.objects.filter(pk=payment_id).select_related('booking', 'booking__property', 'booking__room').first()
         if payment is None and booking_id:
-            payment = PropertyBookingPayment.objects.filter(
-                booking_id=booking_id
-            ).select_related('booking', 'booking__property').first()
+            payment = PropertyBookingPayment.objects.filter(booking_id=booking_id).select_related('booking', 'booking__property', 'booking__room').first()
         if payment is None:
             logger.info('Verified Yoco webhook had no matching property booking payment (checkout=%s).', checkout_id)
             return Response({'success': True, 'ignored': True})
+        if payment.gateway != 'yoco' or payment.payment_method != 'card':
+            return Response({'success': True, 'ignored': True, 'reason': 'payment_method_changed'})
+
+        # Refuse an old checkout webhook after a retry has replaced the session.
+        if checkout_id and payment.yoco_checkout_id and str(checkout_id) != str(payment.yoco_checkout_id):
+            return Response({'success': True, 'ignored': True, 'reason': 'stale_checkout'})
+        if payment_id and str(payment.id) != str(payment_id):
+            return Response({'success': True, 'ignored': True, 'reason': 'payment_id_mismatch'})
+        if booking_id and str(payment.booking_id) != str(booking_id):
+            return Response({'success': False, 'error': 'Booking reference did not match the payment.'}, status=400)
 
         incoming_currency = str(data.get('currency') or '').upper()
         if incoming_currency and incoming_currency != str(payment.currency or '').upper():
-            logger.error('Yoco property payment currency mismatch for payment %s.', payment.id)
             return Response({'success': False, 'error': 'Payment currency did not match the booking.'}, status=400)
-
         incoming_amount = data.get('amount')
         if incoming_amount is not None:
             try:
                 expected_cents = int((Decimal(payment.amount) * Decimal('100')).quantize(Decimal('1')))
                 if int(incoming_amount) != expected_cents:
-                    logger.error('Yoco property payment amount mismatch for payment %s.', payment.id)
                     return Response({'success': False, 'error': 'Payment amount did not match the booking.'}, status=400)
             except (TypeError, ValueError, ArithmeticError):
                 return Response({'success': False, 'error': 'Invalid payment amount in Yoco webhook.'}, status=400)
 
         raw_status = str(data.get('status') or payload.get('status') or '').lower()
-        succeeded = ('succeed' in event_type or 'completed' in event_type or raw_status in {'succeeded', 'completed', 'paid'})
+        succeeded = ('succeed' in event_type or 'completed' in event_type or raw_status in {'succeeded', 'successful', 'completed', 'paid'})
         failed = ('failed' in event_type or 'cancel' in event_type or raw_status in {'failed', 'cancelled', 'canceled'})
 
         if succeeded:
-            newly_paid = payment.status != 'paid'
-            payment.status = 'paid'
-            payment.paid_at = payment.paid_at or timezone.now()
-            payment.gateway_response = payload
-            payment.booking.payment_status = 'paid'
-            payment.booking.payment_reference = str(checkout_id or payment.yoco_checkout_id or '')
-            if payment.booking.status == 'pending':
-                payment.booking.status = 'confirmed'
-            payment.booking.save(update_fields=['payment_status', 'payment_reference', 'status', 'updated_at'])
-            payment.save(update_fields=['status', 'paid_at', 'gateway_response', 'updated_at'])
+            with transaction.atomic():
+                locked_payment = PropertyBookingPayment.objects.select_for_update().select_related('booking').get(pk=payment.pk)
+                booking = Booking.objects.select_for_update().get(pk=locked_payment.booking_id)
+                newly_paid = locked_payment.status != 'paid'
+                locked_payment.status = 'paid'
+                locked_payment.paid_at = locked_payment.paid_at or timezone.now()
+                locked_payment.gateway_response = payload
+                locked_payment.save(update_fields=['status', 'paid_at', 'gateway_response', 'updated_at'])
+
+                booking.payment_status = 'paid'
+                booking.payment_method = 'card'
+                booking.payment_reference = str(checkout_id or locked_payment.yoco_checkout_id or '')
+                if booking.status == 'pending':
+                    booking.status = 'confirmed'
+                booking.save(update_fields=['payment_status', 'payment_method', 'payment_reference', 'status', 'updated_at'])
             if newly_paid:
-                _notify_property_booking(payment.booking, event='paid', sound=True)
-        elif failed and payment.status != 'paid':
-            was_failed = payment.status == 'failed'
-            payment.status = 'failed'
-            payment.gateway_response = payload
-            payment.booking.payment_status = 'failed'
-            payment.booking.save(update_fields=['payment_status', 'updated_at'])
-            payment.save(update_fields=['status', 'gateway_response', 'updated_at'])
-            if not was_failed:
+                _notify_property_booking(booking, event='paid', sound=True)
+        elif failed:
+            with transaction.atomic():
+                locked_payment = PropertyBookingPayment.objects.select_for_update().get(pk=payment.pk)
+                if locked_payment.status != 'paid':
+                    was_failed = locked_payment.status == 'failed'
+                    locked_payment.status = 'failed'
+                    locked_payment.gateway_response = payload
+                    locked_payment.save(update_fields=['status', 'gateway_response', 'updated_at'])
+                    Booking.objects.filter(pk=locked_payment.booking_id).exclude(payment_status='paid').update(payment_status='failed')
+                    notify_failed = not was_failed
+                else:
+                    notify_failed = False
+            if notify_failed:
                 _notify_property_booking(payment.booking, event='payment_failed', sound=True)
 
         return Response({'success': True})
@@ -1591,11 +1790,19 @@ class DriverLocationViewSet(viewsets.ModelViewSet):
 # AVAILABILITY CALENDAR VIEWSET
 # ============================================================
 class AvailabilityCalendarViewSet(viewsets.ModelViewSet):
+    """Calendar records are publicly readable and platform-admin managed."""
     queryset = AvailabilityCalendar.objects.all()
     serializer_class = AvailabilityCalendarSerializer
-    permission_classes = [IsAuthenticatedOrReadOnly]
+    permission_classes = [IsPlatformAdminOrReadOnly]
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ['property', 'room', 'availability_type']
+
+    def get_queryset(self):
+        queryset = super().get_queryset().select_related('property', 'room', 'created_by')
+        return queryset
+
+    def perform_create(self, serializer):
+        serializer.save(created_by=self.request.user)
 
 
 # ============================================================
@@ -2622,31 +2829,29 @@ def nearby_properties(request):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def api_business_bookings(request):
-    """Return property bookings visible to the signed-in owner/agent/business."""
-    user = request.user
-    if user.is_superuser or getattr(user, 'user_type', '') == 'admin':
-        managed_properties = Property.objects.all()
-    else:
-        managed_properties = Property.objects.filter(
-            Q(owner=user) | Q(listing_agent=user) | Q(company__user=user)
-        ).distinct()
-        if not managed_properties.exists():
-            return Response({'success': False, 'error': 'No property management access was found.'}, status=status.HTTP_403_FORBIDDEN)
+    """Admin management feed for all property bookings and their payment records."""
+    if not _is_platform_admin_user(request.user):
+        return Response({'success': False, 'error': 'Only a platform superuser/admin can access Manage Bookings.'}, status=status.HTTP_403_FORBIDDEN)
 
-    bookings = Booking.objects.filter(property__in=managed_properties).select_related(
-        'property', 'guest', 'business'
+    bookings = Booking.objects.select_related(
+        'property', 'guest', 'business', 'room', 'payment_record'
     ).order_by('-created_at')
 
     booking_data = []
     for booking in bookings:
-        payment = PropertyBookingPayment.objects.filter(booking=booking).first()
+        payment = getattr(booking, 'payment_record', None)
         booking_data.append({
             'id': str(booking.id),
+            'property_id': str(booking.property_id),
             'property_title': booking.property.title,
+            'room_id': str(booking.room_id) if booking.room_id else None,
+            'room_number': booking.room.room_number if booking.room else None,
+            'guest_id': str(booking.guest_id) if booking.guest_id else None,
             'guest_name': (booking.guest.get_full_name() or booking.guest.get_username()) if booking.guest else 'Guest',
             'guest_email': booking.guest.email if booking.guest else '',
             'check_in': booking.check_in,
             'check_out': booking.check_out,
+            'duration_days': booking.duration_days,
             'status': booking.status,
             'payment_status': booking.payment_status,
             'payment_method': booking.payment_method,
@@ -2656,11 +2861,7 @@ def api_business_bookings(request):
             'payment': PropertyBookingPaymentSerializer(payment).data if payment else None,
         })
 
-    return Response({
-        'success': True,
-        'bookings': booking_data,
-        'count': len(booking_data),
-    })
+    return Response({'success': True, 'bookings': booking_data, 'count': len(booking_data)})
 
 # ============================================================
 # PROPERTY INTERACTIONS (Like/Dislike)
