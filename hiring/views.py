@@ -3931,8 +3931,15 @@ def _send_email(user, subject, message, context=None):
         if context:
             email_context.update(context)
 
+        # Use OppoGlobe's existing alerts page template.
+        # This project does not have emails/notification.html.
+        email_context.setdefault('page_title', 'Notifications')
+        email_context.setdefault(
+            'vapid_public_key',
+            getattr(settings, 'VAPID_PUBLIC_KEY', '')
+        )
         html_message = render_to_string(
-            'emails/notification.html',
+            'hiring/alerts.html',
             email_context
         )
 
