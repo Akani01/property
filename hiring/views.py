@@ -192,12 +192,6 @@ class NotificationService:
     
 
     @staticmethod
-    def _send_email(user, subject, message, context=None):
-        # The module-level helper is defined later in this file.
-        return _send_email(user, subject, message, context)
-
-
-    @staticmethod
     def notify(
         user,
         title,
@@ -237,7 +231,6 @@ class NotificationService:
             )
 
             alert_obj = None
-            email_sent = False
             business_profile = BusinessProfile.objects.filter(
                 user=user
             ).first()
@@ -271,10 +264,7 @@ class NotificationService:
                     )
 
                     alert_obj._oppoglobe_push_ttl = ttl
-                    alert_obj._oppoglobe_send_email = send_email
-                    alert_obj._oppoglobe_email_context = email_context
                     alert_obj.save()
-                    email_sent = bool(getattr(alert_obj, '_oppoglobe_email_sent', False))
 
                     try:
                         BusinessSentNotification.objects.create(
@@ -322,10 +312,7 @@ class NotificationService:
                     )
 
                     alert_obj._oppoglobe_push_ttl = ttl
-                    alert_obj._oppoglobe_send_email = send_email
-                    alert_obj._oppoglobe_email_context = email_context
                     alert_obj.save()
-                    email_sent = bool(getattr(alert_obj, '_oppoglobe_email_sent', False))
 
                     try:
                         SentNotification.objects.create(
@@ -356,9 +343,9 @@ class NotificationService:
                 )
 
             # EMAIL DELIVERY
-            # When an in-app alert is created, its post_save receiver sends
-            # the email. This branch is only for push/email-only notifications.
-            if send_email and not create_in_app:
+            email_sent = False
+
+            if send_email:
                 email_sent = NotificationService._send_email(
                     user=user,
                     subject=title,
@@ -551,56 +538,6 @@ def _oppoglobe_business_alert_push(sender, instance, created, **kwargs):
         instance.title, instance.message, '/alerts/', _infer_notification_source(instance.title, instance.message), instance.alert_type or 'system', True
     )
     NotificationService._send_push(instance.business.user, payload, getattr(instance, '_oppoglobe_push_ttl', 86400))
-
-
-@receiver(post_save, sender=Alert)
-def _oppoglobe_alert_email(sender, instance, created, **kwargs):
-    if not created:
-        return
-
-    if getattr(instance, '_oppoglobe_send_email', True) is False:
-        instance._oppoglobe_email_sent = False
-        return
-
-    try:
-        recipient = instance.applicant.user
-        instance._oppoglobe_email_sent = _send_email(
-            user=recipient,
-            subject=instance.title,
-            message=instance.message,
-            context=getattr(instance, '_oppoglobe_email_context', None),
-        )
-    except Exception:
-        instance._oppoglobe_email_sent = False
-        logger.exception(
-            'Applicant alert email failed. Alert ID: %s',
-            getattr(instance, 'pk', None),
-        )
-
-
-@receiver(post_save, sender=BusinessAlert)
-def _oppoglobe_business_alert_email(sender, instance, created, **kwargs):
-    if not created:
-        return
-
-    if getattr(instance, '_oppoglobe_send_email', True) is False:
-        instance._oppoglobe_email_sent = False
-        return
-
-    try:
-        recipient = instance.business.user
-        instance._oppoglobe_email_sent = _send_email(
-            user=recipient,
-            subject=instance.title,
-            message=instance.message,
-            context=getattr(instance, '_oppoglobe_email_context', None),
-        )
-    except Exception:
-        instance._oppoglobe_email_sent = False
-        logger.exception(
-            'Business alert email failed. Alert ID: %s',
-            getattr(instance, 'pk', None),
-        )
 
 
 # HTML PAGE VIEWS
@@ -3931,15 +3868,8 @@ def _send_email(user, subject, message, context=None):
         if context:
             email_context.update(context)
 
-        # Use OppoGlobe's existing alerts page template.
-        # This project does not have emails/notification.html.
-        email_context.setdefault('page_title', 'Notifications')
-        email_context.setdefault(
-            'vapid_public_key',
-            getattr(settings, 'VAPID_PUBLIC_KEY', '')
-        )
         html_message = render_to_string(
-            'hiring/alerts.html',
+            'emails/notification.html',
             email_context
         )
 
@@ -11130,7 +11060,7 @@ def settings_page(request):
 @login_required
 def notifications_page(request):
     """User notifications page"""
-    return render(request, 'hiring/notifications.html', {
+    return render(request, 'hiring/hiring.html', {
         'user': request.user,
         'page_title': 'Notifications'
     })
@@ -12377,11 +12307,7 @@ def send_test_notification(request):
         'Your in-app and phone notification system is working.',
         'system', 'system', '/alerts/', True, True,
     )
-    safe = {
-        'success': bool(result.get('success')),
-        'push_sent': bool(result.get('push_sent')),
-        'email_sent': bool(result.get('email_sent')),
-    }
+    safe = {'success': bool(result.get('success')), 'push_sent': bool(result.get('push_sent'))}
     if result.get('error'):
         safe['error'] = result['error']
     return JsonResponse(safe, status=200 if safe['success'] else 400)
