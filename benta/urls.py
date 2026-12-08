@@ -57,7 +57,7 @@ urlpatterns = [
     path('pricecheck/', include('pricecheck.urls')),
     path('api/', include('realestate.urls')),
     path('', include('core.urls')),
-
+    path("ads.txt", ads_txt, name="ads_txt"),
     # Education HTML pages
     path('education/', education_views.education_home, name='education_home'),
     path('education/bursary/<int:pk>/', education_views.bursary_detail, name='education_bursary_detail'),
