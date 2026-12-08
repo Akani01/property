@@ -8,12 +8,21 @@ from realestate.models import Property
 from hiring.models import JobListing, ApplicantProfile
 from realestate.models import MaintenanceRequest
 import logging
+from django.http import HttpResponse
+
 
 logger = logging.getLogger(__name__)
 
 # ==========================================
 # REAL ESTATE AI VIEWS
 # ==========================================
+
+
+def ads_txt(request):
+    return HttpResponse(
+        "google.com, pub-5924073395226525, DIRECT, f08c47fec0942fa0\n",
+        content_type="text/plain"
+    )
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])

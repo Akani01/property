@@ -8,6 +8,7 @@ from education import views as education_views
 from hiring import views as hiring_views
 from django.http import FileResponse, Http404
 from django.conf import settings
+from core.views import ads_txt
 import os
 
 
