@@ -43,6 +43,11 @@ from django.http import HttpResponseForbidden
 from django.shortcuts import redirect
 from webpush import send_user_notification
 from webpush.models import PushInformation
+from django.conf import settings
+from django.core.mail import EmailMultiAlternatives
+from django.template.loader import render_to_string
+from django.utils.html import strip_tags
+
 from realestate.models import (
     Property, 
     PropertyType, 
@@ -184,47 +189,131 @@ class NotificationService:
         except Exception as exc:
             logger.warning('OppoGlobe push failed for user %s: %s', getattr(user, 'id', None), exc)
             return False
+    
 
     @staticmethod
-    def notify(user, title, message, notification_type='system', app_source='system', action_url='/alerts/', send_push=True, sound=True, icon=None, badge=None, ttl=86400, create_in_app=True):
+    def notify(
+        user,
+        title,
+        message,
+        notification_type='system',
+        app_source='system',
+        action_url='/alerts/',
+        send_push=True,
+        sound=True,
+        icon=None,
+        badge=None,
+        ttl=86400,
+        create_in_app=True,
+        send_email=True,
+        email_context=None,
+    ):
+
         if not user:
-            return {'success': False, 'alert': None, 'push_sent': False, 'error': 'No user supplied'}
+            return {
+                'success': False,
+                'alert': None,
+                'push_sent': False,
+                'email_sent': False,
+                'error': 'No user supplied'
+            }
+
         try:
-            payload = NotificationService._payload(title, message, action_url, app_source, notification_type, sound, icon, badge)
+            payload = NotificationService._payload(
+                title,
+                message,
+                action_url,
+                app_source,
+                notification_type,
+                sound,
+                icon,
+                badge
+            )
+
             alert_obj = None
-            business_profile = BusinessProfile.objects.filter(user=user).first()
+            business_profile = BusinessProfile.objects.filter(
+                user=user
+            ).first()
 
             if create_in_app:
+
                 if business_profile:
-                    valid = {'application', 'expiry', 'custom', 'system'}
+
+                    valid = {
+                        'application',
+                        'expiry',
+                        'custom',
+                        'system'
+                    }
+
                     alert_obj = BusinessAlert(
                         business=business_profile,
-                        alert_type=notification_type if notification_type in valid else 'custom',
+                        alert_type=(
+                            notification_type
+                            if notification_type in valid
+                            else 'custom'
+                        ),
                         title=title,
                         message=message,
                         is_active=True,
                         is_read=False,
                     )
-                    alert_obj._oppoglobe_push_payload = payload if send_push else False
+
+                    alert_obj._oppoglobe_push_payload = (
+                        payload if send_push else False
+                    )
+
                     alert_obj._oppoglobe_push_ttl = ttl
                     alert_obj.save()
+
                     try:
                         BusinessSentNotification.objects.create(
                             business=business_profile,
                             subject=title,
                             message=message,
-                            notification_type=notification_type if notification_type in {'application', 'job', 'system', 'marketing'} else 'system',
+                            notification_type=(
+                                notification_type
+                                if notification_type in {
+                                    'application',
+                                    'job',
+                                    'system',
+                                    'marketing'
+                                }
+                                else 'system'
+                            ),
                         )
+
                     except Exception as exc:
-                        logger.warning('Business notification history failed: %s', exc)
+                        logger.warning(
+                            'Business notification history failed: %s',
+                            exc
+                        )
+
                 else:
-                    profile = ApplicantProfile.objects.filter(user=user).first()
+
+                    profile = ApplicantProfile.objects.filter(
+                        user=user
+                    ).first()
+
                     if profile is None:
-                        profile = ApplicantProfile.objects.create(user=user)
-                    alert_obj = Alert(applicant=profile, title=title, message=message, is_read=False)
-                    alert_obj._oppoglobe_push_payload = payload if send_push else False
+                        profile = ApplicantProfile.objects.create(
+                            user=user
+                        )
+
+                    alert_obj = Alert(
+                        applicant=profile,
+                        title=title,
+                        message=message,
+                        is_read=False
+                    )
+
+                    alert_obj._oppoglobe_push_payload = (
+                        payload if send_push else False
+                    )
+
                     alert_obj._oppoglobe_push_ttl = ttl
                     alert_obj.save()
+
                     try:
                         SentNotification.objects.create(
                             applicant=profile,
@@ -233,16 +322,59 @@ class NotificationService:
                             message=message,
                             sent_via='in_app',
                         )
-                    except Exception as exc:
-                        logger.warning('Notification history failed: %s', exc)
-                push_sent = bool(send_push)
-            else:
-                push_sent = NotificationService._send_push(user, payload, ttl=ttl) if send_push else False
 
-            return {'success': True, 'alert': alert_obj, 'push_sent': push_sent}
+                    except Exception as exc:
+                        logger.warning(
+                            'Notification history failed: %s',
+                            exc
+                        )
+
+                push_sent = bool(send_push)
+
+            else:
+
+                push_sent = (
+                    NotificationService._send_push(
+                        user,
+                        payload,
+                        ttl=ttl
+                    )
+                    if send_push else False
+                )
+
+            # EMAIL DELIVERY
+            email_sent = False
+
+            if send_email:
+                email_sent = NotificationService._send_email(
+                    user=user,
+                    subject=title,
+                    message=message,
+                    context=email_context,
+                )
+
+            return {
+                'success': True,
+                'alert': alert_obj,
+                'push_sent': push_sent,
+                'email_sent': email_sent,
+                'error': None,
+            }
+
         except Exception as exc:
-            logger.exception('NotificationService.notify failed: %s', exc)
-            return {'success': False, 'alert': None, 'push_sent': False, 'error': str(exc)}
+
+            logger.exception(
+                'NotificationService.notify failed: %s',
+                exc
+            )
+
+            return {
+                'success': False,
+                'alert': None,
+                'push_sent': False,
+                'email_sent': False,
+                'error': str(exc)
+            }
 
     @staticmethod
     def send_application_submission(application):
@@ -3594,55 +3726,63 @@ def api_notification_preferences(request):
 
 
 
+
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def legacy_api_alerts(request):
-    """Get alerts for both applicants and business users"""
-    # ✅ ALLOW BOTH applicants AND business users
+    """Get alerts for both applicants and business users."""
+
     if request.user.user_type not in ['applicant', 'admin']:
-        return Response({'error': 'Unauthorized'}, status=status.HTTP_403_FORBIDDEN)
-    
+        return Response(
+            {'error': 'Unauthorized'},
+            status=status.HTTP_403_FORBIDDEN
+        )
+
     try:
         if request.user.user_type == 'applicant':
-            # ✅ APPLICANT LOGIC
-            profile = get_object_or_404(ApplicantProfile, user=request.user)
-            alerts = Alert.objects.filter(applicant=profile).order_by('-created_at')
-            
-            alert_data = []
-            for alert in alerts:
-                alert_data.append({
+            profile = get_object_or_404(
+                ApplicantProfile,
+                user=request.user
+            )
+
+            alerts = Alert.objects.filter(
+                applicant=profile
+            ).order_by('-created_at')
+
+            alert_data = [
+                {
                     'id': alert.id,
                     'title': alert.title,
                     'message': alert.message,
                     'is_read': alert.is_read,
                     'created_at': alert.created_at,
                     'type': 'system'
-                })
-            
+                }
+                for alert in alerts
+            ]
+
             return Response({
                 'success': True,
                 'alerts': alert_data,
                 'user_type': 'applicant'
             })
-            
+
         else:
-            # ✅ BUSINESS USER LOGIC
-            business_profile = BusinessProfile.objects.get(user=request.user)
-            
-            # Get business-specific alerts
+            business_profile = BusinessProfile.objects.get(
+                user=request.user
+            )
+
             business_alerts = BusinessAlert.objects.filter(
                 business=business_profile
             ).order_by('-created_at')
-            
-            # Also get system alerts related to business
+
             system_alerts = Alert.objects.filter(
                 Q(message__icontains=business_profile.company_name) |
                 Q(title__icontains=business_profile.company_name)
             ).order_by('-created_at')
-            
+
             alert_data = []
-            
-            # Add business alerts
+
             for alert in business_alerts:
                 alert_data.append({
                     'id': alert.id,
@@ -3653,8 +3793,7 @@ def legacy_api_alerts(request):
                     'type': alert.alert_type,
                     'company_name': business_profile.company_name
                 })
-            
-            # Add system alerts
+
             for alert in system_alerts:
                 alert_data.append({
                     'id': f"sys_{alert.id}",
@@ -3665,26 +3804,106 @@ def legacy_api_alerts(request):
                     'type': 'system',
                     'company_name': business_profile.company_name
                 })
-            
+
             return Response({
                 'success': True,
                 'alerts': alert_data,
                 'user_type': 'business',
                 'company_name': business_profile.company_name
             })
-            
+
     except BusinessProfile.DoesNotExist:
         return Response({
             'success': False,
             'error': 'Business profile not found. Please complete your business profile first.'
         }, status=status.HTTP_404_NOT_FOUND)
+
     except Exception as e:
-        logger.error(f"Error loading alerts: {str(e)}")
+        logger.exception("Error loading alerts: %s", e)
+
         return Response({
             'success': False,
             'error': 'Failed to load alerts'
         }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
+# ==========================================
+# OPPOGLOBE EMAIL NOTIFICATION FUNCTION
+# ==========================================
+
+def _send_email(user, subject, message, context=None):
+    """Send an HTML email notification with plain-text fallback."""
+
+    if not user or not getattr(user, 'is_active', True):
+        return False
+
+    recipient_email = (
+        getattr(user, 'email', '') or ''
+    ).strip()
+
+    if not recipient_email:
+        logger.warning(
+            'Email notification skipped: user %s has no email address.',
+            getattr(user, 'id', None)
+        )
+        return False
+
+    sender = getattr(settings, 'DEFAULT_FROM_EMAIL', None)
+
+    if not sender:
+        logger.error('DEFAULT_FROM_EMAIL is not configured.')
+        return False
+
+    try:
+        email_context = {
+            'user': user,
+            'subject': subject,
+            'message': message,
+            'frontend_url': getattr(
+                settings,
+                'FRONTEND_URL',
+                'https://www.oppoglobe.co.za'
+            ),
+        }
+
+        if context:
+            email_context.update(context)
+
+        html_message = render_to_string(
+            'emails/notification.html',
+            email_context
+        )
+
+        plain_message = strip_tags(html_message)
+
+        email = EmailMultiAlternatives(
+            subject=subject,
+            body=plain_message,
+            from_email=sender,
+            to=[recipient_email],
+        )
+
+        email.attach_alternative(html_message, 'text/html')
+
+        sent = email.send(fail_silently=False)
+
+        if sent:
+            logger.info(
+                'OppoGlobe email successfully sent to %s',
+                recipient_email
+            )
+            return True
+
+        return False
+
+    except Exception as exc:
+        logger.exception(
+            'OppoGlobe email failed for user %s: %s',
+            getattr(user, 'id', None),
+            exc
+        )
+        return False
+
+        
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
