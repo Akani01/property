@@ -735,6 +735,11 @@ h1,h2,h3,h4,h5,h6{font-family:var(--font-display); margin:0; letter-spacing:-.01
 .prop-flag.featured{background:var(--gold); color:#3c2c05;}
 .prop-flag.premium{background:var(--success);}
 .prop-flag.booked{background:var(--danger);}
+.prop-flag.property-status-flag{left:7px;right:auto;background:var(--success);}
+.prop-flag.property-status-flag.status-booked,.prop-flag.property-status-flag.status-occupied{background:var(--danger);}
+.prop-flag.property-status-flag.status-maintenance,.prop-flag.property-status-flag.status-closed{background:#64748b;}
+.prop-flag.property-status-flag.status-coming_soon{background:var(--gold);color:#3c2c05;}
+.prop-flag.property-status-flag.status-sold,.prop-flag.property-status-flag.status-rented{background:#475569;}
 
 .icon-chip{
   position:absolute; top:7px; left:7px; z-index:6; width:30px; height:30px; border-radius:50%; border:none;
@@ -4753,7 +4758,7 @@ function renderStars(rating){
   return '★'.repeat(full) + (half?'½':'') + '☆'.repeat(Math.max(0,5-full-(half?1:0)));
 }
 function createPropertyCardHTML(p){
-  const { ownerId, ownerName, ownerInitial, ownerBadge } = resolveOwner(p);
+  const { ownerId, ownerName, ownerInitial, ownerBadge, isOwner } = resolveOwner(p);
   const badgeLabel = ownerBadge==='owner' ? 'Owner' : ownerBadge==='admin' ? 'Business' : '';
   const price = p.price || p.base_price || p.price_amount || 0;
   const priceDisplay = `${p.price_currency||'ZAR'} ${Number(price).toLocaleString()}`;
@@ -4765,7 +4770,7 @@ function createPropertyCardHTML(p){
       <img src="${p.main_image_url || ''}" alt="${escapeHtml(p.title||'Property')}" loading="lazy" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22300%22%3E%3Crect fill=%22%23e7f1ec%22 width=%22300%22 height=%22300%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%231f6f5c%22 font-size=%2218%22 font-family=%22sans-serif%22%3ENo image%3C/text%3E%3C/svg%3E'">
       ${p.is_featured?'<span class="prop-flag featured">Featured</span>':''}
       ${p.is_premium?'<span class="prop-flag premium">Premium</span>':''}
-      ${p.status==='booked'?'<span class="prop-flag booked">Booked</span>':''}
+      ${`<span class="prop-flag property-status-flag status-${escapeHtml(p.status||'available')}">${escapeHtml(propertyStatusLabel(p.status))}</span>`}
       <button class="icon-chip" onclick="event.stopPropagation();openShareSheet('property','${id}','${title}')" aria-label="Share this property" title="Share this property"><i class="fas fa-share-nodes"></i></button>
       <div class="prop-overlay-btns">
         <button class="ov-pill ${userLiked?'liked':''}" onclick="event.stopPropagation();togglePropertyInteraction('${id}','like')" id="like-btn-${id}"><i class="${userLiked?'fas':'far'} fa-heart"></i> <span id="like-count-${id}">${p.likes_count||0}</span></button>
@@ -4791,6 +4796,8 @@ function createPropertyCardHTML(p){
       <div class="prop-actions">
         <button class="pill-btn view" onclick="viewProperty('${id}')">View</button>
         ${propertyPrimaryActionHTML(p)}
+        ${isOwner ? propertyStatusControlHTML(p) : ''}
+        ${isOwner && isBookingListing(p) ? `<button type="button" class="pill-btn ${p.is_bookable===false?'view':'discuss'} booking-availability-toggle" onclick="setPropertyBookingAvailability('${id}',${p.is_bookable===false?'true':'false'},this)">${p.is_bookable===false?'Enable bookings':'Pause bookings'}</button>` : ''}
         <button class="pill-btn discuss" onclick="discussProperty('${id}','${title}')">Discuss</button>
       </div>
     </div>
@@ -4877,11 +4884,27 @@ function loadTopCreators(){
 }
 function viewProperty(id){ window.location.href = `/properties/${id}/`; }
 function propertyPurpose(p){ return String(p?.property_purpose || '').toLowerCase(); }
-function isStayBookableProperty(p){
+function isBookingListing(p){
   const purpose=propertyPurpose(p);
   if(['sale','land_sale','commercial_lease'].includes(purpose)) return false;
   if(['sale','auction'].includes(String(p?.listing_type||'').toLowerCase())) return false;
-  return p?.is_bookable !== false;
+  return true;
+}
+function isStayBookableProperty(p){
+  return isBookingListing(p) && p?.is_bookable !== false;
+}
+const PROPERTY_STATUS_OPTIONS = [
+  ['available','Available'],['booked','Booked'],['occupied','Occupied'],
+  ['maintenance','Under Maintenance'],['coming_soon','Coming Soon'],
+  ['closed','Closed'],['sold','Sold'],['rented','Rented']
+];
+function propertyStatusLabel(value){
+  return (PROPERTY_STATUS_OPTIONS.find(([key])=>key===String(value||'').toLowerCase())||PROPERTY_STATUS_OPTIONS[0])[1];
+}
+function propertyStatusControlHTML(p){
+  const current=String(p.status||'available').toLowerCase();
+  const options=PROPERTY_STATUS_OPTIONS.map(([value,label])=>`<option value="${value}" ${current===value?'selected':''}>${label}</option>`).join('');
+  return `<select class="pill-btn property-status-select" aria-label="Update property status" onchange="updatePropertyStatus('${p.id}',this)">${options}</select>`;
 }
 function propertyPrimaryActionHTML(p){
   const id=p.id;
@@ -4905,6 +4928,72 @@ function renderPropertyPurposeMeta(p){
 
 let propertyBookingState={property:null,booking:null,paymentMethods:[]};
 function bookProperty(id){ openPropertyBooking(id); }
+async function updatePropertyStatus(id, select){
+  if(!requireLogin()){ if(select) select.value=(allProperties||[]).find(item=>String(item.id)===String(id))?.status||'available'; return; }
+  const property=(allProperties||[]).find(item=>String(item.id)===String(id));
+  if(!property) return showToast('Property details are still loading','info');
+  const previous=property.status||'available';
+  const nextStatus=select?.value;
+  if(!nextStatus || nextStatus===previous) return;
+  if(select) select.disabled=true;
+  try{
+    const response=await fetch(`/api/properties/${encodeURIComponent(id)}/update-property-status/`,{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken(),'Accept':'application/json'},
+      body:JSON.stringify({status:nextStatus})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok || !data.success) throw new Error(data.error||'Could not update property status.');
+    property.status=data.status;
+    const card=document.getElementById(`property-${id}`);
+    if(card){
+      const flag=card.querySelector('.property-status-flag');
+      if(flag){
+        flag.textContent=data.status_display||propertyStatusLabel(data.status);
+        flag.className=`prop-flag property-status-flag status-${data.status}`;
+      }
+      const actions=card.querySelector('.prop-actions');
+      const replacement=propertyStatusControlHTML(property);
+      if(select) select.outerHTML=replacement;
+    }
+    showToast(data.message||'Property status updated.','success');
+  }catch(error){
+    if(select){select.value=previous;select.disabled=false;}
+    showToast(error.message||'Could not update property status.','error');
+  }
+}
+
+async function setPropertyBookingAvailability(id, desiredValue, button){
+  if(!requireLogin()) return;
+  const property=(allProperties||[]).find(item=>String(item.id)===String(id));
+  if(!property) return showToast('Property details are still loading','info');
+  if(button){ button.disabled=true; button.textContent='Saving…'; }
+  try{
+    const response=await fetch(`/api/properties/${encodeURIComponent(id)}/set-bookable/`,{
+      method:'POST', credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken(),'Accept':'application/json'},
+      body:JSON.stringify({is_bookable:!!desiredValue})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok || !data.success) throw new Error(data.error||'Could not update booking availability.');
+    property.is_bookable=!!data.is_bookable;
+    const nextLabel=property.is_bookable?'Pause bookings':'Enable bookings';
+    if(button){
+      button.textContent=nextLabel;
+      button.classList.toggle('view',!property.is_bookable);
+      button.classList.toggle('discuss',property.is_bookable);
+      button.onclick=()=>setPropertyBookingAvailability(id,!property.is_bookable,button);
+      button.disabled=false;
+    }
+    const card=document.getElementById(`property-${id}`);
+    const primary=card?.querySelector('.prop-actions .pill-btn.book');
+    if(primary) primary.outerHTML=propertyPrimaryActionHTML(property);
+    showToast(data.message||'Booking availability updated.','success');
+  }catch(error){
+    if(button){ button.textContent=property.is_bookable?'Pause bookings':'Enable bookings'; button.disabled=false; }
+    showToast(error.message||'Could not update booking availability.','error');
+  }
+}
 function openPropertyBooking(id){
   if(!requireLogin()) return;
   const p=(allProperties||[]).find(x=>String(x.id)===String(id));

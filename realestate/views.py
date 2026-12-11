@@ -472,6 +472,9 @@ class PropertyViewSet(viewsets.ModelViewSet):
                 result.append(item)
                 continue
             
+            # The homepage property card uses this value for the owner booking control.
+            item['is_bookable'] = bool(property_obj.is_bookable)
+
             if 'owner' not in item or item['owner'] is None:
                 owner_data = None
                 if property_obj.owner:
@@ -684,6 +687,99 @@ class PropertyViewSet(viewsets.ModelViewSet):
         return Response({
             'is_online': property_obj.is_online,
             'agent_status': property_obj.agent_status
+        })
+
+    @action(
+        detail=True,
+        methods=['post'],
+        url_path='set-bookable',
+        permission_classes=[IsAuthenticated],
+    )
+    def set_bookable(self, request, pk=None):
+        # Only the listing owner/agent, linked business user, or platform admin can change this.
+        property_obj = self.get_object()
+        user = request.user
+        is_admin = _is_platform_admin_user(user)
+        company_user_id = getattr(getattr(property_obj, 'company', None), 'user_id', None)
+        is_manager = (
+            property_obj.owner_id == user.id
+            or property_obj.listing_agent_id == user.id
+            or company_user_id == user.id
+        )
+        if not (is_admin or is_manager):
+            return Response(
+                {'success': False, 'error': 'You do not have permission to change this property booking setting.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        raw_value = request.data.get('is_bookable')
+        if isinstance(raw_value, bool):
+            is_bookable = raw_value
+        elif isinstance(raw_value, str) and raw_value.strip().lower() in {'true', '1', 'yes', 'on'}:
+            is_bookable = True
+        elif isinstance(raw_value, str) and raw_value.strip().lower() in {'false', '0', 'no', 'off'}:
+            is_bookable = False
+        elif raw_value in (1, 0):
+            is_bookable = bool(raw_value)
+        else:
+            return Response(
+                {'success': False, 'error': 'Send is_bookable as true or false.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        property_obj.is_bookable = is_bookable
+        property_obj.save(update_fields=['is_bookable', 'updated_at'])
+        return Response({
+            'success': True,
+            'is_bookable': property_obj.is_bookable,
+            'message': 'Booking requests enabled.' if is_bookable else 'Booking requests paused.',
+        })
+
+    @action(
+        detail=True,
+        methods=['post'],
+        url_path='update-property-status',
+        permission_classes=[IsAuthenticated],
+    )
+    def update_property_status(self, request, pk=None):
+        """Allow the listing manager to update the property's displayed operational status."""
+        property_obj = self.get_object()
+        user = request.user
+        is_admin = _is_platform_admin_user(user)
+        company_user_id = getattr(getattr(property_obj, 'company', None), 'user_id', None)
+        is_manager = (
+            property_obj.owner_id == user.id
+            or property_obj.listing_agent_id == user.id
+            or company_user_id == user.id
+        )
+        if not (is_admin or is_manager):
+            return Response(
+                {'success': False, 'error': 'You do not have permission to update this property status.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        new_status = str(request.data.get('status', '')).strip().lower()
+        valid_statuses = {value for value, _label in Property.STATUS_CHOICES}
+        if new_status not in valid_statuses:
+            return Response(
+                {
+                    'success': False,
+                    'error': 'Choose a valid property status.',
+                    'valid_statuses': [
+                        {'value': value, 'label': label}
+                        for value, label in Property.STATUS_CHOICES
+                    ],
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        property_obj.status = new_status
+        property_obj.save(update_fields=['status', 'updated_at'])
+        return Response({
+            'success': True,
+            'status': property_obj.status,
+            'status_display': property_obj.get_status_display(),
+            'message': f'Property status updated to {property_obj.get_status_display()}.',
         })
 
     @action(detail=True, methods=['post'])
