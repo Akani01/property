@@ -1161,66 +1161,133 @@ def get_feature_detail_api(request, feature_id):
 
         
 #property manage
+
 @login_required
 def properties_manage(request):
-    """View for managing properties (Business portal)"""
-    if not (request.user.user_type == 'admin' or request.user.is_superuser):
-        messages.error(request, 'You do not have permission to access this page.')
+    """Manage properties in the OppoGlobe business portal."""
+
+    # Permission check
+    if not (
+        request.user.user_type == 'admin'
+        or request.user.is_superuser
+    ):
+        messages.error(
+            request,
+            'You do not have permission to access this page.'
+        )
         return redirect('home')
-    
-    properties = Property.objects.filter(owner=request.user).order_by('-created_at')
-    
-    # Get filter parameters
-    status_filter = request.GET.get('status', '')
-    search_query = request.GET.get('search', '')
-    type_filter = request.GET.get('property_type', '')
-    
-    # Apply filters
+
+    # --------------------------------------------------
+    # BASE QUERYSET
+    # Superuser: all properties
+    # Regular admin: only properties they own
+    # --------------------------------------------------
+    if request.user.is_superuser:
+        base_properties = Property.objects.all()
+    else:
+        base_properties = Property.objects.filter(
+            owner=request.user
+        )
+
+    base_properties = base_properties.order_by('-created_at')
+
+    # --------------------------------------------------
+    # FILTER PARAMETERS
+    # --------------------------------------------------
+    status_filter = request.GET.get('status', '').strip()
+    search_query = request.GET.get('search', '').strip()
+
+    listing_filter = request.GET.get(
+        'listing_type',
+        request.GET.get('listing', '')
+    ).strip()
+
+    # --------------------------------------------------
+    # STATISTICS
+    # Calculate from the unfiltered queryset
+    # --------------------------------------------------
+    total_count = base_properties.count()
+
+    available_count = base_properties.filter(
+        status='available'
+    ).count()
+
+    booked_count = base_properties.filter(
+        status='booked'
+    ).count()
+
+    maintenance_count = base_properties.filter(
+        status='maintenance'
+    ).count()
+
+    # --------------------------------------------------
+    # APPLY FILTERS
+    # --------------------------------------------------
+    properties = base_properties
+
     if status_filter:
-        properties = properties.filter(status=status_filter)
+        properties = properties.filter(
+            status=status_filter
+        )
+
+    if listing_filter:
+        properties = properties.filter(
+            listing_type=listing_filter
+        )
+
     if search_query:
         properties = properties.filter(
-            Q(title__icontains=search_query) |
-            Q(city__icontains=search_query) |
-            Q(address__icontains=search_query)
+            Q(title__icontains=search_query)
+            | Q(city__icontains=search_query)
+            | Q(address__icontains=search_query)
         )
-    if type_filter:
-        properties = properties.filter(property_type_id=type_filter)
-    
-    # Calculate counts
-    total_count = Property.objects.filter(owner=request.user).count()
-    available_count = Property.objects.filter(owner=request.user, status='available').count()
-    booked_count = Property.objects.filter(owner=request.user, status='booked').count()
-    maintenance_count = Property.objects.filter(owner=request.user, status='maintenance').count()
-    
-    # Pagination
+
+    # --------------------------------------------------
+    # PAGINATION
+    # --------------------------------------------------
     paginator = Paginator(properties, 12)
-    page = request.GET.get('page')
-    
+
+    page_number = request.GET.get('page') or 1
+
     try:
-        properties_page = paginator.page(page)
+        properties_page = paginator.page(page_number)
     except PageNotAnInteger:
         properties_page = paginator.page(1)
     except EmptyPage:
         properties_page = paginator.page(paginator.num_pages)
-    
+
+    # --------------------------------------------------
+    # TEMPLATE CONTEXT
+    # --------------------------------------------------
     context = {
         'properties': properties_page,
+
         'total_count': total_count,
         'available_count': available_count,
         'booked_count': booked_count,
         'maintenance_count': maintenance_count,
-        'status_filter': status_filter,
-        'search_query': search_query,
-        'type_filter': type_filter,
+
         'status_choices': Property.STATUS_CHOICES,
         'listing_types': Property.LISTING_TYPES,
-        'property_types': PropertyType.objects.filter(is_active=True).order_by('name'),
+
+        'status_filter': status_filter,
+        'listing_filter': listing_filter,
+        'search_query': search_query,
+
+        # Keep compatibility with older template references
+        'type_filter': listing_filter,
+        'property_types': PropertyType.objects.filter(
+            is_active=True
+        ).order_by('name'),
+
         'user': request.user,
     }
-    
-    return render(request, 'hiring/properties_manage.html', context)
 
+    return render(
+        request,
+        'hiring/properties_manage.html',
+        context
+    )
 
 
 @login_required
