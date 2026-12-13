@@ -7683,8 +7683,12 @@ function render(items,feed){const el=container();if(!el)return;el.replaceChildre
  const link=safeUrl(item.link);if(!link)continue;
  const a=document.createElement('a');a.className='og-news-card';a.href=link;a.target='_blank';a.rel='noopener noreferrer';
  const thumb=document.createElement('div');thumb.className='og-news-thumb';
+ const isGoogleNews=key==='google_top';
+ const showFallback=()=>{thumb.classList.add('og-news-thumb-fallback');thumb.replaceChildren();const mark=document.createElement('span');mark.className='og-news-fallback-mark';const icon=document.createElement('i');icon.className='fas fa-newspaper';icon.setAttribute('aria-hidden','true');mark.appendChild(icon);const label=document.createElement('span');label.className='og-news-fallback-label';label.textContent='GOOGLE NEWS';thumb.append(mark,label);};
  const image=safeUrl(item.thumbnail||(item.enclosure&&item.enclosure.link));
- if(image){const img=document.createElement('img');img.src=image;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{img.remove();thumb.insertAdjacentHTML('afterbegin','<i class="fas fa-newspaper" aria-hidden="true"></i>')};thumb.appendChild(img)}else{const icon=document.createElement('i');icon.className=feed.badge==='SPORTS'?'fas fa-trophy':'fas fa-newspaper';thumb.appendChild(icon)}
+ if(image){const img=document.createElement('img');img.src=image;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{if(isGoogleNews){showFallback();thumb.appendChild(badge)}else{img.remove();const icon=document.createElement('i');icon.className=feed.badge==='SPORTS'?'fas fa-trophy':'fas fa-newspaper';icon.setAttribute('aria-hidden','true');thumb.prepend(icon)}};thumb.appendChild(img)}
+ else if(isGoogleNews){showFallback()}
+ else{const icon=document.createElement('i');icon.className=feed.badge==='SPORTS'?'fas fa-trophy':'fas fa-newspaper';icon.setAttribute('aria-hidden','true');thumb.appendChild(icon)}
  const badge=document.createElement('span');badge.className='og-news-badge';badge.textContent=feed.badge;thumb.appendChild(badge);
  const info=document.createElement('div');info.className='og-news-info';const title=document.createElement('div');title.className='og-news-title';title.textContent=item.title||'Read story';info.appendChild(title);
  const meta=document.createElement('div');meta.className='og-news-meta';const publisher=document.createElement('span');publisher.textContent=item.author||feed.name;meta.appendChild(publisher);
@@ -8931,6 +8935,279 @@ body:is([data-theme="dark"],.dark) .header-inner .nav-icons .role-chip{
   setTimeout(function(){window.ogUpdateRightRail();window.ogUpdateRecentRail();},1000);
 })();
 </script>
+
+
+<style id="og-compact-property-horizontal-mobile-v3">
+/* Compact, swipeable property discovery — mirrors the "Latest from the neighbourhood" strip. */
+@media (max-width: 576px) {
+  .prop-row,
+  .prop-row.single-property {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: stretch;
+    gap: 7px !important;
+    width: 100%;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    padding: 3px 2px 11px !important;
+    scroll-snap-type: x mandatory !important;
+    scroll-padding-left: 2px;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+    scrollbar-width: thin;
+  }
+  .prop-row::-webkit-scrollbar,
+  .prop-row.single-property::-webkit-scrollbar { height: 3px; }
+  .prop-row::-webkit-scrollbar-thumb,
+  .prop-row.single-property::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: 99px;
+  }
+
+  /* Four compact cards fit across a typical phone width; swipe for more. */
+  .prop-listing-pair,
+  .prop-row.single-property .prop-listing-pair {
+    display: block !important;
+    flex: 0 0 clamp(82px, 23.5vw, 104px) !important;
+    width: clamp(82px, 23.5vw, 104px) !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0;
+    scroll-snap-align: start;
+  }
+  .prop-listing-pair > .prop-card,
+  .prop-row.single-property .prop-listing-pair > .prop-card {
+    display: flex;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(22,36,31,.07);
+  }
+
+  .prop-card .prop-img-wrap {
+    flex: 0 0 auto;
+    aspect-ratio: 1 / 1 !important;
+    min-height: 0 !important;
+    width: 100%;
+  }
+  .prop-card .prop-flag {
+    top: 5px;
+    right: 5px;
+    left: auto;
+    max-width: calc(100% - 10px);
+    padding: 2px 5px;
+    font-size: 6.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .prop-card .prop-flag.property-status-flag { left: 5px; right: auto; }
+  .prop-card .icon-chip {
+    width: 23px;
+    height: 23px;
+    top: 5px;
+    left: 5px;
+    font-size: 10px;
+  }
+  .prop-card .prop-overlay-btns {
+    left: 4px;
+    right: 4px;
+    bottom: 4px;
+    gap: 3px;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+  }
+  .prop-card .prop-overlay-btns .ov-pill {
+    padding: 2px 4px;
+    font-size: 7px;
+    gap: 2px;
+  }
+
+  .prop-card .prop-body {
+    min-width: 0;
+    padding: 7px 7px 8px !important;
+    gap: 3px !important;
+  }
+  .prop-card .prop-info-map-row {
+    display: block !important;
+    min-width: 0;
+  }
+  .prop-card .prop-info-copy { min-width: 0; }
+  .prop-card .prop-title,
+  .prop-row.single-property .prop-card .prop-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+    min-height: 24px;
+  }
+  .prop-card .prop-loc {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 8px !important;
+    line-height: 1.25;
+  }
+  .prop-card .prop-loc i { font-size: 7px; }
+  .prop-card .prop-price-row {
+    display: block;
+    min-width: 0;
+    margin-top: 4px;
+  }
+  .prop-card .prop-price {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 9px !important;
+    line-height: 1.2;
+  }
+  .prop-card .prop-rating,
+  .prop-card .prop-meta,
+  .prop-card .prop-mini-map,
+  .prop-card .prop-owner,
+  .prop-card .property-chat-cta {
+    display: none !important;
+  }
+  /* Preserve owner controls on the compact card so listing status can still be changed. */
+  .prop-card .prop-actions {
+    display: flex !important;
+    flex-direction: column;
+    gap: 4px !important;
+    margin-top: 5px !important;
+    padding-top: 5px !important;
+  }
+  .prop-card .prop-actions > * { display: none !important; }
+  .prop-card .prop-actions .property-status-select,
+  .prop-card .prop-actions .booking-availability-toggle,
+  .prop-card .prop-actions .property-bookings-link {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 23px !important;
+    padding: 3px 4px !important;
+    border-radius: 7px !important;
+    font-size: 7px !important;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  .prop-twin-map { display: none !important; }
+
+  /* Keep a clear tap target and a small hover/press response. */
+  .prop-card { cursor: pointer; }
+  .prop-card:active { transform: scale(.975); }
+  .prop-card:hover { transform: none; }
+}
+@media (max-width: 360px) {
+  .prop-listing-pair,
+  .prop-row.single-property .prop-listing-pair {
+    flex-basis: 82px !important;
+    width: 82px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prop-row, .prop-card { scroll-behavior: auto !important; transition: none !important; }
+}
+</style>
+
+
+<style id="og-property-actions-responsive-finish-v4">
+/* Consistent, finished property actions across desktop, tablet and mobile. */
+.prop-card .prop-actions{
+  display:flex;align-items:stretch;flex-wrap:wrap;gap:8px;
+  width:100%;min-width:0;
+}
+.prop-card .prop-actions .pill-btn,
+.prop-card .prop-actions .property-status-select{
+  box-sizing:border-box;min-width:0;max-width:100%;
+  min-height:38px;padding:9px 13px;border-radius:10px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-family:inherit;font-size:12px;font-weight:700;line-height:1.2;text-align:center;text-decoration:none;
+  border:1px solid #d7e5dc;background:#f5f8f6;color:#24563d;
+  cursor:pointer;transition:background .18s,border-color .18s,color .18s,transform .18s,box-shadow .18s;
+}
+.prop-card .prop-actions .pill-btn.book{
+  background:#176b45;color:#fff;border-color:#176b45;
+}
+.prop-card .prop-actions .pill-btn.discuss{
+  background:#edf5f0;color:#24563d;border-color:#d3e4d9;
+}
+.prop-card .prop-actions .pill-btn.view,
+.prop-card .prop-actions .property-bookings-link{
+  background:#fff;color:#24563d;border-color:#cbdccf;
+}
+.prop-card .prop-actions .property-status-select{
+  width:auto;background-color:#fff;color:#24563d;
+}
+.prop-card .prop-actions .pill-btn:hover,
+.prop-card .prop-actions .property-status-select:hover{
+  filter:brightness(.97);border-color:#8fb69d;box-shadow:0 3px 9px rgba(23,75,48,.10);
+}
+.prop-card .prop-actions .pill-btn:active{transform:translateY(1px)}
+.prop-card .prop-actions .pill-btn:focus-visible,
+.prop-card .prop-actions .property-status-select:focus-visible{
+  outline:3px solid rgba(38,132,82,.25);outline-offset:2px;
+}
+@media (min-width:577px) and (max-width:900px){
+  .prop-card .prop-actions{gap:6px}
+  .prop-card .prop-actions .pill-btn,
+  .prop-card .prop-actions .property-status-select{min-height:36px;padding:8px 10px;font-size:11px}
+}
+@media (max-width:576px){
+  .prop-card .prop-actions{
+    display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:stretch;gap:4px !important;margin-top:5px !important;padding-top:5px !important;
+  }
+  .prop-card .prop-actions > *{display:inline-flex !important}
+  .prop-card .prop-actions .pill-btn,
+  .prop-card .prop-actions .property-status-select{
+    width:100%;min-width:0;min-height:26px !important;height:auto;
+    padding:4px 3px !important;border-radius:7px !important;
+    font-size:8px !important;line-height:1.15;white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  .prop-card .prop-actions .property-status-select{
+    grid-column:1/-1;min-height:29px !important;
+  }
+  .prop-card .prop-actions .booking-availability-toggle,
+  .prop-card .prop-actions .property-bookings-link{font-size:7px !important}
+}
+@media (max-width:360px){
+  .prop-card .prop-actions{gap:3px !important}
+  .prop-card .prop-actions .pill-btn,
+  .prop-card .prop-actions .property-status-select{font-size:7px !important;padding:4px 2px !important}
+}
+@media (prefers-reduced-motion:reduce){
+  .prop-card .prop-actions .pill-btn,
+  .prop-card .prop-actions .property-status-select{transition:none}
+}
+
+/* Google News only: a deliberate editorial fallback instead of an empty image tile. */
+#oppoglobeNewsHub .og-news-thumb.og-news-thumb-fallback{
+  min-height:125px;background:linear-gradient(135deg,#eaf3ed 0%,#d5e6da 52%,#bdd7c7 100%);
+  color:#1e6845;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+}
+#oppoglobeNewsHub .og-news-fallback-mark{
+  width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.78);
+  display:grid;place-items:center;font-size:20px;box-shadow:0 4px 14px rgba(24,79,49,.09);
+}
+#oppoglobeNewsHub .og-news-fallback-label{
+  font-size:9px;font-weight:850;letter-spacing:.14em;color:#286345;
+}
+#oppoglobeNewsHub .og-news-thumb-fallback .og-news-badge{z-index:2}
+</style>
 
 </body>
 </html>
