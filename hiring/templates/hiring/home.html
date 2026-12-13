@@ -132,7 +132,7 @@
 
   --ease:cubic-bezier(.34,1.2,.4,1);
   --header-h:64px;
-  --bottom-nav-h:74px;
+  --bottom-nav-h:0px;
   --safe-b:env(safe-area-inset-bottom, 0px);
 }
 
@@ -267,7 +267,7 @@ h1,h2,h3,h4,h5,h6{font-family:var(--font-display); margin:0; letter-spacing:-.01
    ============================================================ */
 .shell{
   max-width:1400px;margin:0 auto;
-  padding:16px clamp(10px,2.5vw,20px) calc(var(--bottom-nav-h) + 24px);
+  padding:16px clamp(10px,2.5vw,20px) 24px;
   display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;
 }
 .rail-left{min-width:0;}
@@ -1295,124 +1295,6 @@ body.reels-fullscreen .reels-side-actions{position:absolute!important;right:max(
 .spin{display:inline-block; width:16px; height:16px; border:2px solid var(--jade-wash); border-top-color:var(--jade); border-radius:50%; animation:sp .7s linear infinite;}
 @keyframes sp{to{transform:rotate(360deg);}}
 .loading-line{text-align:center; padding:16px 0; color:var(--ink-faint); font-size:12.5px;}
-
-/* ============================================================
-   MOBILE BOTTOM NAV — permanent titles beneath every icon
-   ============================================================ */
-.bottom-nav{
-  position:fixed;
-  left:50%;
-  bottom:calc(9px + var(--safe-b));
-  width:min(520px,calc(100vw - 12px));
-  height:74px;
-  padding:6px 4px;
-  transform:translateX(-50%);
-  z-index:3300;
-  display:grid;
-  grid-template-columns:repeat(6,minmax(0,1fr));
-  align-items:center;
-  gap:0;
-  border:1px solid rgba(255,255,255,.65);
-  border-radius:21px;
-  background:rgba(246,247,245,.94);
-  box-shadow:0 10px 32px rgba(22,36,31,.10),0 2px 8px rgba(22,36,31,.04),inset 0 1px 0 rgba(255,255,255,.62);
-  backdrop-filter:blur(24px) saturate(150%);
-  -webkit-backdrop-filter:blur(24px) saturate(150%);
-  isolation:isolate;
-  transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease;
-}
-.bottom-nav.hide{transform:translate(-50%,150%);opacity:0;pointer-events:none;}
-@media (min-width:1000px){.bottom-nav{display:none;}}
-.bn-tab{
-  appearance:none;
-  -webkit-appearance:none;
-  position:relative;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:4px;
-  width:100%;
-  min-width:0;
-  height:60px;
-  padding:2px 0 5px;
-  border:0;
-  background:transparent;
-  color:var(--ink-soft);
-  cursor:pointer;
-  font:inherit;
-  -webkit-tap-highlight-color:transparent;
-  touch-action:manipulation;
-}
-.bn-tab .bn-icon{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex:0 0 34px;
-  width:34px;
-  height:34px;
-  border-radius:12px;
-  font-size:19px;
-  line-height:1;
-  color:inherit;
-  transition:transform .18s ease,color .18s ease,background .18s ease;
-}
-.bn-tab .bn-label{
-  display:block;
-  width:100%;
-  margin:0;
-  padding:0;
-  color:inherit;
-  font-family:var(--font-body);
-  font-size:clamp(8px,2.2vw,10px);
-  font-weight:600;
-  line-height:14px;
-  letter-spacing:0;
-  text-align:center;
-  white-space:nowrap;
-  pointer-events:none;
-}
-.bn-tab::after{
-  content:'';
-  position:absolute;
-  left:50%;
-  bottom:0;
-  width:14px;
-  height:2.5px;
-  border-radius:99px;
-  background:currentColor;
-  opacity:0;
-  transform:translateX(-50%);
-}
-.bn-tab.active{color:var(--jade-deep);}
-.bn-tab.active .bn-label{font-weight:800;}
-.bn-tab.active .bn-icon{background:var(--jade-wash);}
-.bn-tab.active::after{opacity:1;}
-/* Utility action: circle around the icon, title on the same baseline. */
-.bn-tab.bn-hero .bn-icon{
-  border-radius:50%;
-  font-size:17px;
-  color:#fff;
-  background:linear-gradient(145deg,var(--jade),var(--jade-deep));
-  box-shadow:0 3px 8px rgba(21,79,65,.18);
-}
-.bn-tab.bn-hero.active{color:var(--coral-deep);}
-.bn-tab.bn-hero.active .bn-icon{
-  background:linear-gradient(145deg,var(--coral),var(--coral-deep));
-}
-.bn-tab:active .bn-icon{transform:scale(.92);}
-@media (hover:hover){
-  .bn-tab:hover{color:var(--jade-deep);}
-  .bn-tab:not(.bn-hero):hover .bn-icon{background:var(--jade-wash);}
-  .bn-tab.bn-hero.active:hover{color:var(--coral-deep);}
-}
-@media (max-width:350px){
-  .bottom-nav{width:calc(100vw - 8px);padding-inline:2px;}
-  .bn-tab .bn-label{font-size:8px;}
-}
-@media (prefers-reduced-motion:reduce){
-  .bottom-nav,.bn-tab .bn-icon{transition:none!important;}
-}
 
 /* ============================================================
    MODALS
@@ -2729,42 +2611,7 @@ body:is([data-theme="dark"],.dark) .header-inner .nav-icons .icon-btn:not(:hover
 .og-story--graduate::after{z-index:1!important;pointer-events:none}
 .og-story--graduate .og-story-content{position:relative;z-index:2}
 </style>
-<style id="og-home-policy-auth-tablet-fix-v15">
-/* Policy / cookie notice: keep it docked at the foot of the page, below the first-visit tour. */
-.og-policy-dock-overlay{
-  position:fixed!important;inset:auto 0 max(12px,env(safe-area-inset-bottom)) 0!important;
-  top:auto!important;bottom:max(12px,env(safe-area-inset-bottom))!important;
-  align-items:flex-end!important;justify-content:center!important;
-  width:100%!important;height:auto!important;max-height:52dvh!important;
-  padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;
-  background:transparent!important;background-image:none!important;backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;box-shadow:none!important;overflow:visible!important;
-  pointer-events:none!important;z-index:4900!important;
-}
-.og-policy-dock-overlay .og-policy-dock-card{pointer-events:auto!important;}
-.og-policy-dock-card{
-  box-sizing:border-box!important;position:relative!important;inset:auto!important;top:auto!important;right:auto!important;
-  bottom:auto!important;left:auto!important;transform:none!important;float:none!important;
-  width:min(540px,calc(100vw - 24px))!important;max-width:540px!important;
-  max-height:min(42dvh,320px)!important;overflow:auto!important;overscroll-behavior:contain!important;
-  margin:0 auto!important;padding:clamp(13px,2vw,19px)!important;border-radius:18px!important;
-  box-shadow:0 14px 42px rgba(0,0,0,.24)!important;z-index:4901!important;
-}
-.og-policy-dock-card :is(h1,h2,h3,h4,p){overflow-wrap:anywhere;}
-.og-policy-dock-card :is(button,[role="button"],input[type="button"],input[type="submit"]),
-.og-policy-dock-card a[role="button"],
-.og-policy-dock-card a.button,
-.og-policy-dock-card .btn{
-  background:#c62828!important;background-image:none!important;color:#fff!important;
-  border:1px solid #a91f1f!important;border-radius:10px!important;font-weight:700!important;
-  text-decoration:none!important;box-shadow:none!important;opacity:1!important;
-}
-.og-policy-dock-card :is(button,[role="button"],input[type="button"],input[type="submit"]):hover,
-.og-policy-dock-card a[role="button"]:hover,
-.og-policy-dock-card a.button:hover,
-.og-policy-dock-card .btn:hover{background:#a91f1f!important;border-color:#941b1b!important;}
-.og-policy-dock-card :is(button,[role="button"],a,input):focus-visible{outline:2px solid #e57373!important;outline-offset:2px!important;}
-
+<style id="og-home-policy-auth-tablet-fix-v16">
 /* Dark appearance: login and registration should match the rest of the dark interface. */
 :is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(#loginModal,#signupModal) .modal-content{
   background:#151b17!important;background-image:none!important;color:#f1f6f2!important;
@@ -3147,20 +2994,86 @@ body:is([data-theme="dark"],.dark) .header-inner .nav-icons .icon-btn:not(:hover
 @media(max-width:700px){.og-product-discovery{padding:10px}.og-product-grid{grid-template-columns:1fr;gap:12px}.og-product-grid .ad-img{aspect-ratio:16/9;min-height:0}.og-product-grid .og-product-image-empty{min-height:170px}.og-product-grid .ad-title{font-size:15px}.og-product-market-link{font-size:9px;padding:8px 10px}.og-product-pagination{align-items:flex-start;flex-direction:column}.prop-card .prop-owner-fullname{font-size:11px;max-width:130px}}
 </style>
 
+<style id="og-oppo-brand-mark-v1">
+/* OppoGlobe brand monogram used in the header and quick-link widget. */
+.og-brand-monogram{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  color:#fff!important;font-family:var(--font-display,system-ui,sans-serif)!important;
+  font-weight:900!important;letter-spacing:-.08em!important;line-height:1!important;
+}
+.og-brand-logo{
+  background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.42),transparent 38%),linear-gradient(145deg,#25836c,#154f41)!important;
+  border:1px solid rgba(255,255,255,.75)!important;
+  box-shadow:0 5px 14px rgba(8,39,30,.20)!important;
+  font-size:17px!important;
+}
+</style>
+<style id="og-daily-text-cards-v1">
+/* OppoGlobe Daily: text-first cards match the education opportunity cards.
+   Only render a media panel when an article actually supplies an image. */
+#oppoglobeNewsHub .og-news-card{
+  min-height:0;border-radius:16px;background:var(--surface,#fff);
+  border:1px solid var(--line,#dce7df);box-shadow:0 3px 12px rgba(20,70,44,.045);
+}
+#oppoglobeNewsHub .og-news-thumb{height:132px;flex:0 0 132px;background:transparent;}
+#oppoglobeNewsHub .og-news-thumb img{display:block;width:100%;height:100%;object-fit:cover;}
+#oppoglobeNewsHub .og-news-info{padding:15px 16px;gap:10px;min-height:112px;}
+#oppoglobeNewsHub .og-news-title{font-size:14px;line-height:1.5;font-weight:750;-webkit-line-clamp:4;}
+#oppoglobeNewsHub .og-news-meta{font-size:10.5px;padding-top:8px;border-top:1px solid var(--line-soft,#edf1ed);}
+#oppoglobeNewsHub .og-news-card:not(:has(.og-news-thumb)) .og-news-info{min-height:124px;}
+@media(max-width:576px){
+  #oppoglobeNewsHub .og-news-thumb{height:108px;flex-basis:108px;}
+  #oppoglobeNewsHub .og-news-info{padding:11px;min-height:112px;}
+  #oppoglobeNewsHub .og-news-title{font-size:12.5px;-webkit-line-clamp:4;}
+}
+</style>
 </head>
 <body data-user-logged-in="{% if user.is_authenticated %}true{% else %}false{% endif %}" data-can-publish-education="{% if user.is_superuser or user.user_type == 'business' or user.user_type == 'admin' %}true{% else %}false{% endif %}" data-user-id="{% if user.is_authenticated %}{{ user.id }}{% else %}0{% endif %}" data-username="{% if user.is_authenticated %}{{ user.username }}{% else %}{% endif %}">
 
 <!-- ===== HEADER ===== -->
 <header class="header-area">
   <div class="header-inner">
-    <a href="/carwash/" class="brand"
-      aria-label="Open OppoGlobe Car Wash"
-      title="Car Wash">
-      <span class="brand-mark">
-        <i class="fas fa-car-side"></i>
-      </span>
-      <span class="brand-word">Car Wash</span>
+    <a href="/" class="brand"
+      aria-label="OppoGlobe home"
+      title="OppoGlobe">
+      <span class="brand-mark og-brand-monogram" aria-hidden="true">OG</span>
+      <span class="brand-word">OppoGlobe</span>
     </a>
+
+    <nav class="og-primary-nav" id="ogPrimaryNav" aria-label="Main navigation">
+      <button type="button" class="og-primary-nav-toggle" id="ogPrimaryNavToggle"
+              aria-expanded="false" aria-controls="ogPrimaryNavLinks"
+              onclick="ogTogglePrimaryNav()">
+        <i class="fas fa-bars" aria-hidden="true"></i><span>Explore</span>
+        <i class="fas fa-chevron-down og-nav-chevron" aria-hidden="true"></i>
+      </button>
+      <div class="og-primary-nav-links" id="ogPrimaryNavLinks">
+        <button type="button" class="og-primary-link active" data-tab="properties"
+                onclick="switchTab('properties')" aria-current="page">
+          <i class="fas fa-house" aria-hidden="true"></i><span>Homes</span>
+        </button>
+        <button type="button" class="og-primary-link" data-tab="reels"
+                onclick="switchTab('reels')">
+          <i class="fas fa-clapperboard" aria-hidden="true"></i><span>Reels</span>
+        </button>
+        <button type="button" class="og-primary-link" data-tab="feed"
+                onclick="switchTab('feed')">
+          <i class="fas fa-users" aria-hidden="true"></i><span>Community</span>
+        </button>
+        <button type="button" class="og-primary-link" data-tab="jobs"
+                onclick="switchTab('jobs')">
+          <i class="fas fa-briefcase" aria-hidden="true"></i><span>Jobs</span>
+        </button>
+        <button type="button" class="og-primary-link" data-tab="education"
+                onclick="switchTab('education')">
+          <i class="fas fa-graduation-cap" aria-hidden="true"></i><span>Education</span>
+        </button>
+        <button type="button" class="og-primary-link og-primary-fix" data-tab="maintenance"
+                onclick="switchTab('maintenance')">
+          <i class="fas fa-screwdriver-wrench" aria-hidden="true"></i><span>Fix it</span>
+        </button>
+      </div>
+    </nav>
 
     <ul class="nav-icons">
       <li class="og-edu-nav" id="ogEducationNav">
@@ -4084,73 +3997,49 @@ body:is([data-theme="dark"],.dark) .header-inner .nav-icons .icon-btn:not(:hover
 </div></div></div>
 
 <!-- ===== MOVABLE CAR WASH QUICK ACCESS / MINI-CARD ===== -->
-<div id="carWashWidgetDock" class="og-carwash-dock" aria-label="Car Wash floating shortcut">
-  <section id="ogCarWashCard" class="og-carwash-card" aria-label="OppoGlobe Car Wash card">
+<div id="carWashWidgetDock" class="og-carwash-dock" aria-label="OppoGlobe quick link">
+  <section id="ogCarWashCard" class="og-carwash-card" aria-label="OppoGlobe quick link">
     <div class="og-carwash-toolbar">
       <div class="og-carwash-brandline">
-        <span class="og-carwash-live-dot" aria-hidden="true"></span>
-        <span class="og-carwash-brandname">Car Wash</span>
-        <span class="og-carwash-brandtag">OPPOGLOBE</span>
+        <span class="og-carwash-brandname">OppoGlobe</span>
       </div>
-      <div class="og-carwash-controls" aria-label="Car Wash card controls">
+      <div class="og-carwash-controls" aria-label="OppoGlobe widget controls">
         <button type="button" class="og-carwash-control og-carwash-drag" id="ogCarWashDragHandle"
-                aria-label="Move Car Wash card" title="Move card — drag this button">
+                aria-label="Move OppoGlobe widget" title="Move widget — drag this button">
           <i class="fas fa-up-down-left-right" aria-hidden="true"></i><span>Move</span>
         </button>
         <button type="button" class="og-carwash-control og-carwash-minimize" id="ogCarWashMinimize"
-                aria-label="Minimize Car Wash card" title="Minimize card">
+                aria-label="Minimize OppoGlobe widget" title="Minimize widget">
           <i class="fas fa-minus" aria-hidden="true"></i>
         </button>
         <button type="button" class="og-carwash-control og-carwash-dismiss" id="ogCarWashDismiss"
-                aria-label="Hide Car Wash card" title="Hide card">
+                aria-label="Hide OppoGlobe widget" title="Hide widget">
           <i class="fas fa-xmark" aria-hidden="true"></i>
         </button>
       </div>
     </div>
-    <a id="carWashQuickWidget" href="/carwash/" aria-label="Open OppoGlobe Car Wash">
-      <img class="og-wash-avatar" src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1400&q=82" alt="" loading="lazy" decoding="async">
+    <a id="carWashQuickWidget" href="/carwash/" aria-label="Open Car Wash on OppoGlobe">
+      <span class="og-wash-avatar og-brand-logo" aria-hidden="true">OG</span>
       <span class="carwash-widget-copy">
-        <span class="carwash-widget-title"><span class="live-dot"></span> Car Wash</span>
-        <span class="carwash-widget-intro">Mobile wash or find a nearby drive-in.</span>
+        <span class="carwash-widget-title">OppoGlobe</span>
+        <span class="carwash-widget-intro">Open OppoGlobe services.</span>
       </span>
       <span class="carwash-widget-arrow" aria-hidden="true"><i class="fas fa-arrow-up-right-from-square"></i></span>
     </a>
   </section>
   <button type="button" id="ogCarWashRestoreCard" class="og-carwash-restore-card" hidden
-          aria-label="Restore Car Wash card" title="Bring the Car Wash card back">
-    <span class="og-carwash-restore-icon"><i class="fas fa-car-side" aria-hidden="true"></i></span>
-    <span class="og-carwash-restore-copy"><strong>Car Wash</strong><small>Open quick card</small></span>
+          aria-label="Restore OppoGlobe widget" title="Bring the OppoGlobe widget back">
+    <span class="og-carwash-restore-icon og-brand-monogram" aria-hidden="true">OG</span>
+    <span class="og-carwash-restore-copy"><strong>OppoGlobe</strong><small>Open quick link</small></span>
     <span class="og-carwash-restore-arrow"><i class="fas fa-chevron-up" aria-hidden="true"></i></span>
   </button>
-  <span class="og-carwash-sr-only" id="ogCarWashMoveHelp">Drag the Move button to reposition the Car Wash card. Minimize keeps a compact launcher on screen. Hide turns it into a small launcher that you can tap to restore.</span>
+  <span class="og-carwash-sr-only" id="ogCarWashMoveHelp">Drag the Move button to reposition the OppoGlobe quick link. Minimize keeps a compact launcher on screen. Hide turns it into a small launcher that you can tap to restore.</span>
 </div>
 
 <div class="toast-stack" id="toastStack"></div>
 <div class="pwa-prompt" id="pwaPrompt" role="group" aria-label="Install OppoGlobe"><i class="fas fa-mobile-screen" aria-hidden="true"></i><span>Install the OppoGlobe app</span><button type="button" class="close-btn" id="pwaCloseBtn" aria-label="Dismiss install prompt"><i class="fas fa-times" aria-hidden="true"></i></button></div>
 
 <!-- ===== MOBILE BOTTOM NAV — icons with permanent titles ===== -->
-<nav class="bottom-nav" id="mobileBottomNav" aria-label="Primary mobile navigation">
-  <button type="button" class="bn-tab active" data-tab="properties" onclick="switchTab('properties')" aria-label="Homes" title="Homes" aria-current="page">
-    <span class="bn-icon"><i class="fas fa-house"></i></span><span class="bn-label">Homes</span>
-  </button>
-  <button type="button" class="bn-tab" data-tab="reels" onclick="switchTab('reels')" aria-label="Reels" title="Reels">
-    <span class="bn-icon"><i class="fas fa-clapperboard"></i></span><span class="bn-label">Reels</span>
-  </button>
-  <button type="button" class="bn-tab" data-tab="feed" onclick="switchTab('feed')" aria-label="Community" title="Community">
-    <span class="bn-icon"><i class="fas fa-user-group"></i></span><span class="bn-label">Community</span>
-  </button>
-  <button type="button" class="bn-tab" data-tab="jobs" onclick="switchTab('jobs')" aria-label="Jobs" title="Jobs">
-    <span class="bn-icon"><i class="fas fa-briefcase"></i></span><span class="bn-label">Jobs</span>
-  </button>
-  <button type="button" class="bn-tab" data-tab="education" onclick="switchTab('education')" aria-label="Education and bursaries" title="Education">
-    <span class="bn-icon"><i class="fas fa-book-open"></i></span><span class="bn-label">Education</span>
-  </button>
-  <button type="button" class="bn-tab bn-hero" data-tab="maintenance" onclick="switchTab('maintenance')" aria-label="Fix it — maintenance" title="Fix it">
-    <span class="bn-icon"><i class="fas fa-screwdriver-wrench"></i></span><span class="bn-label">Fix it</span>
-  </button>
-</nav>
-
-
 <!-- OppoGlobe Daily: full-width news hub at the bottom, above the footer -->
 <section id="oppoglobeNewsHub" aria-labelledby="ogNewsHeading">
   <div class="og-news-head">
@@ -4440,12 +4329,13 @@ function switchTab(tabName, options = {}){
   const shouldScroll = options.scroll !== false;
   currentTab = tabName; window.currentTab = tabName;
   if (window.ogUpdateRightRail) window.ogUpdateRightRail();
-  const mobileTabs = document.querySelectorAll('#mobileBottomNav .bn-tab');
-  mobileTabs.forEach(btn=>{
+  document.querySelectorAll('#ogPrimaryNav [data-tab]').forEach(btn=>{
     const active = btn.dataset.tab === tabName;
     btn.classList.toggle('active', active);
-    btn.setAttribute('aria-current', active ? 'page' : 'false');
+    if (active) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
   });
+  window.ogClosePrimaryNav?.();
   document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
   document.getElementById(tabName+'Tab')?.classList.add('active');
 
@@ -5931,7 +5821,6 @@ function enterReelsFullscreen(reelEl){
   const feed=document.getElementById('reelsFeedContainer');
   if(!stage||!feed)return;
   document.body.classList.add('reels-fullscreen');
-  document.getElementById('mobileBottomNav')?.classList.add('hide');
   document.getElementById('aiToggle')?.style.setProperty('visibility','hidden');
   document.getElementById('carWashWidgetDock')?.style.setProperty('visibility','hidden');
   const target=reelEl||feed.querySelector('.reels-item');
@@ -5942,7 +5831,6 @@ function enterReelsFullscreen(reelEl){
 }
 function exitReelsFullscreen(){
   document.body.classList.remove('reels-fullscreen');
-  document.getElementById('mobileBottomNav')?.classList.remove('hide');
   document.getElementById('aiToggle')?.style.removeProperty('visibility');
   document.getElementById('carWashWidgetDock')?.style.removeProperty('visibility');
 }
@@ -6257,27 +6145,6 @@ function loadNotificationCount(){
 }
 
 /* ============================================================
-   BOTTOM NAV AUTO-HIDE
-   ============================================================ */
-let lastScrollY = Math.max(0, window.scrollY), isNavHidden = false;
-let navScrollFrame = 0;
-window.addEventListener('scroll', function(){
-  if (navScrollFrame) return;
-  navScrollFrame = requestAnimationFrame(function(){
-    navScrollFrame = 0;
-    const nav = document.getElementById('mobileBottomNav'); if (!nav) return;
-    const y = Math.max(0, window.scrollY);
-    const delta = y - lastScrollY;
-    if (y < 48 || (delta < -5 && isNavHidden)) {
-      nav.classList.remove('hide'); isNavHidden = false;
-    } else if (delta > 7 && y > 120 && !isNavHidden) {
-      nav.classList.add('hide'); isNavHidden = true;
-    }
-    lastScrollY = y;
-  });
-}, { passive:true });
-
-/* ============================================================
    PWA INSTALL
    ============================================================ */
 let deferredPrompt = null, pwaInstalled = window.matchMedia('(display-mode: standalone)').matches;
@@ -6366,13 +6233,8 @@ function replayWelcome(){ closeAppsModal(); showWelcome(true); }
    functions worked fine, but nothing ever called showWelcome()
    unless the user manually opened the apps grid and tapped "Tour". */
 function maybeAutoShowWelcomeTour(){
-  try{
-    if (localStorage.getItem('oppoglobe_welcome_seen') !== 'true'){
-      showWelcome(true);
-    }
-  }catch(e){
-    // localStorage may be unavailable (privacy mode) — fail silently, don't block the page.
-  }
+  /* The tour is available from the in-app Tour link; do not interrupt first-time visits. */
+  return;
 }
 
 function showLogin(){ new bootstrap.Modal(document.getElementById('loginModal')).show(); }
@@ -7682,18 +7544,21 @@ function status(message){const el=container();if(!el)return;el.replaceChildren()
 function render(items,feed){const el=container();if(!el)return;el.replaceChildren();for(const item of items.slice(0,22)){
  const link=safeUrl(item.link);if(!link)continue;
  const a=document.createElement('a');a.className='og-news-card';a.href=link;a.target='_blank';a.rel='noopener noreferrer';
- const thumb=document.createElement('div');thumb.className='og-news-thumb';
- const isGoogleNews=key==='google_top';
- const showFallback=()=>{thumb.classList.add('og-news-thumb-fallback');thumb.replaceChildren();const mark=document.createElement('span');mark.className='og-news-fallback-mark';const icon=document.createElement('i');icon.className='fas fa-newspaper';icon.setAttribute('aria-hidden','true');mark.appendChild(icon);const label=document.createElement('span');label.className='og-news-fallback-label';label.textContent='GOOGLE NEWS';thumb.append(mark,label);};
  const image=safeUrl(item.thumbnail||(item.enclosure&&item.enclosure.link));
- if(image){const img=document.createElement('img');img.src=image;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{if(isGoogleNews){showFallback();thumb.appendChild(badge)}else{img.remove();const icon=document.createElement('i');icon.className=feed.badge==='SPORTS'?'fas fa-trophy':'fas fa-newspaper';icon.setAttribute('aria-hidden','true');thumb.prepend(icon)}};thumb.appendChild(img)}
- else if(isGoogleNews){showFallback()}
- else{const icon=document.createElement('i');icon.className=feed.badge==='SPORTS'?'fas fa-trophy':'fas fa-newspaper';icon.setAttribute('aria-hidden','true');thumb.appendChild(icon)}
- const badge=document.createElement('span');badge.className='og-news-badge';badge.textContent=feed.badge;thumb.appendChild(badge);
- const info=document.createElement('div');info.className='og-news-info';const title=document.createElement('div');title.className='og-news-title';title.textContent=item.title||'Read story';info.appendChild(title);
- const meta=document.createElement('div');meta.className='og-news-meta';const publisher=document.createElement('span');publisher.textContent=item.author||feed.name;meta.appendChild(publisher);
- const date=document.createElement('span');const dt=item.pubDate?new Date(item.pubDate):null;date.textContent=dt&&!isNaN(dt.getTime())?dt.toLocaleDateString('en-ZA',{day:'numeric',month:'short'}):'Latest';meta.appendChild(date);info.appendChild(meta);
- a.append(thumb,info);el.appendChild(a);
+ if(image){
+  const thumb=document.createElement('div');thumb.className='og-news-thumb';
+  const img=document.createElement('img');img.src=image;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.decoding='async';
+  img.onerror=()=>{thumb.remove();};
+  thumb.appendChild(img);
+  const badge=document.createElement('span');badge.className='og-news-badge';badge.textContent=feed.badge;thumb.appendChild(badge);
+  a.appendChild(thumb);
+ }
+ const info=document.createElement('div');info.className='og-news-info';
+ const title=document.createElement('div');title.className='og-news-title';title.textContent=item.title||'Read story';info.appendChild(title);
+ const meta=document.createElement('div');meta.className='og-news-meta';
+ const publisher=document.createElement('span');publisher.textContent=item.author||feed.name;meta.appendChild(publisher);
+ const date=document.createElement('span');const dt=item.pubDate?new Date(item.pubDate):null;date.textContent=dt&&!isNaN(dt.getTime())?dt.toLocaleDateString('en-ZA',{day:'numeric',month:'short'}):'Latest';meta.appendChild(date);
+ info.appendChild(meta);a.appendChild(info);el.appendChild(a);
  }if(!el.childElementCount)status('No stories are available from this feed right now.')}
 window.fetchSelectedNews=async function(force=false){const feed=feeds[key];if(!feed)return;const current=++requestId;
  const saved=cache.get(key);if(!force&&saved&&Date.now()-saved.time<300000){render(saved.items,feed);return}
@@ -8135,19 +8000,19 @@ body:is([data-theme="dark"],.dark){background:#0b0e0d!important;color:#f2f6f3}
  background:#151a17!important;background-image:none!important;border:1px solid #35433a!important;
  box-shadow:0 8px 28px rgba(0,0,0,.35)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
 }
-:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.dropdown-panel,.bottom-nav,.og-edu-menu,.og-nav-menu){
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.dropdown-panel,.og-edu-menu,.og-nav-menu){
  background:#151a17!important;background-image:none!important;border-color:#35433a!important;
  color:#f2f6f3!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
  box-shadow:0 12px 28px rgba(0,0,0,.36)!important;
 }
-:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.brand-word,.icon-btn,.og-edu-trigger,.dropdown-panel a,.dropdown-panel button,.bottom-nav a,.bottom-nav button){color:#edf4ef!important}
-:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.icon-btn,.og-edu-trigger,.dropdown-panel a,.dropdown-panel button,.bottom-nav a,.bottom-nav button):hover{background:#26392f!important;color:#9de8c7!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.brand-word,.icon-btn,.og-edu-trigger,.dropdown-panel a,.dropdown-panel button){color:#edf4ef!important}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.icon-btn,.og-edu-trigger,.dropdown-panel a,.dropdown-panel button):hover{background:#26392f!important;color:#9de8c7!important}
 :is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.role-chip,.og-nav-explore,.auth-btn-ghost,.msg-owner-chip,.pc-filter-btn,.pc-action-back,.pill-btn.book,.pc-market-btn.outline){background:#203b2e!important;color:#a5efd0!important;border-color:#3c7359!important}
 :is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.auth-btn-solid,.btn-jade,.pc-market-btn:not(.outline),.pc-action-submit){background:#23765a!important;color:#fff!important;border-color:#23765a!important}
 :is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.btn-light,.btn-outline-light,.btn-white,.pc-preview-head button,[data-pc-edit],[data-pc-preview-existing],.pc-sheet-chips button,.pc-sheet-chips a){background:#202922!important;color:#edf4ef!important;border-color:#425147!important}
 :is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.dropdown-divider,.maint-topbar){border-color:#35433a!important;background-color:#151a17!important}
-:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.dropdown-panel i,.bottom-nav i){color:#9dd8b9}
-:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.header-inner,.dropdown-panel,.bottom-nav) :is(a,button):focus-visible{outline:2px solid #74d9ae;outline-offset:2px}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.dropdown-panel i){color:#9dd8b9}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(.header-inner,.dropdown-panel) :is(a,button):focus-visible{outline:2px solid #74d9ae;outline-offset:2px}
 /* Preserve visibility and click/pointer-event rules, mobile breakpoints, and brand gradients. */
 </style>
 
@@ -8214,81 +8079,7 @@ body:is([data-theme="dark"],.dark){background:#0b0e0d!important;color:#f2f6f3}
 @media (prefers-reduced-motion:reduce){#oppoglobeNewsHub :is(.og-news-action,.btn-news-tab),:is(.x-close,.pc-icon-btn){transition:none!important;}}
 </style>
 
-<style id="og-home-dark-utility-icons-v7">
-/* Homepage-only: protect the mobile Fix it and Car Wash icons from generic
-   dark-navigation button styles. Keep icon geometry constant on press. */
-:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #mobileBottomNav .bn-tab {
-  background:transparent!important; background-image:none!important;
-  border:0!important; box-shadow:none!important; filter:none!important;
-  transform:none!important; min-width:0;
-}
-:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #mobileBottomNav .bn-tab:is(:hover,:active,:focus-visible) {
-  background:transparent!important; box-shadow:none!important; transform:none!important;
-}
-:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #mobileBottomNav .bn-tab .bn-icon {
-  box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center;
-  flex:0 0 34px; width:34px; height:34px; min-width:34px; min-height:34px;
-  padding:0; border:0; border-radius:12px; line-height:1;
-  box-shadow:none; filter:none; transform:none!important;
-}
-:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #mobileBottomNav .bn-tab .bn-icon i {
-  display:inline-block; flex:none; width:auto; height:auto; line-height:1;
-  font-size:18px; font-style:normal; color:inherit;
-  transform:none!important; filter:none!important; text-shadow:none!important;
-}
-:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #mobileBottomNav .bn-tab.bn-hero .bn-icon {
-  border-radius:50%!important; background:#23765a!important; color:#fff!important;
-  box-shadow:0 2px 7px rgba(0,0,0,.22)!important;
-}
-:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #mobileBottomNav .bn-tab.bn-hero:is(:hover,:focus-visible,:active) .bn-icon {
-  background:#2b8d6b!important; color:#fff!important; transform:none!important;
-}
-:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #mobileBottomNav .bn-tab.bn-hero.active .bn-icon {
-  background:#23765a!important; color:#fff!important;
-}
-:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #mobileBottomNav .bn-tab .bn-label {
-  background:transparent!important; border:0!important; box-shadow:none!important;
-  color:#e9f4ec!important; text-shadow:none!important;
-}
-:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #mobileBottomNav .bn-tab.active .bn-label {color:#a5efd0!important;}
-:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #carWashQuickWidget {
-  backdrop-filter:none!important; -webkit-backdrop-filter:none!important;
-  filter:none!important; overflow:visible; transform:none!important;
-}
-:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #carWashQuickWidget .og-wash-avatar {
-  box-sizing:border-box; display:block; width:43px; height:43px;
-  min-width:43px; min-height:43px; max-width:43px; max-height:43px;
-  flex:0 0 43px; object-fit:cover; object-position:center;
-  border-radius:13px; filter:none!important; transform:none!important;
-}
-:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #carWashQuickWidget .carwash-widget-arrow {
-  box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center;
-  flex-shrink:0; filter:none!important; transform:none!important;
-}
-:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #carWashQuickWidget .carwash-widget-arrow i {
-  display:inline-block; line-height:1; color:inherit!important;
-  transform:none!important; filter:none!important; text-shadow:none!important;
-}
-:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .rail-story-link .rail-story-icon {
-  box-sizing:border-box; display:inline-grid; place-items:center;
-  flex:0 0 38px; width:38px; height:38px;
-  background:#203b2e!important; color:#9de8c7!important;
-  filter:none!important; transform:none!important;
-}
-:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .rail-story-link .rail-story-icon i {
-  color:inherit!important; line-height:1; transform:none!important; filter:none!important;
-}
-@media(max-width:640px){
- :is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) #carWashQuickWidget .og-wash-avatar {
-  width:38px; height:38px; min-width:38px; min-height:38px; max-width:38px; max-height:38px; flex-basis:38px;
- }
-}
-@media(max-width:999px){
- :is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .rail-body .rail-story-link .rail-story-icon {
-  width:33px; height:33px; flex-basis:33px;
- }
-}
-</style>
+
 <style id="og-dark-clarity-v8">
 /* OppoGlobe v8: scoped dark-mode clarity for header and property controls. */
 :is(html[data-theme="dark"],html.dark) .header-inner,
@@ -8540,77 +8331,65 @@ body:is([data-theme="dark"],.dark) .header-inner .nav-icons .role-chip{
 </style>
 
 
-<script id="og-policy-bottom-dock-v15">
-/* Identify the cookie/privacy notice rendered by oppo_seo/consent.html and dock it
-   below the first-visit welcome tour without changing its consent actions. */
+<script id="og-policy-simple-ok-v16">
+/* Simplify the consent notice without changing the consent system's stored choices
+   or event handlers. The single OK action uses the existing essential-only action. */
 (function(){
   'use strict';
   var NAME_RE=/(cookie|consent|privacy|policy)/i;
   var TEXT_RE=/(cookie|cookies|privacy|personal data|consent|policy)/i;
-  var ACTION_RE=/(accept|reject|necessary|preferences|settings|allow|save|continue|manage)/i;
   function visible(el){
     if(!el||!el.getBoundingClientRect)return false;
     var r=el.getBoundingClientRect(),cs=getComputedStyle(el);
     return r.width>0&&r.height>0&&cs.display!=='none'&&cs.visibility!=='hidden';
   }
-  function area(el){var r=el.getBoundingClientRect();return r.width*r.height;}
-  function words(el){return String(el.innerText||el.textContent||'').slice(0,5000);}
-  function hasActions(el){return !!el.querySelector('button,input[type="button"],input[type="submit"],[role="button"],a.btn,a.button');}
-
-  function locate(){
-    var selector='[id],[class],[role="dialog"],[aria-modal="true"],[data-cookie-consent]';
-    var found=Array.from(document.querySelectorAll(selector)).filter(function(el){
+  function text(el){return String(el.innerText||el.textContent||'').trim();}
+  function findCard(){
+    var nodes=Array.from(document.querySelectorAll('[id],[class],[role="dialog"],[aria-modal="true"],[data-cookie-consent]'));
+    var matches=nodes.filter(function(el){
       if(el===document.body||el===document.documentElement||!visible(el))return false;
-      var name=(String(el.id||'')+' '+(typeof el.className==='string'?el.className:'')).slice(0,500);
-      if(!NAME_RE.test(name))return false;
-      var txt=words(el);
-      return TEXT_RE.test(txt)&&ACTION_RE.test(txt)&&hasActions(el)&&area(el)>3500;
+      var name=String(el.id||'')+' '+(typeof el.className==='string'?el.className:'');
+      return NAME_RE.test(name)&&TEXT_RE.test(text(el))&&el.querySelector('button,[role="button"],input[type="button"],input[type="submit"]');
     });
-    if(!found.length)return null;
-    /* Prefer the smallest named container that still contains the copy and actions. */
-    found.sort(function(a,b){return area(a)-area(b);});
-    var card=found[0];
-    var inner=card.querySelector('[role="document"],.consent-card,.cookie-card,.policy-card,.modal-content,[class*="dialog"],[class*="card"]');
-    if(inner&&visible(inner)&&hasActions(inner)&&area(inner)<area(card)*.92)card=inner;
-    return card;
+    matches.sort(function(a,b){
+      return a.getBoundingClientRect().width*a.getBoundingClientRect().height-
+             b.getBoundingClientRect().width*b.getBoundingClientRect().height;
+    });
+    return matches[0]||null;
   }
-
-  function dock(){
-    var card=locate();
-    if(!card||card.classList.contains('og-policy-dock-card'))return;
-    card.classList.add('og-policy-dock-card');
-    var ancestor=card.parentElement,overlay=null,vw=window.innerWidth,vh=window.innerHeight;
-    while(ancestor&&ancestor!==document.body&&ancestor!==document.documentElement){
-      var r=ancestor.getBoundingClientRect(),cs=getComputedStyle(ancestor);
-      var coversViewport=r.width>=vw*.82&&r.height>=vh*.68;
-      var fixedLayer=cs.position==='fixed'||cs.position==='absolute';
-      if(coversViewport&&fixedLayer){overlay=ancestor;break;}
-      ancestor=ancestor.parentElement;
+  function simplify(){
+    var card=findCard();
+    if(!card)return;
+    if(!card.querySelector('.og-consent-privacy-link')){
+      var link=document.createElement('a');
+      link.className='og-consent-privacy-link';
+      link.href='/privacy/';
+      link.textContent='View our Privacy Policy';
+      link.style.cssText='display:inline-block;margin:8px 0 2px;color:inherit;text-decoration:underline;font-weight:600;';
+      card.appendChild(link);
     }
-    if(overlay){
-      overlay.classList.add('og-policy-dock-overlay');
-      overlay.style.setProperty('pointer-events','none','important');
-      overlay.style.setProperty('height','auto','important');
-      overlay.style.setProperty('top','auto','important');
-      overlay.style.setProperty('bottom','max(12px, env(safe-area-inset-bottom))','important');
-      card.style.setProperty('pointer-events','auto','important');
-    }else{
-      card.style.setProperty('position','fixed','important');
-      card.style.setProperty('left','50%','important');
-      card.style.setProperty('right','auto','important');
-      card.style.setProperty('bottom','max(12px, env(safe-area-inset-bottom))','important');
-      card.style.setProperty('top','auto','important');
-      card.style.setProperty('transform','translateX(-50%)','important');
+    if(card.dataset.ogConsentSimple==='true')return;
+    var controls=Array.from(card.querySelectorAll('button,[role="button"],input[type="button"],input[type="submit"]'));
+    var essential=controls.find(function(el){return /essential|necessary|only required/i.test((el.innerText||el.value||el.getAttribute('aria-label')||''));});
+    var allowAll=controls.find(function(el){return /allow all|accept all|all cookies|everything/i.test((el.innerText||el.value||el.getAttribute('aria-label')||''));});
+    if(essential){
+      if(essential.tagName==='INPUT')essential.value='OK';
+      else essential.textContent='OK';
+      if(allowAll&&allowAll!==essential){
+        allowAll.hidden=true;
+        allowAll.setAttribute('aria-hidden','true');
+        allowAll.style.setProperty('display','none','important');
+      }
+    }else if(controls.length===1){
+      if(controls[0].tagName==='INPUT')controls[0].value='OK';
+      else controls[0].textContent='OK';
     }
-    card.setAttribute('data-og-policy-docked','true');
+    card.dataset.ogConsentSimple='true';
   }
-
-  function run(){dock();}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});else run();
-  /* Some consent implementations reveal or re-render the card after initialization. */
-  var observer=new MutationObserver(function(){dock();});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',simplify,{once:true});
+  else simplify();
+  var observer=new MutationObserver(simplify);
   observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden','aria-hidden']});
-  window.addEventListener('resize',function(){var card=document.querySelector('[data-og-policy-docked="true"]');if(card){card.style.maxWidth='540px';}});
 })();
 </script>
 
@@ -9509,6 +9288,118 @@ body:is([data-theme="dark"],.dark) .header-inner .nav-icons .role-chip{
   .og-product-discovery .og-product-grid .ad-footer .btn-ad{transition:none}
 }
 </style>
+
+
+
+<style id="og-professional-topbar-v1">
+/* Cars.co.za-inspired information hierarchy: compact brand, clear primary
+   navigation, and account actions. Original OppoGlobe branding and behaviour
+   are retained; this is a bespoke implementation rather than a copied asset. */
+.header-area{box-shadow:0 3px 16px rgba(22,36,31,.045)}
+.header-inner{gap:clamp(8px,1.3vw,18px)}
+.og-primary-nav{display:flex;align-items:center;min-width:0;flex:1 1 auto}
+.og-primary-nav-links{display:flex;align-items:center;justify-content:center;gap:3px;min-width:0}
+.og-primary-link{
+  appearance:none;border:0;background:transparent;color:var(--ink-soft);
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:40px;padding:0 clamp(8px,1vw,14px);border-radius:11px;
+  font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer;
+  transition:background .16s ease,color .16s ease,transform .16s ease;
+}
+.og-primary-link i{font-size:12px;color:var(--jade);opacity:.9}
+.og-primary-link:hover{background:var(--jade-wash);color:var(--jade-deep)}
+.og-primary-link.active{background:var(--jade-wash);color:var(--jade-deep)}
+.og-primary-link.active i{color:var(--jade-deep)}
+.og-primary-link.og-primary-fix{background:var(--jade);color:#fff;margin-left:4px;padding-inline:13px}
+.og-primary-link.og-primary-fix i{color:#fff}
+.og-primary-link.og-primary-fix:hover{background:var(--jade-deep);color:#fff}
+.og-primary-nav-toggle{display:none}
+@media(min-width:901px){
+  .og-primary-nav-links{flex-wrap:nowrap}
+}
+@media(max-width:1100px) and (min-width:901px){
+  .og-primary-link{gap:5px;padding-inline:8px;font-size:11.5px}
+  .og-primary-link i{font-size:11px}
+  .brand-word{font-size:17px}
+}
+@media(max-width:900px){
+  .og-primary-nav{position:relative;flex:0 0 auto;order:3}
+  .og-primary-nav-toggle{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:40px;padding:0 13px;border:1px solid var(--line);
+    border-radius:12px;background:var(--surface);color:var(--ink);
+    font-size:12px;font-weight:750;cursor:pointer;white-space:nowrap;
+    box-shadow:var(--shadow-sm)
+  }
+  .og-primary-nav-toggle>i:first-child{color:var(--jade)}
+  .og-primary-nav-toggle .og-nav-chevron{font-size:9px;color:var(--ink-faint);transition:transform .18s ease}
+  .og-primary-nav.is-open .og-primary-nav-toggle .og-nav-chevron{transform:rotate(180deg)}
+  .og-primary-nav-links{
+    display:none;position:fixed;top:calc(var(--header-h) - 1px);
+    left:10px;right:10px;z-index:3200;
+    padding:10px;gap:5px;grid-template-columns:repeat(2,minmax(0,1fr));
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 18px 42px rgba(22,36,31,.18);
+  }
+  .og-primary-nav.is-open .og-primary-nav-links{display:grid}
+  .og-primary-link{justify-content:flex-start;min-height:46px;padding:0 12px;font-size:13px;border-radius:10px}
+  .og-primary-link.og-primary-fix{margin:0}
+  .header-inner{gap:7px}
+  .nav-icons{margin-left:auto}
+}
+@media(max-width:620px){
+  .og-primary-nav-toggle{min-height:37px;padding:0 10px;gap:6px;font-size:11.5px}
+  .og-primary-nav-links{left:8px;right:8px;padding:9px}
+  .og-primary-link{min-height:44px;font-size:12px}
+}
+@media(max-width:420px){
+  .og-primary-nav-toggle{padding:0 9px}
+  .og-primary-nav-toggle .og-nav-chevron{display:none}
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .og-primary-nav-toggle{
+  background:#1b241e!important;color:#edf4ef!important;border-color:#405347!important;
+  box-shadow:none!important
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .og-primary-nav-links{
+  background:#17211b!important;border-color:#405347!important;
+  box-shadow:0 18px 42px rgba(0,0,0,.38)!important
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .og-primary-link{
+  color:#dce9df!important
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .og-primary-link:is(:hover,.active){
+  background:#294032!important;color:#a5efd0!important
+}
+:is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) .og-primary-link.og-primary-fix{
+  background:#23765a!important;color:#fff!important
+}
+@media(prefers-reduced-motion:reduce){
+  .og-primary-link,.og-primary-nav-toggle .og-nav-chevron{transition:none!important}
+}
+</style>
+<script id="og-professional-topbar-v1-js">
+window.ogTogglePrimaryNav=function(){
+  const nav=document.getElementById('ogPrimaryNav');
+  const toggle=document.getElementById('ogPrimaryNavToggle');
+  if(!nav||!toggle)return;
+  const open=nav.classList.toggle('is-open');
+  toggle.setAttribute('aria-expanded',open?'true':'false');
+};
+window.ogClosePrimaryNav=function(){
+  const nav=document.getElementById('ogPrimaryNav');
+  const toggle=document.getElementById('ogPrimaryNavToggle');
+  if(!nav||!toggle)return;
+  nav.classList.remove('is-open');
+  toggle.setAttribute('aria-expanded','false');
+};
+document.addEventListener('click',function(event){
+  const nav=document.getElementById('ogPrimaryNav');
+  if(nav&&!nav.contains(event.target))window.ogClosePrimaryNav();
+});
+document.addEventListener('keydown',function(event){
+  if(event.key==='Escape')window.ogClosePrimaryNav();
+});
+</script>
 
 </body>
 </html>
