@@ -4639,6 +4639,9 @@ button:active{filter:brightness(.95);}
       <button class="share-option" onclick="shareVia('facebook')"><span class="ic" style="background:#1877F2;"><i class="fab fa-facebook-f"></i></span> Facebook</button>
       <button class="share-option" onclick="shareVia('twitter')"><span class="ic" style="background:#111;"><i class="fab fa-twitter"></i></span> Twitter / X</button>
       <button class="share-option" onclick="shareVia('linkedin')"><span class="ic" style="background:#0A66C2;"><i class="fab fa-linkedin-in"></i></span> LinkedIn</button>
+      <button class="share-option" onclick="shareVia('telegram')"><span class="ic" style="background:#229ED9;"><i class="fab fa-telegram-plane"></i></span> Telegram</button>
+      <button class="share-option" onclick="shareVia('email')"><span class="ic" style="background:#6b7280;"><i class="fas fa-envelope"></i></span> Email</button>
+      <button class="share-option" onclick="shareVia('native')"><span class="ic" style="background:#7a5aa3;"><i class="fas fa-ellipsis"></i></span> More apps (Instagram, TikTok…)</button>
       <button class="share-option" onclick="shareVia('copy')" style="margin-bottom:0;"><span class="ic" style="background:var(--ink-faint);"><i class="fas fa-link"></i></span> Copy link</button>
     </div>
   </div>
@@ -5031,6 +5034,8 @@ function showToast(message, type='success'){
   stack.appendChild(el);
   setTimeout(()=>el.remove(), 4500);
 }
+/* Safe for a '...' JavaScript string inside an onclick="..." attribute. */
+function jsAttr(v){ return escapeHtml(String(v ?? '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/[\r\n]+/g,' ')).replace(/"/g,'&quot;'); }
 function togglePassword(inputId, btn){
   const input = document.getElementById(inputId);
   const icon = btn.querySelector('i');
@@ -5641,7 +5646,17 @@ function loadPropertiesFallback(container){
     else { container.innerHTML = `<div class="empty-state"><i class="fas fa-house"></i><h4>No properties yet</h4><p>Check back soon.</p></div>`; renderHorizontalCards(); }
   }).catch(()=>{ container.innerHTML = `<div class="empty-state"><i class="fas fa-triangle-exclamation"></i><h4>Couldn't load properties</h4></div>`; renderHorizontalCards(); });
 }
+/* Owners: hide every Bookings link. Remembered per user so it doesn't flash on the next visit. */
+const OG_OWNER_KEY = 'og-owns-property:' + currentUserId;
+function ogSetOwnerUI(owns){
+  document.body.classList.toggle('og-owns-property', owns);
+  if (window.ogUpdateRightRail) window.ogUpdateRightRail();
+}
+try { if (isLoggedIn && localStorage.getItem(OG_OWNER_KEY)==='1') document.body.classList.add('og-owns-property'); } catch(e){}
 function updateUIAfterLoad(properties){
+  const owns = isLoggedIn && properties.some(p => resolveOwner(p).isOwner);
+  try { localStorage.setItem(OG_OWNER_KEY, owns ? '1' : '0'); } catch(e){}
+  ogSetOwnerUI(owns);
   loadPropertyTypes();
   populatePropertySelect(properties);
   populateMaintenancePropertySelect(properties);
@@ -5802,7 +5817,7 @@ function createPropertyCardHTML(p){
   const priceDisplay = `${p.price_currency||'ZAR'} ${Number(price).toLocaleString()}`;
   const rating = p.average_rating || 0, ratingCount = p.rating_count || 0;
   const userLiked = p.user_interaction === 'like', userDisliked = p.user_interaction === 'dislike', userRating = p.user_rating || 0;
-  const id = p.id, title = escapeHtml(p.title||'Property').replace(/'/g,"\\'");
+  const id = p.id, title = jsAttr(p.title||'Property');
   return `<article class="card prop-card" id="property-${id}" data-property-id="${id}" role="link" tabindex="0" aria-label="View property: ${escapeHtml(p.title||'Property')}" onclick="handlePropertyCardSurfaceClick(event,'${id}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();viewProperty('${id}');}">
     <div class="prop-img-wrap" onclick="viewProperty('${id}')">
       <img src="${p.main_image_url || ''}" alt="${escapeHtml(p.title||'Property')}" loading="lazy" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22300%22%3E%3Crect fill=%22%23e7f1ec%22 width=%22300%22 height=%22300%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%231f6f5c%22 font-size=%2218%22 font-family=%22sans-serif%22%3ENo image%3C/text%3E%3C/svg%3E'">
@@ -5838,12 +5853,11 @@ function createPropertyCardHTML(p){
         ${badgeLabel?`<span class="owner-tag ${ownerBadge}">${badgeLabel}</span>`:''}
         <span class="otime">${p.created_at ? new Date(p.created_at).toLocaleDateString() : ''}</span>
       </div>
-      <div class="prop-actions">
-        <button class="pill-btn view" onclick="viewProperty('${id}')">View</button>
+      <div class="prop-actions${isOwner ? ' is-owner' : ''}">
+        ${isOwner ? '' : `<button class="pill-btn view" onclick="viewProperty('${id}')">View</button>`}
         ${propertyPrimaryActionHTML(p)}
         ${isOwner ? propertyStatusControlHTML(p) : ''}
         ${isOwner && isBookingListing(p) ? `<button type="button" class="pill-btn ${p.is_bookable===false?'view':'discuss'} booking-availability-toggle" onclick="setPropertyBookingAvailability('${id}',${p.is_bookable===false?'true':'false'},this)">${p.is_bookable===false?'Enable bookings':'Pause bookings'}</button>` : ''}
-        ${isOwner && isBookingListing(p) ? `<a class="pill-btn view property-bookings-link" href="/properties/bookings/" title="Open booking management for your listings">Bookings</a>` : ''}
         <button class="pill-btn discuss" onclick="discussProperty('${id}','${title}')">Discuss</button>
       </div>
     </div>
@@ -5854,21 +5868,34 @@ function createPropertyCardHTML(p){
    horizontally-scrolling rows) and adds a direct way to share to another OppoGlobe user ---- */
 let currentShare = null;
 function openShareSheet(type, id, title){
-  currentShare = { type, id, title };
+  const paths = { property:'properties', post:'post', job:'jobs', maintenance:'maintenance' };
+  const path = paths[type] || `education/${type}`;
+  currentShare = { type, id, title, url:`${window.location.origin}/${path}/${encodeURIComponent(id)}/` };
   const nameEl = document.getElementById('shareTargetName');
   if (nameEl) nameEl.textContent = title;
   document.getElementById('shareModal').classList.add('show');
 }
+document.addEventListener('click', function(e){
+  const b = e.target.closest('.og-share-btn');
+  if (b) openShareSheet(b.dataset.shareType, b.dataset.shareId, b.dataset.shareTitle);
+});
 function closeShareSheet(){ document.getElementById('shareModal').classList.remove('show'); }
 function shareVia(platform){
   if (!currentShare) return;
-  const { type, id, title } = currentShare;
-  const url = `${window.location.origin}/${type}/${id}/`;
+  const { title, url } = currentShare;
   let shareUrl = '';
   if (platform==='whatsapp') shareUrl = `https://wa.me/?text=${encodeURIComponent(title+' - '+url)}`;
   else if (platform==='facebook') shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
   else if (platform==='twitter') shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
   else if (platform==='linkedin') shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+  else if (platform==='telegram') shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`;
+  else if (platform==='email') { window.location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(title+'\n'+url)}`; closeShareSheet(); return; }
+  else if (platform==='native'){
+    if (navigator.share) navigator.share({ title, url }).catch(()=>{});
+    else showToast('Your browser has no app list here. Use Copy link.','info');
+    closeShareSheet();
+    return;
+  }
   else if (platform==='copy'){
     const text = `${title} - ${url}`;
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(()=>showToast('Link copied!','success'));
@@ -5876,7 +5903,7 @@ function shareVia(platform){
     closeShareSheet();
     return;
   }
-  if (shareUrl) window.open(shareUrl, '_blank');
+  if (shareUrl) window.open(shareUrl, '_blank', 'noopener');
   closeShareSheet();
 }
 function shareToOppoGlobeUser(){
@@ -5957,7 +5984,7 @@ function propertyPrimaryActionHTML(p){
   // Owner-managed Available / Booked status is not a global customer booking lock.
   // Customers can still submit requests; the owner reviews and confirms them.
   if(isStayBookableProperty(p)) return `<button class="pill-btn book" onclick="openPropertyBooking('${id}')">Book</button>`;
-  return `<button class="pill-btn book" onclick="discussProperty('${id}','${escapeHtml(p.title||'Property').replace(/'/g,"\\'")}')">Enquire</button>`;
+  return `<button class="pill-btn book" onclick="discussProperty('${id}','${jsAttr(p.title||'Property')}')">Enquire</button>`;
 }
 function renderPropertyPurposeMeta(p){
   const purpose=propertyPurpose(p);
@@ -6306,10 +6333,7 @@ function toggleReadMore(contentId, btn){
     container.classList.replace('collapsed','expanded'); textSpan.textContent = 'Read less'; icon.className = 'fas fa-chevron-up'; btn.dataset.expanded = 'true';
   }
 }
-function sharePost(postId){
-  const url = `${window.location.origin}/post/${postId}/`;
-  if (navigator.clipboard) navigator.clipboard.writeText(url).then(()=>showToast('Link copied!','success')).catch(()=>showToast('Copy the link from your address bar','info'));
-}
+function sharePost(postId){ openShareSheet('post', postId, 'Post on OppoGlobe'); }
 function likePost(postId, btn){
   const isLiked = btn.classList.contains('liked'); const action = isLiked?'remove':'like';
   const postCard = btn.closest('.post-card'); const likesSpan = postCard?.querySelector('.post-stats span:first-child');
@@ -6501,10 +6525,7 @@ function deleteMaintenanceComment(id){
   fetch(`/api/maintenance-comments/${id}/delete_comment/`, { method:'DELETE', headers:{'X-CSRFToken':getCSRFToken()} })
     .then(r=>r.json()).then(data=>{ if (data.success) showToast('Deleted','success'); }).catch(()=>{});
 }
-function shareMaintenanceRequest(id){
-  const url = `${window.location.origin}/maintenance/${id}/`;
-  if (navigator.clipboard) navigator.clipboard.writeText(url).then(()=>showToast('Link copied!','success'));
-}
+function shareMaintenanceRequest(id){ openShareSheet('maintenance', id, 'Maintenance request'); }
 function shareMaintenanceToFeed(id){
   const req = allMaintenanceRequests.find(r=>r.id==id); if (!req) return showToast('Share your update','info');
   const content = `Maintenance update — ${req.title||'Request #'+req.id}\n${(req.description||'').substring(0,160)}\nStatus: ${(req.status||'pending').replace('_',' ').toUpperCase()}`;
@@ -6535,7 +6556,7 @@ function renderJobs(jobs){
     <div class="job-head"><div class="job-logo"><i class="fas fa-building"></i></div><div><div class="job-title">${escapeHtml(j.title||'Untitled')}</div><div class="job-company">${escapeHtml(j.company_name||'Unknown')}</div></div></div>
     <div class="job-meta"><span class="job-meta-item"><i class="fas fa-location-dot"></i>${escapeHtml(j.location||'N/A')}</span><span class="job-meta-item"><i class="far fa-clock"></i>${escapeHtml(j.employment_type||'Full-time')}</span><span class="job-meta-item"><i class="fas fa-money-bill-wave"></i>${escapeHtml(j.salary||'Competitive')}</span></div>
     <p class="job-desc">${escapeHtml((j.position_summary||'No description').substring(0,140))}…</p>
-    <div class="job-foot"><button class="jb view" onclick="viewJob('${j.id}')">View</button><button class="jb message" onclick="messageJobPoster('${j.id}')"><i class="fas fa-comment-dots"></i> Message</button><button class="jb apply" onclick="applyForJob('${j.id}', this)">Apply</button></div>
+    <div class="job-foot"><button class="jb view" onclick="viewJob('${j.id}')">View</button><button class="jb message" onclick="messageJobPoster('${j.id}')"><i class="fas fa-comment-dots"></i> Message</button><button class="jb apply" onclick="applyForJob('${j.id}', this)">Apply</button><button type="button" class="og-share-btn" data-share-type="job" data-share-id="${escapeHtml(String(j.id))}" data-share-title="${escapeHtml(j.title||'Job').replace(/"/g,'&quot;')}"><i class="fas fa-share-nodes"></i> Share</button></div>
   </div>`).join('');
 }
 function renderTrendingJobs(jobs){
@@ -6778,7 +6799,7 @@ function renderEduMiniScroll(items){
     const supplied = item.image_url || item.image || item.featured_image_url || item.featured_image;
     const valid = supplied && /^(https?:\/\/|\/)/i.test(String(supplied));
     const photo = valid ? String(supplied) : bursaryPhoto;
-    return `<div class="mini-card edu-mini" onclick="switchTab('education')">
+    return `<div class="mini-card edu-mini" data-type="${escapeHtml(item.type||'')}" onclick="switchTab('education')">
       <div class="mini-thumb">
         <img src="${escapeHtml(photo)}" alt="${escapeHtml(item.title||'Education opportunity')}" loading="lazy" onerror="if(this.dataset.retried){this.onerror=null;return;}this.dataset.retried='1';this.src='${backupPhoto}'">
       </div>
@@ -6817,7 +6838,7 @@ function renderEducationItems(items, container){
       <h3><a href="${detail}">${escapeHtml(item.title||type.label)}</a></h3>
       ${details?`<p class="og-edu-description">${escapeHtml(details)}</p>`:''}
       <div class="og-edu-facts">${item.amount?`<span>${escapeHtml(item.amount)}</span>`:''}${item.year?`<span>${escapeHtml(String(item.year))}</span>`:''}${item.closing_date?`<span>Closes ${escapeHtml(String(item.closing_date).slice(0,10))}</span>`:''}</div>
-      <div class="og-edu-footer"><span>${type.label}</span><a href="${detail}">${item.type==='paper'?'View paper':'View details'} <i class="fas fa-arrow-right"></i></a></div>
+      <div class="og-edu-footer"><button type="button" class="og-share-btn" data-share-type="${escapeHtml(item.type)}" data-share-id="${escapeHtml(String(item.id))}" data-share-title="${escapeHtml(item.title||type.label).replace(/"/g,'&quot;')}"><i class="fas fa-share-nodes"></i> Share</button><a href="${detail}">${item.type==='paper'?'View paper':'View details'} <i class="fas fa-arrow-right"></i></a></div>
     </article>`;
   }).join('')}</div>`;
 }
@@ -6837,10 +6858,7 @@ function filterEducation(filter, btn){
 }
 function searchEducation(){ renderEducationItems(allEducationItems); }
 function viewEducationItem(type, id){ const routes={school:'school',university:'university',bursary:'bursary',paper:'paper',news:'news'}; const route=routes[type]; if(!route||!/^\d+$/.test(String(id))){console.error('Invalid education detail',type,id);return;} window.location.href=`/education/${route}/${encodeURIComponent(id)}/`; }
-function shareEducationItem(type, id, title){
-  const url = `${window.location.origin}/education/${type}/${id}/`;
-  if (navigator.clipboard) navigator.clipboard.writeText(`${title} - ${url}`).then(()=>showToast('Link copied!','success'));
-}
+function shareEducationItem(type, id, title){ openShareSheet(type, id, title); }
 function downloadPaper(id){ showToast('Downloading…','info'); window.location.href = `/api/education/question-papers/${id}/download/`; }
 function showEduUpload(type){
   eduUploadType = type;
@@ -7320,7 +7338,7 @@ function ogRenderDirectoryFallback(grid,data,key){
   const requirements=requirementText?'<p class="og-directory-requirements"><strong>'+requirementLabel+'</strong> '+escape(ogDirectoryWords(requirementText,34))+'</p>':'';
   const status=date?(closed?'Closing date passed · ':'Closes ')+escape(date):type==='bursary'?'Check the provider’s current deadline':'Explore institution details';
 
-  return '<article class="og-directory-card" data-record-id="'+escape(item.id)+'"><div class="og-directory-card-top"><span class="og-directory-logo" aria-hidden="true">'+logo+'</span><div><span class="og-directory-type">'+(type==='bursary'?'Bursary':'Institution')+'</span><span class="og-directory-provider">'+escape(provider)+'</span></div></div><h3><a href="'+url+'">'+escape(title)+'</a></h3>'+(description?'<p class="og-directory-description">'+escape(description)+'</p>':'')+(facts?'<div class="og-directory-facts">'+facts+'</div>':'')+requirements+'<div class="og-directory-card-foot"><span'+(closed?' class="og-directory-closed"':'')+'>'+status+'</span><a href="'+url+'">'+(type==='bursary'?'Full bursary':'View institution')+' ↗</a></div></article>';
+  return '<article class="og-directory-card" data-record-id="'+escape(item.id)+'"><div class="og-directory-card-top"><span class="og-directory-logo" aria-hidden="true">'+logo+'</span><div><span class="og-directory-type">'+(type==='bursary'?'Bursary':'Institution')+'</span><span class="og-directory-provider">'+escape(provider)+'</span></div></div><h3><a href="'+url+'">'+escape(title)+'</a></h3>'+(description?'<p class="og-directory-description">'+escape(description)+'</p>':'')+(facts?'<div class="og-directory-facts">'+facts+'</div>':'')+requirements+'<div class="og-directory-card-foot"><span'+(closed?' class="og-directory-closed"':'')+'>'+status+'</span><button type="button" class="og-share-btn" data-share-type="'+type+'" data-share-id="'+escape(item.id)+'" data-share-title="'+escape(title)+'"><i class="fas fa-share-nodes" aria-hidden="true"></i> Share</button><a href="'+url+'">'+(type==='bursary'?'Full bursary':'View institution')+' ↗</a></div></article>';
  }).join('');
  if(items.length>6&&!grid.parentElement.querySelector('.og-directory-more')){const button=document.createElement('button');button.type='button';button.className='og-directory-more';button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',grid.id);button.textContent=type==='bursary'?'Show more bursaries':'Show more institutions';button.onclick=()=>ogToggleDirectoryCards(button);grid.after(button)}
 }
@@ -8967,7 +8985,7 @@ fetch('/pricecheck/api/products/?id='+encodeURIComponent(id),{credentials:'same-
     reels:{title:'Reels',copy:'Watch short videos and discover what the community is sharing.',links:[['fa-play','Watch reels',function(){switchTab('reels')}],['fa-house','Explore properties',function(){switchTab('properties')}]]}
   };
   function safe(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  window.ogUpdateRightRail=function(){var ctx=map[window.currentTab||'properties']||map.properties;title.textContent=ctx.title;copy.textContent=ctx.copy;actions.innerHTML='';ctx.links.forEach(function(item){var b=document.createElement('button');b.type='button';b.className='og-rail-action';var i=document.createElement('i');i.className='fas '+item[0];var t=document.createElement('span');t.textContent=item[1];b.append(i,t);b.addEventListener('click',item[2]);actions.appendChild(b);});};
+  window.ogUpdateRightRail=function(){var ctx=map[window.currentTab||'properties']||map.properties;title.textContent=ctx.title;copy.textContent=ctx.copy;actions.innerHTML='';ctx.links.filter(function(item){return !(item[1]==='Manage bookings'&&document.body.classList.contains('og-owns-property'));}).forEach(function(item){var b=document.createElement('button');b.type='button';b.className='og-rail-action';var i=document.createElement('i');i.className='fas '+item[0];var t=document.createElement('span');t.textContent=item[1];b.append(i,t);b.addEventListener('click',item[2]);actions.appendChild(b);});};
   window.ogUpdateRecentRail=function(){var list=Array.isArray(window.allProperties)?window.allProperties:[];if(recentTitle)recentTitle.textContent='Recently added properties';if(!list.length){recent.innerHTML='<div class="rail-empty"><i class="fas fa-sparkles"></i><span>Recent property listings will appear here.</span></div>';return;}list=list.slice().sort(function(a,b){return new Date(b.created_at||0)-new Date(a.created_at||0)}).slice(0,3);recent.innerHTML=list.map(function(p){var titleText=p.title||'Property listing',place=[p.city,p.province||p.state].filter(Boolean).join(', ')||'Location not specified',img=p.main_image_url||p.image_url||'';return '<a class="og-rail-recent" href="/properties/'+encodeURIComponent(p.id)+'/">'+(img?'<img src="'+safe(img)+'" alt="" loading="lazy">':'<span class="og-rail-thumb" style="display:grid;place-items:center"><i class="fas fa-house"></i></span>')+'<span><strong>'+safe(titleText)+'</strong><small>'+safe(place)+'</small></span></a>';}).join('');};
   document.addEventListener('DOMContentLoaded',function(){window.ogUpdateRightRail();window.ogUpdateRecentRail();});
   setTimeout(function(){window.ogUpdateRightRail();window.ogUpdateRecentRail();},1000);
@@ -9042,6 +9060,33 @@ document.addEventListener('keydown',function(event){
   if(nav){new MutationObserver(sync).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});sync();}
 })();
 </script>
+<style id="og-owner-colours-share">
+body.og-owns-property a[href="/properties/bookings/"],
+body.og-owns-property a[href="/bookings/"],
+body.og-owns-property #managementTab .col-sm-6:has(a[href="/properties/bookings/"]){display:none!important}
+
+.prop-card .prop-actions.is-owner{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.prop-card .prop-actions.is-owner > *{width:100%;height:42px;margin:0}
+.prop-card .prop-actions.is-owner > :last-child:nth-child(odd){grid-column:1/-1}
+
+:root{--og-bursary:#c98a1b;--og-bursary-ink:#855a0c;--og-bursary-wash:#fdf3dc;--og-uni:#2e78a8;--og-uni-ink:#235d83;--og-uni-wash:#e6f1f8}
+#ogBursariesShowcase, .og-edu-item[data-type=bursary], .edu-mini[data-type=bursary]{--edu-c:var(--og-bursary);--edu-ink:var(--og-bursary-ink);--edu-wash:var(--og-bursary-wash)}
+#ogUniversitiesShowcase, .og-edu-item[data-type=university], .edu-mini[data-type=university]{--edu-c:var(--og-uni);--edu-ink:var(--og-uni-ink);--edu-wash:var(--og-uni-wash)}
+:is(#ogBursariesShowcase,#ogUniversitiesShowcase) .og-directory-card{border-top:4px solid var(--edu-c)}
+:is(#ogBursariesShowcase,#ogUniversitiesShowcase) .og-directory-logo{background:var(--edu-wash);color:var(--edu-ink)}
+:is(#ogBursariesShowcase,#ogUniversitiesShowcase) :is(.og-directory-type,.og-directory-card-foot a,h2,.og-directory-more){color:var(--edu-ink)}
+.edu-mini[data-type=bursary], .edu-mini[data-type=university]{border-top:4px solid var(--edu-c)}
+.og-directory-nav a[href="#ogBursariesShowcase"], .edu-chip[data-filter=bursary] .edu-chip-icon{color:#855a0c!important;background:#fdf3dc!important}
+.og-directory-nav a[href^="#ogUniversit"], .edu-chip[data-filter=university] .edu-chip-icon{color:#235d83!important;background:#e6f1f8!important}
+.og-edu-story-group button[onclick="ogEducationGo('bursary')"] > i:first-child{color:var(--og-bursary)!important}
+.og-edu-story-group button[onclick="ogEducationGo('university')"] > i:first-child{color:var(--og-uni)!important}
+html:is([data-theme=dark],.dark) :is(#ogBursariesShowcase,.og-edu-item[data-type=bursary]){--edu-ink:#f0c35c;--edu-wash:#3a2f16}
+html:is([data-theme=dark],.dark) :is(#ogUniversitiesShowcase,.og-edu-item[data-type=university]){--edu-ink:#8cc8ef;--edu-wash:#172f3f}
+
+.og-share-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.og-share-btn:hover,.og-share-btn:focus-visible{border-color:currentColor}
+#shareModal .modal-box{max-height:90vh;overflow-y:auto}
+</style>
 <style id="og-popup-card-fixes">
 @media(min-width:901px){#ogEducationMenu.og-edu-mega{position:fixed!important;top:calc(var(--header-h,64px) + 10px)!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;margin:0!important;overflow-y:auto}}
 :is(html[data-theme="dark"],html.dark,body[data-theme="dark"],body.dark) :is(#loginModal,#signupModal) .modal-header .btn-close{background-color:#2a3730!important;filter:none!important;opacity:1!important;background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23edf4ef'%3e%3cpath d='M.293.293a1 1 0 011.414 0L8 6.586 14.293.293a1 1 0 111.414 1.414L9.414 8l6.293 6.293a1 1 0 01-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 01-1.414-1.414L6.586 8 .293 1.707a1 1 0 010-1.414z'/%3e%3c/svg%3e")!important;background-repeat:no-repeat!important;background-position:center!important;background-size:12px!important}
