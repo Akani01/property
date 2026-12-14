@@ -308,6 +308,7 @@ INSTALLED_APPS = [
     'school_sites.apps.SchoolSitesConfig',
 
     'notifications',
+    'emailapp.apps.EmailappConfig',
 
     'ads',
 

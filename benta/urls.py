@@ -9,6 +9,7 @@ from hiring import views as hiring_views
 from django.http import FileResponse, Http404
 from django.conf import settings
 from core.views import ads_txt
+from emailapp.views import email_studio_page
 import os
 
 
@@ -68,6 +69,8 @@ urlpatterns = [
 
     path('accounts/', include('allauth.urls')),
     path('api/education/', include('education.urls')),
+    path('api/emailapp/', include('emailapp.urls')),
+    path('emailapp/', email_studio_page, name='email_studio'),
 
     # Redirect /api/notifications/*
     path('api/notifications/', lambda request: HttpResponseRedirect('/notifications/api/notifications/')),

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Email Studio | OppoGlobe{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'emailapp/email_studio.css' %}">
+{% endblock %}
+{% block content %}
+<div style="display:none">{% csrf_token %}</div>
+<div class="email-studio" id="emailStudio" data-api="/api/emailapp/">
+  <aside class="studio-sidebar">
+    <a class="studio-brand" href="/"><span class="brand-mark">O</span><span>OppoGlobe <small>EMAIL STUDIO</small></span></a>
+    <div class="sidebar-label">WORKSPACE</div>
+    <button class="nav-item active" data-tab="overview"><span>▦</span> Overview</button>
+    <button class="nav-item" data-tab="campaigns"><span>✉</span> Campaigns</button>
+    <button class="nav-item" data-tab="compose"><span>＋</span> Compose email</button>
+    <button class="nav-item" data-tab="contacts"><span>♙</span> Contacts</button>
+    <button class="nav-item" data-tab="deliveries"><span>↗</span> Delivery records</button>
+    <div class="sidebar-bottom"><span class="status-dot"></span> Connected to OppoGlobe API<br><a href="/admin/">Open Django Admin ↗</a></div>
+  </aside>
+  <main class="studio-main">
+    <header class="studio-topbar"><div><div class="eyebrow">OPPOGLOBE / EMAILAPP</div><h1 id="pageTitle">Email overview</h1></div><div class="topbar-right"><span class="admin-pill">Admin workspace</span><a href="/">Back to site ↗</a></div></header>
+    <div class="studio-alert" id="studioAlert" role="status" hidden></div>
+
+    <section class="studio-panel active" id="panel-overview">
+      <div class="welcome-row"><div><h2>Your audience, at a glance.</h2><p>Review subscriber growth and campaign delivery before your next send.</p></div><button class="primary-btn" data-go="compose">＋ Create campaign</button></div>
+      <div class="metric-grid">
+        <article class="metric-card"><span>Active contacts</span><strong id="metricActive">—</strong><small>Consented, subscribed contacts</small></article>
+        <article class="metric-card"><span>Campaigns sent</span><strong id="metricSent">—</strong><small>Completed campaigns</small></article>
+        <article class="metric-card"><span>Successful deliveries</span><strong id="metricDelivered">—</strong><small>Emails accepted by mail backend</small></article>
+        <article class="metric-card"><span>Failed deliveries</span><strong id="metricFailed">—</strong><small>Review delivery records</small></article>
+      </div>
+      <div class="overview-grid"><article class="surface-card"><div class="card-heading"><div><h3>Audience by interest</h3><p>Active contacts eligible for each topic</p></div></div><div id="categoryStats" class="category-stats"><div class="loading-line">Loading audience…</div></div></article>
+      <article class="surface-card"><div class="card-heading"><div><h3>Recent campaigns</h3><p>Your latest email activity</p></div><button class="text-btn" data-go="campaigns">View all</button></div><div id="recentCampaigns" class="table-wrap"><div class="loading-line">Loading campaigns…</div></div></article></div>
+    </section>
+
+    <section class="studio-panel" id="panel-campaigns"><div class="section-intro"><div><h2>Campaigns</h2><p>Create, review and manage your email campaigns.</p></div><button class="primary-btn" data-go="compose">＋ New campaign</button></div><div class="surface-card"><div id="campaignTable" class="table-wrap"><div class="loading-line">Loading campaigns…</div></div></div></section>
+
+    <section class="studio-panel" id="panel-compose"><div class="section-intro"><div><h2>Compose a campaign</h2><p>Choose an audience, write your message, then preview recipients before sending.</p></div></div>
+      <div class="compose-layout"><div class="surface-card compose-form">
+        <label>Campaign subject<input id="campaignSubject" maxlength="200" placeholder="e.g. New opportunities this week"></label>
+        <label>Audience<select id="campaignCategory"><option value="education">Education</option><option value="properties">Properties</option><option value="jobs">Jobs</option><option value="news">News</option><option value="general">All general subscribers</option></select></label>
+        <label>Plain-text email<textarea id="campaignBody" rows="9" placeholder="Hello {{name}},&#10;&#10;Write your update here…"></textarea><small>Personalisation token: {{name}}</small></label>
+        <details class="html-editor"><summary>Optional HTML version</summary><textarea id="campaignHtml" rows="7" placeholder="<p>Hello {{name}},</p>"></textarea><small>Only use trusted HTML. Unsubscribe link is added automatically.</small></details>
+        <div class="compose-actions"><button class="secondary-btn" id="previewBtn">Preview recipients</button><button class="primary-btn" id="saveDraftBtn">Save draft</button></div>
+      </div>
+      <aside class="surface-card preview-card"><div class="preview-icon">✉</div><h3>Recipient preview</h3><p>Check the audience size and sample contacts before creating or sending a campaign.</p><div class="recipient-count" id="previewCount">—</div><span class="muted-label">eligible recipients</span><div id="previewSamples" class="sample-list"><span class="muted-note">Select an audience and choose Preview recipients.</span></div><div class="consent-note">Only active contacts who subscribed to the selected category (or general updates) are included.</div></aside></div>
+    </section>
+
+    <section class="studio-panel" id="panel-contacts"><div class="section-intro"><div><h2>Contacts</h2><p>Manage subscriber details, interests and marketing consent.</p></div><button class="primary-btn" id="addContactBtn">＋ Add contact</button><div class="contact-filters"><select id="contactActive"><option value="true">Active contacts</option><option value="false">Unsubscribed</option><option value="">All contacts</option></select><select id="contactCategory"><option value="">All interests</option><option value="education">Education</option><option value="properties">Properties</option><option value="jobs">Jobs</option><option value="news">News</option><option value="general">General</option></select></div></div><div class="surface-card"><div id="addContactPanel" class="surface-card" hidden style="margin-bottom:16px;padding:18px"><h3>Add a subscribed contact</h3><p>Only add people who have explicitly agreed to receive OppoGlobe email.</p><label>Email<input id="newContactEmail" type="email" required></label><label>Full name<input id="newContactName" maxlength="160"></label><label>Interests<select id="newContactCategory" multiple size="5"><option value="education">Education</option><option value="properties">Properties</option><option value="jobs">Jobs</option><option value="news">News</option><option value="general">General updates</option></select></label><label><input id="newContactConsent" type="checkbox"> I confirm this person has consented to receive these emails.</label><button class="primary-btn" id="saveContactBtn">Save contact</button></div><div id="contactsTable" class="table-wrap"><div class="loading-line">Loading contacts…</div></div></div></section>
+
+    <section class="studio-panel" id="panel-deliveries"><div class="section-intro"><div><h2>Delivery records</h2><p>Per-recipient results from campaign sends.</p></div><select id="deliveryStatus"><option value="">All outcomes</option><option value="sent">Successful</option><option value="failed">Failed</option></select></div><div class="surface-card"><div id="deliveryTable" class="table-wrap"><div class="loading-line">Loading delivery records…</div></div></div></section>
+    <footer class="studio-footer">OppoGlobe Email Studio <span>•</span> Use only for contacts with valid email marketing consent.</footer>
+  </main>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'emailapp/email_studio.js' %}" defer></script>
+{% endblock %}
