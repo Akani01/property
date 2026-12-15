@@ -2,6 +2,9 @@
 {% load static %}
 {% block title %}Email Studio | OppoGlobe{% endblock %}
 {% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script>(function(){try{var p=localStorage.getItem('og_home_appearance_choice')||'light';var d=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.setAttribute('data-og-theme',d?'dark':'light');document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
 <link rel="stylesheet" href="{% static 'emailapp/email_studio.css' %}">
 {% endblock %}
 {% block content %}
@@ -39,8 +42,8 @@
       <div class="compose-layout"><div class="surface-card compose-form">
         <label>Campaign subject<input id="campaignSubject" maxlength="200" placeholder="e.g. New opportunities this week"></label>
         <label>Audience<select id="campaignCategory"><option value="education">Education</option><option value="properties">Properties</option><option value="jobs">Jobs</option><option value="news">News</option><option value="general">All general subscribers</option></select></label>
-        <label>Plain-text email<textarea id="campaignBody" rows="9" placeholder="Hello {{name}},&#10;&#10;Write your update here…"></textarea><small>Personalisation token: {{name}}</small></label>
-        <details class="html-editor"><summary>Optional HTML version</summary><textarea id="campaignHtml" rows="7" placeholder="<p>Hello {{name}},</p>"></textarea><small>Only use trusted HTML. Unsubscribe link is added automatically.</small></details>
+        <label>Plain-text email<textarea id="campaignBody" rows="9" placeholder="{% verbatim %}Hello {{name}},&#10;&#10;Write your update here…{% endverbatim %}"></textarea><small>Personalisation token: {% verbatim %}{{name}}{% endverbatim %}</small></label>
+        <details class="html-editor"><summary>Optional HTML version</summary><textarea id="campaignHtml" rows="7" placeholder="{% verbatim %}&lt;p&gt;Hello {{name}},&lt;/p&gt;{% endverbatim %}"></textarea><small>Only use trusted HTML. Unsubscribe link is added automatically.</small></details>
         <div class="compose-actions"><button class="secondary-btn" id="previewBtn">Preview recipients</button><button class="primary-btn" id="saveDraftBtn">Save draft</button></div>
       </div>
       <aside class="surface-card preview-card"><div class="preview-icon">✉</div><h3>Recipient preview</h3><p>Check the audience size and sample contacts before creating or sending a campaign.</p><div class="recipient-count" id="previewCount">—</div><span class="muted-label">eligible recipients</span><div id="previewSamples" class="sample-list"><span class="muted-note">Select an audience and choose Preview recipients.</span></div><div class="consent-note">Only active contacts who subscribed to the selected category (or general updates) are included.</div></aside></div>
