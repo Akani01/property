@@ -76,7 +76,11 @@ class EmailCampaignViewSet(viewsets.ModelViewSet):
         if claimed != 1: return Response({"status":"error","message":"This campaign has already been claimed for sending."}, status=status.HTTP_409_CONFLICT)
         campaign.refresh_from_db(); delivered = failed = 0; from_email = settings.DEFAULT_FROM_EMAIL
         for subscriber in recipients:
-            unsubscribe_url = request.build_absolute_uri(f"/api/emailapp/unsubscribe/{subscriber.unsubscribe_token}/")
+            # Never build public email links from the incoming request host:
+            # reverse proxies can expose an internal host such as 127.0.0.1.
+            # SITE_URL must be the externally reachable production domain.
+            public_site_url = settings.SITE_URL.rstrip("/")
+            unsubscribe_url = f"{public_site_url}/api/emailapp/unsubscribe/{subscriber.unsubscribe_token}/"
             name = subscriber.full_name or "there"
             text_body = campaign.body_text.replace("{{name}}", name) + f"\n\nUnsubscribe: {unsubscribe_url}"
             try:
