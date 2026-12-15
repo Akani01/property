@@ -17,7 +17,7 @@ class Customer(models.Model):
 
 
 class EmailSubscriber(models.Model):
-    CATEGORY_CHOICES = (("education", "Education"), ("properties", "Properties"), ("news", "News"), ("jobs", "Jobs"), ("general", "General updates"))
+    CATEGORY_CHOICES = (("education", "Education"), ("properties", "Properties"), ("news", "News"), ("jobs", "Jobs"), ("general", "General updates"), ("items", "PriceCheck items"))
     email = models.EmailField(unique=True)
     full_name = models.CharField(max_length=160, blank=True)
     categories = models.JSONField(default=list, blank=True)

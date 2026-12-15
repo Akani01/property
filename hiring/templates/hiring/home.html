@@ -4933,7 +4933,18 @@ button:active{filter:brightness(.95);}
     <div>
       <h6 class="footer-h">Stay in the loop</h6>
       <p class="footer-p" style="font-size:14px;">New listings, jobs and bursaries — straight to your inbox.</p>
-      <form class="nl-form" id="newsletterForm"><input type="email" placeholder="Your email" required><button type="submit">Subscribe</button></form>
+      <form class="nl-form" id="newsletterForm">
+        <input type="email" name="email" placeholder="Your email" autocomplete="email" required>
+        <div class="nl-interests" style="display:flex;flex-wrap:wrap;gap:8px;margin:9px 0;font-size:12px;">
+          <label><input type="checkbox" name="newsletterCategory" value="education" checked> Education</label>
+          <label><input type="checkbox" name="newsletterCategory" value="news" checked> News</label>
+          <label><input type="checkbox" name="newsletterCategory" value="properties" checked> Properties</label>
+          <label><input type="checkbox" name="newsletterCategory" value="jobs" checked> Jobs</label>
+          <label><input type="checkbox" name="newsletterCategory" value="items" checked> PriceCheck items</label>
+        </div>
+        <label style="display:block;font-size:12px;margin:0 0 9px;"><input type="checkbox" id="newsletterConsent" required> I agree to receive these email updates. I can unsubscribe at any time.</label>
+        <button type="submit">Subscribe</button>
+      </form>
     </div>
   </div>
   <section class="payment-trust" aria-label="Payment methods and security">
@@ -7192,13 +7203,34 @@ function toggleSignupFields(){
   document.getElementById('businessFields').style.display = isUser ? 'none' : 'block';
   if (!isUser) loadBusinessFormData();
 }
-document.getElementById('newsletterForm')?.addEventListener('submit', function(e){
+document.getElementById('newsletterForm')?.addEventListener('submit', async function(e){
   e.preventDefault();
-  const input = this.querySelector('input[type="email"]'); const email = input?.value?.trim();
+  const form = this;
+  const input = form.querySelector('input[name="email"]');
+  const email = input?.value?.trim();
+  const consent = form.querySelector('#newsletterConsent')?.checked;
+  const categories = Array.from(form.querySelectorAll('input[name="newsletterCategory"]:checked')).map(el => el.value);
+  const button = form.querySelector('button[type="submit"]');
   if (!email) return showToast('Enter a valid email','warning');
-  fetch('/api/newsletter/subscribe/', { method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()}, body:JSON.stringify({email}) })
-    .then(r=>r.json()).then(data=>{ if (data.success){ showToast('Subscribed! Check your inbox.','success'); input.value=''; } else showToast(data.error||'Something went wrong','error'); })
-    .catch(()=>showToast('Network error — please try again','error'));
+  if (!consent) return showToast('Please confirm your email subscription consent.','warning');
+  if (!categories.length) return showToast('Choose at least one email update category.','warning');
+  const originalText = button?.textContent;
+  if (button) { button.disabled = true; button.textContent = 'Subscribing…'; }
+  try {
+    const response = await fetch('/api/emailapp/subscribe/', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()},
+      body:JSON.stringify({email, categories, consent:true, source:'homepage'})
+    });
+    const data = await response.json();
+    if (!response.ok || data.status !== 'success') throw new Error(data.message || data.error || 'Subscription failed. Please try again.');
+    showToast(data.message || 'You are subscribed!','success');
+    form.reset();
+  } catch (error) {
+    showToast(error.message || 'Network error — please try again','error');
+  } finally {
+    if (button) { button.disabled = false; button.textContent = originalText || 'Subscribe'; }
+  }
 });
 
 /* ============================================================

@@ -1,3 +1,4 @@
+from emailapp.views import SubscribeView
 from django.urls import path, include
 
 from . import views
@@ -553,7 +554,7 @@ urlpatterns = [
 
     # ============================================================
 
-    path('api/newsletter/subscribe/', views.subscribe_newsletter, name='subscribe_newsletter'),
+    path('api/newsletter/subscribe/', SubscribeView.as_view(), name='subscribe_newsletter'),
 
     #password reset
 

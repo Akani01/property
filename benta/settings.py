@@ -1115,6 +1115,8 @@ EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
 
 EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
 
+SITE_URL = config('SITE_URL', default='https://oppoglobe.co.za')
+
 DEFAULT_FROM_EMAIL = config(
 
     'DEFAULT_FROM_EMAIL',
