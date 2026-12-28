@@ -3907,6 +3907,36 @@ button:active{filter:brightness(.95);}
 .og-shop-msg{grid-column:1/-1;padding:28px 16px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--ink-soft)}
 .og-shop-msg button{padding:0 16px;margin-left:8px}
 </style>
+<style id="og-home-showcase-css">
+.og-home{margin:0 0 18px;border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-md);min-width:0}
+.og-stage{position:relative;background:#1d2421}
+.og-slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;height:clamp(300px,52vw,440px)}
+.og-slides::-webkit-scrollbar{display:none}
+.og-slide{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:start;color:#fff}
+.og-slide img{width:100%;height:100%;object-fit:cover}
+.og-nophoto{display:grid;place-items:center;width:100%;height:100%;background:#d8ded9;color:#56695e;font-size:34px}
+.og-slide-info{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:3px;padding:64px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff}
+.og-slide-info strong{font-size:clamp(24px,5vw,34px);line-height:1.1}
+.og-slide-info b{font-size:16px;font-weight:600}.og-slide-info small{font-size:14px}
+.og-slide-msg{flex:0 0 100%;display:grid;place-items:center;padding:20px;text-align:center;color:#fff}
+.og-types{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.og-types button{flex:0 0 auto;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.og-types button[aria-pressed="true"]{background:#fff;color:#16241f}
+.og-thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px;scrollbar-width:thin}
+.og-thumbs:empty{display:none}
+.og-thumbs button{flex:0 0 92px;padding:0;border:2px solid transparent;border-radius:12px;overflow:hidden;background:var(--paper);color:var(--ink);cursor:pointer;font-size:13px;font-weight:700}
+.og-thumbs button.on{border-color:var(--coral)}
+.og-thumbs :is(img,.og-nophoto){width:100%;height:62px;object-fit:cover;font-size:20px}
+.og-thumbs button>span:last-child{display:block;padding:3px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.og-dock{padding:10px;border-top:1px solid var(--line);background:var(--paper)}
+.og-dock-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;min-width:0}
+.og-dock .pc-art{flex:0 0 clamp(128px,34%,210px);width:clamp(128px,34%,210px);margin:0;filter:none}
+.og-dock .pc-hero-search{flex:1;min-width:0;margin:0;padding:4px 4px 4px 12px;gap:6px;border:1px solid var(--line);box-shadow:none;background:var(--surface);color:var(--ink)}
+.og-dock .pc-search-sep,.og-dock .pc-hero-search>i{display:none}
+.og-dock :is(button,[role="button"]):focus-visible{outline:2px solid var(--coral)}
+:is(html[data-theme="dark"],html.dark) .og-dock .pc-art{background:#eef5f1;border-radius:14px}
+@media(max-width:480px){.og-dock-top{flex-direction:column-reverse}.og-dock .pc-art{flex:none;width:170px}.og-dock .pc-hero-search{flex:none;width:100%}}
+</style>
 </head>
 <body data-user-logged-in="{% if user.is_authenticated %}true{% else %}false{% endif %}" data-can-publish-education="{% if user.is_superuser or user.user_type == 'business' or user.user_type == 'admin' %}true{% else %}false{% endif %}" data-user-id="{% if user.is_authenticated %}{{ user.id }}{% else %}0{% endif %}" data-username="{% if user.is_authenticated %}{{ user.username }}{% else %}{% endif %}">
 
@@ -4130,26 +4160,19 @@ button:active{filter:brightness(.95);}
       <div class="sponsored-dots" id="sponsoredDots" aria-label="Advertisement pages"></div>
     </section>
 
-<!-- ===== PARTNER COMPANIES =====
-     Filled from `partner_companies` in the home view, or add buttons by hand inside #ogPartnerList:
-     <button type="button" class="og-partner" data-og-seller="Company name"><img src="/static/partners/company.png" alt=""><span>Company name</span></button>
-     The section stays hidden while it is empty. -->
-<section class="og-partners" id="ogPartners" aria-labelledby="ogPartnersTitle" hidden>
-  <h2 id="ogPartnersTitle">Companies we work with</h2>
-  <div class="og-partner-list" id="ogPartnerList">
-    {% for company in partner_companies %}
-    <button type="button" class="og-partner" data-og-seller="{{ company.name }}">{% if company.logo %}<img src="{{ company.logo.url }}" alt="">{% endif %}<span>{{ company.name }}</span></button>
-    {% endfor %}
+<section class="og-home" aria-label="Properties and shopping">
+  <div class="og-stage" id="ogStage">
+    <div class="og-slides" id="ogSlides"><div class="og-slide-msg">Loading properties…</div></div>
+    <div class="og-types" id="ogTypes" role="group" aria-label="Show properties">
+      <button type="button" data-og-type="" aria-pressed="true">All</button>
+      <button type="button" data-og-type="rent" aria-pressed="false">To rent</button>
+      <button type="button" data-og-type="sale" aria-pressed="false">For sale</button>
+      <button type="button" data-og-type="booking" aria-pressed="false">Book a stay</button>
+    </div>
   </div>
-</section>
-
-<section class="pc-hero" aria-labelledby="pcHeroTitle">
-  <div class="pc-hero-top">
-    <div class="pc-hero-grid">
-      <div class="pc-hero-copy">
-        <h2 id="pcHeroTitle">Shop</h2>
-      </div>
-      <!-- Decorative artwork; phone opens selling tools, trolley goes to the products. -->
+  <div class="og-thumbs" id="ogThumbs"></div>
+  <div class="og-dock">
+    <div class="og-dock-top">
       <svg class="pc-art" viewBox="0 0 240 210" role="group" aria-label="Shop and sell shortcuts" focusable="false">
         <g class="pc-art-target pc-art-phone" data-pc-merchant-open role="button" tabindex="0" aria-label="Sell and manage stock">
           <title>Sell and manage stock</title>
@@ -4175,27 +4198,23 @@ button:active{filter:brightness(.95);}
         <path d="M158 34q12-24 24 0" fill="none" stroke="#f0a43a" stroke-width="3"/>
         <rect x="184" y="52" width="40" height="48" rx="4" fill="#2c9a5b"/>
         <path d="M192 52q12-24 24 0" fill="none" stroke="#2c9a5b" stroke-width="3"/>
-        <path d="M118 84l14 12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-        <path d="M132 96h96l-12 62h-72z" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M146 110l8 40M166 106l4 46M188 106l-2 46M208 110l-8 40" stroke="rgba(255,255,255,.55)" stroke-width="2"/>
-        <circle cx="152" cy="178" r="7" fill="#fff"/><circle cx="206" cy="178" r="7" fill="#fff"/>
+        <path d="M118 84l14 12" stroke="#154f41" stroke-width="4" stroke-linecap="round"/>
+        <path d="M132 96h96l-12 62h-72z" fill="#e7f1ec" stroke="#154f41" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M146 110l8 40M166 106l4 46M188 106l-2 46M208 110l-8 40" stroke="#7fae9c" stroke-width="2"/>
+        <circle cx="152" cy="178" r="7" fill="#154f41"/><circle cx="206" cy="178" r="7" fill="#154f41"/>
         <circle cx="226" cy="132" r="15" fill="#f0a43a"/>
         <text x="226" y="138" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" font-family="Arial,sans-serif">%</text>
-        <g pointer-events="none"><rect x="141" y="185" width="90" height="21" rx="7" fill="#fff"/><text x="186" y="199" text-anchor="middle" font-size="9" font-weight="700" fill="#146c43" font-family="Arial,sans-serif">SHOP PRODUCTS</text></g>
+        <g pointer-events="none"><rect x="141" y="185" width="90" height="21" rx="7" fill="#154f41"/><text x="186" y="199" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Arial,sans-serif">SHOP PRODUCTS</text></g>
         </g>
       </svg>
-    </div>
-  </div>
-
-  <form class="pc-hero-search" id="ogShopForm" role="search" autocomplete="off">
+      <form class="pc-hero-search" id="ogShopForm" role="search" autocomplete="off">
     <label class="pc-sr" for="pcHeroInput">Search products and shops</label>
     <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
     <input id="pcHeroInput" type="search" name="q" maxlength="120" placeholder="Search products and shops" enterkeyhint="search">
     <span class="pc-search-sep" aria-hidden="true"></span>
     <button type="button" class="pc-filter-btn" id="ogFilterToggle" aria-expanded="false" aria-controls="ogShopFilters" aria-label="Filter and sort"><i class="fas fa-sliders" aria-hidden="true"></i></button>
   </form>
-
-  <div class="pc-chips-wrap">
+    </div>
     <div class="pc-chips-row">
       <div class="pc-chips" id="pcHeroChips" role="group" aria-label="Product categories">
         <button type="button" class="pc-chip active" data-og-cat="">All</button>
@@ -4217,6 +4236,20 @@ button:active{filter:brightness(.95);}
       </div>
       <button type="button" class="pc-chip-next" data-pc-scroll aria-label="Show more categories"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
     </div>
+  
+  </div>
+</section>
+
+<!-- ===== PARTNER COMPANIES =====
+     Filled from `partner_companies` in the home view, or add buttons by hand inside #ogPartnerList:
+     <button type="button" class="og-partner" data-og-seller="Company name"><img src="/static/partners/company.png" alt=""><span>Company name</span></button>
+     The section stays hidden while it is empty. -->
+<section class="og-partners" id="ogPartners" aria-labelledby="ogPartnersTitle" hidden>
+  <h2 id="ogPartnersTitle">Companies we work with</h2>
+  <div class="og-partner-list" id="ogPartnerList">
+    {% for company in partner_companies %}
+    <button type="button" class="og-partner" data-og-seller="{{ company.name }}">{% if company.logo %}<img src="{{ company.logo.url }}" alt="">{% endif %}<span>{{ company.name }}</span></button>
+    {% endfor %}
   </div>
 </section>
 
@@ -5748,8 +5781,8 @@ function loadProperties(){
 function loadPropertiesFallback(container){
   fetch('/api/properties/').then(r=>r.json()).then(data=>{
     if (data.success && data.properties){ allProperties = data.properties; window.allProperties = allProperties; if(window.ogUpdateRecentRail)window.ogUpdateRecentRail(); renderPropertiesByLocation(allProperties, container); updateUIAfterLoad(allProperties); }
-    else { container.innerHTML = `<div class="empty-state"><i class="fas fa-house"></i><h4>No properties yet</h4><p>Check back soon.</p></div>`; renderHorizontalCards(); }
-  }).catch(()=>{ container.innerHTML = `<div class="empty-state"><i class="fas fa-triangle-exclamation"></i><h4>Couldn't load properties</h4></div>`; renderHorizontalCards(); });
+    else { container.innerHTML = `<div class="empty-state"><i class="fas fa-house"></i><h4>No properties yet</h4><p>Check back soon.</p></div>`; window.ogShowcase&&window.ogShowcase([]); renderHorizontalCards(); }
+  }).catch(()=>{ container.innerHTML = `<div class="empty-state"><i class="fas fa-triangle-exclamation"></i><h4>Couldn't load properties</h4></div>`; window.ogShowcase&&window.ogShowcase(null); renderHorizontalCards(); });
 }
 /* Owners: hide every Bookings link. Remembered per user so it doesn't flash on the next visit. */
 const OG_OWNER_KEY = 'og-owns-property:' + currentUserId;
@@ -5770,6 +5803,7 @@ function updateUIAfterLoad(properties){
   set('totalProperties', properties.length);
   set('totalPropertiesCount', properties.length);
   set('availableProperties', properties.filter(p=>p.status==='available').length);
+  window.ogShowcase&&window.ogShowcase(allProperties.length?allProperties:properties);
   renderHorizontalCards();
   loadTopCreators();
 }
@@ -9069,6 +9103,42 @@ fetch('/pricecheck/api/products/?id='+encodeURIComponent(id),{credentials:'same-
 </script>
 
 
+<script id="og-home-showcase">
+(function(){
+  var slides=document.getElementById('ogSlides'),thumbs=document.getElementById('ogThumbs'),stage=document.getElementById('ogStage');
+  if(!slides)return;
+  var all=[],type='',index=0,hold=0;
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function money(p){var v=Number(p.price||p.base_price||p.price_amount||0);return v?(p.price_currency&&p.price_currency!=='ZAR'?p.price_currency+' ':'R')+v.toLocaleString('en-ZA'):'Price on request';}
+  function photo(p,lazy){return p.main_image_url?'<img src="'+esc(p.main_image_url)+'" alt="" '+(lazy?'loading="lazy"':'')+'>':'<span class="og-nophoto"><i class="fas fa-house" aria-hidden="true"></i></span>';}
+  function mark(){[].forEach.call(thumbs.children,function(t,i){t.classList.toggle('on',i===index);});}
+  function go(i){index=i;slides.scrollTo({left:i*slides.clientWidth,behavior:'smooth'});mark();}
+  function draw(){
+    var list=all.filter(function(p){return !type||p.listing_type===type;});
+    index=0;
+    slides.innerHTML=list.map(function(p,i){return '<a class="og-slide" href="/properties/'+esc(p.id)+'/">'+photo(p,i>0)+
+      '<span class="og-slide-info"><strong>'+esc(money(p))+'</strong><b>'+esc(p.title||'Property')+'</b><small><i class="fas fa-location-dot" aria-hidden="true"></i> '+esc([p.city,p.province||p.state].filter(Boolean).join(', ')||'View location')+'</small></span></a>';}).join('')||'<div class="og-slide-msg">No properties here yet.</div>';
+    thumbs.innerHTML=list.map(function(p,i){return '<button type="button" aria-label="Show '+esc(p.title||'property')+'" data-i="'+i+'">'+photo(p,true)+'<span>'+esc(money(p))+'</span></button>';}).join('');
+    slides.scrollLeft=0;mark();
+  }
+  window.ogShowcase=function(list){
+    if(list===null){slides.innerHTML='<div class="og-slide-msg">Properties could not load. Please refresh the page.</div>';return;}
+    all=list;draw();
+  };
+  thumbs.addEventListener('click',function(e){var b=e.target.closest('[data-i]');if(b){hold=Date.now();go(Number(b.dataset.i));}});
+  document.getElementById('ogTypes').addEventListener('click',function(e){
+    var b=e.target.closest('[data-og-type]');if(!b)return;type=b.dataset.ogType;hold=Date.now();
+    this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b);});draw();
+  });
+  slides.addEventListener('scroll',function(){var i=Math.round(slides.scrollLeft/(slides.clientWidth||1));if(i!==index){index=i;mark();}},{passive:true});
+  ['pointerdown','touchstart','mousemove'].forEach(function(n){stage.addEventListener(n,function(){hold=Date.now();},{passive:true});});
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(function(){
+    var n=thumbs.children.length;
+    if(n>1&&!document.hidden&&Date.now()-hold>8000&&!stage.matches(':focus-within'))go((index+1)%n);
+  },5000);
+  if(window.allProperties&&window.allProperties.length)window.ogShowcase(window.allProperties);
+})();
+</script>
 <script id="og-home-shop">
 (function(){
   'use strict';
@@ -9076,7 +9146,7 @@ fetch('/pricecheck/api/products/?id='+encodeURIComponent(id),{credentials:'same-
   var grid=$('ogProductGrid'); if(!grid)return;
   var endpoint='{{ pc_products_url|default:"/pricecheck/api/products/"|escapejs }}';
   var state={q:'',cat:'',seller:'',sort:'',min:'',max:''};
-  var items=[],next=null,total=null,token=0,busy=false,failed=false,shown=24,timer;
+  var items=[],next=null,total=null,token=0,busy=false,failed=false,shown=6,timer;
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function sellerOf(p){return p.store_name||p.merchant_name||p.business_name||p.seller_name||'';}
   function priceOf(p){var v=p.lowest!=null?p.lowest:p.price;return v==null||v===''||isNaN(Number(v))?null:Number(v);}
@@ -9123,12 +9193,12 @@ fetch('/pricecheck/api/products/?id='+encodeURIComponent(id),{credentials:'same-
     }).catch(function(e){if(mine!==token)return;busy=false;failed=true;console.warn('Products:',e);draw();});
   }
   function reload(){
-    token++;items=[];next=null;total=null;shown=24;
+    token++;items=[];next=null;total=null;shown=6;
     var q=[];if(state.q)q.push('q='+encodeURIComponent(state.q));if(state.cat)q.push('category='+encodeURIComponent(state.cat));q.push('limit=30');
     busy=true;draw();
     fetchPage(endpoint+(endpoint.indexOf('?')>=0?'&':'?')+q.join('&'),token,1);
   }
-  function refine(){shown=24;if(needsAll()&&next&&!busy){fetchPage(next,token,1);}draw();}
+  function refine(){shown=6;if(needsAll()&&next&&!busy){fetchPage(next,token,1);}draw();}
   function addSellers(){
     var box=$('ogPartnerList');if(!box)return;
     var have={};box.querySelectorAll('[data-og-seller]').forEach(function(b){have[b.dataset.ogSeller.toLowerCase()]=1;});
