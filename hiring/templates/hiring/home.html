@@ -3902,7 +3902,7 @@ button:active{filter:brightness(.95);}
 .og-item small{font-size:13px;color:var(--ink-faint)}
 .og-item strong{font-size:18px}
 .og-item button,.og-shop-more,.og-shop-msg button{min-height:40px;border:0;border-radius:10px;background:var(--jade,#1f6f5c);color:#fff;font-weight:700;cursor:pointer}
-.og-item button{margin-top:auto}
+.og-item button{margin-top:auto}.og-item .og-add-cart{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;line-height:1.2}
 .og-shop-more{display:block;margin:14px auto 0;padding:0 22px}.og-shop-more[hidden]{display:none}
 .og-shop-msg{grid-column:1/-1;padding:28px 16px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--ink-soft)}
 .og-shop-msg button{padding:0 16px;margin-left:8px}
@@ -3964,6 +3964,10 @@ button:active{filter:brightness(.95);}
 :is(html[data-theme="dark"],html.dark) .og-item-img{background:#202922}
 </style>
 <style id="og-home-dock-light">.og-dock .pc-chips-wrap{background:transparent;margin:0;padding:0}</style>
+<style id="og-shop-toggle">
+#ogFilterToggle{min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
+@media(min-width:600px){#ogFilterToggle{display:none}}
+</style>
 </head>
 <body data-user-logged-in="{% if user.is_authenticated %}true{% else %}false{% endif %}" data-can-publish-education="{% if user.is_superuser or user.user_type == 'business' or user.user_type == 'admin' %}true{% else %}false{% endif %}" data-user-id="{% if user.is_authenticated %}{{ user.id }}{% else %}0{% endif %}" data-username="{% if user.is_authenticated %}{{ user.username }}{% else %}{% endif %}">
 
@@ -4218,7 +4222,7 @@ button:active{filter:brightness(.95);}
         </g>
         <g class="pc-art-label pc-art-label-phone" pointer-events="none"><rect x="27" y="165" width="98" height="22" rx="7" fill="#176e45"/><text x="76" y="179" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Arial,sans-serif">SELL / STOCK</text></g>
         </g>
-        <g class="pc-art-target pc-art-cart" data-og-shop role="button" tabindex="0" aria-label="Shop products">
+        <g class="pc-art-target pc-art-cart" data-pc-open data-pc-category="" role="button" tabindex="0" aria-label="Shop products">
           <title>Shop products</title>
           <rect x="130" y="17" width="110" height="181" rx="12" fill="transparent"/>
         <rect x="150" y="34" width="40" height="46" rx="4" fill="#f0a43a"/>
@@ -4231,35 +4235,35 @@ button:active{filter:brightness(.95);}
         <circle cx="152" cy="178" r="7" fill="#154f41"/><circle cx="206" cy="178" r="7" fill="#154f41"/>
         <circle cx="226" cy="132" r="15" fill="#f0a43a"/>
         <text x="226" y="138" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" font-family="Arial,sans-serif">%</text>
-        <g pointer-events="none"><rect x="141" y="185" width="90" height="21" rx="7" fill="#154f41"/><text x="186" y="199" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Arial,sans-serif">SHOP PRODUCTS</text></g>
+        <g><rect x="141" y="185" width="90" height="21" rx="7" fill="#154f41"/><text x="186" y="199" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Arial,sans-serif">SHOP PRODUCTS</text></g>
         </g>
       </svg>
-      <form class="pc-hero-search" id="ogShopForm" role="search" autocomplete="off">
+      <form class="pc-hero-search" id="pcHeroForm" role="search" autocomplete="off">
     <label class="pc-sr" for="pcHeroInput">Search products and shops</label>
     <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
     <input id="pcHeroInput" type="search" name="q" maxlength="120" placeholder="Search products and shops" enterkeyhint="search">
     <span class="pc-search-sep" aria-hidden="true"></span>
-    <button type="button" class="pc-filter-btn" id="ogFilterToggle" aria-expanded="false" aria-controls="ogShopFilters" aria-label="Filter and sort"><i class="fas fa-sliders" aria-hidden="true"></i></button>
+    <button type="button" class="pc-filter-btn" data-pc-open data-pc-category="" data-pc-focus aria-label="Open filters and nearby options"><i class="fas fa-sliders" aria-hidden="true"></i></button>
   </form>
     </div>
     <div class="pc-chips-row">
       <div class="pc-chips" id="pcHeroChips" role="group" aria-label="Product categories">
-        <button type="button" class="pc-chip active" data-og-cat="">All</button>
-        <button type="button" class="pc-chip" data-og-cat="Groceries"><i class="fas fa-basket-shopping" aria-hidden="true"></i>Groceries</button>
-        <button type="button" class="pc-chip" data-og-cat="Airtime"><i class="fas fa-sim-card" aria-hidden="true"></i>Airtime &amp; Data</button>
-        <button type="button" class="pc-chip" data-og-cat="Digital Vouchers"><i class="fas fa-ticket" aria-hidden="true"></i>Digital Vouchers</button>
-        <button type="button" class="pc-chip" data-og-cat="Electronics"><i class="fas fa-mobile-screen-button" aria-hidden="true"></i>Electronics</button>
-        <button type="button" class="pc-chip" data-og-cat="Fashion"><i class="fas fa-shirt" aria-hidden="true"></i>Fashion</button>
-        <button type="button" class="pc-chip" data-og-cat="Home &amp; Living"><i class="fas fa-couch" aria-hidden="true"></i>Home &amp; Living</button>
-        <button type="button" class="pc-chip" data-og-cat="Beauty &amp; Personal Care"><i class="fas fa-heart" aria-hidden="true"></i>Beauty</button>
-        <button type="button" class="pc-chip" data-og-cat="Health"><i class="fas fa-heart-pulse" aria-hidden="true"></i>Health</button>
-        <button type="button" class="pc-chip" data-og-cat="Baby &amp; Kids"><i class="fas fa-baby" aria-hidden="true"></i>Baby &amp; Kids</button>
-        <button type="button" class="pc-chip" data-og-cat="Household"><i class="fas fa-house" aria-hidden="true"></i>Household</button>
-        <button type="button" class="pc-chip" data-og-cat="Automotive"><i class="fas fa-car" aria-hidden="true"></i>Automotive</button>
-        <button type="button" class="pc-chip" data-og-cat="Stationery &amp; Office"><i class="fas fa-pen" aria-hidden="true"></i>Stationery</button>
-        <button type="button" class="pc-chip" data-og-cat="Sports &amp; Outdoors"><i class="fas fa-person-hiking" aria-hidden="true"></i>Sports</button>
-        <button type="button" class="pc-chip" data-og-cat="Pets"><i class="fas fa-paw" aria-hidden="true"></i>Pets</button>
-        <button type="button" class="pc-chip" data-og-cat="Other"><i class="fas fa-box" aria-hidden="true"></i>Other</button>
+        <button type="button" class="pc-chip active" data-pc-open data-pc-category="" data-pc-hero-chip>All</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Groceries" data-pc-hero-chip><i class="fas fa-basket-shopping" aria-hidden="true"></i>Groceries</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Airtime" data-pc-hero-chip><i class="fas fa-sim-card" aria-hidden="true"></i>Airtime &amp; Data</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Digital Vouchers" data-pc-hero-chip><i class="fas fa-ticket" aria-hidden="true"></i>Digital Vouchers</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Electronics" data-pc-hero-chip><i class="fas fa-mobile-screen-button" aria-hidden="true"></i>Electronics</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Fashion" data-pc-hero-chip><i class="fas fa-shirt" aria-hidden="true"></i>Fashion</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Home &amp; Living" data-pc-hero-chip><i class="fas fa-couch" aria-hidden="true"></i>Home &amp; Living</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Beauty &amp; Personal Care" data-pc-hero-chip><i class="fas fa-heart" aria-hidden="true"></i>Beauty</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Health" data-pc-hero-chip><i class="fas fa-heart-pulse" aria-hidden="true"></i>Health</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Baby &amp; Kids" data-pc-hero-chip><i class="fas fa-baby" aria-hidden="true"></i>Baby &amp; Kids</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Household" data-pc-hero-chip><i class="fas fa-house" aria-hidden="true"></i>Household</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Automotive" data-pc-hero-chip><i class="fas fa-car" aria-hidden="true"></i>Automotive</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Stationery &amp; Office" data-pc-hero-chip><i class="fas fa-pen" aria-hidden="true"></i>Stationery</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Sports &amp; Outdoors" data-pc-hero-chip><i class="fas fa-person-hiking" aria-hidden="true"></i>Sports</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Pets" data-pc-hero-chip><i class="fas fa-paw" aria-hidden="true"></i>Pets</button>
+        <button type="button" class="pc-chip" data-pc-open data-pc-category="Other" data-pc-hero-chip><i class="fas fa-box" aria-hidden="true"></i>Other</button>
       </div>
       <button type="button" class="pc-chip-next" data-pc-scroll aria-label="Show more categories"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
     </div>
@@ -4282,7 +4286,7 @@ button:active{filter:brightness(.95);}
 
 <!-- ===== PRODUCTS ===== -->
 <section class="og-shop" id="ogShop" aria-labelledby="ogShopTitle">
-  <div class="og-shop-head"><h2 id="ogShopTitle">Products</h2><span id="ogProductCount" role="status"></span></div>
+  <div class="og-shop-head"><h2 id="ogShopTitle">Products</h2><span id="ogProductCount" role="status"></span><button type="button" id="ogFilterToggle" aria-expanded="false" aria-controls="ogShopFilters">Filter and sort</button></div>
   <div class="og-shop-filters" id="ogShopFilters">
     <label>Sort by<select id="ogSort"><option value="">Default order</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="name">Name: A to Z</option></select></label>
     <label>Min price (R)<input type="number" id="ogMin" min="0" inputmode="numeric"></label>
@@ -8234,7 +8238,7 @@ function ogEducationImageFallback(img){
       '<div class="pc-offer-side">' + (best ? '<span class="pc-best">Lowest price</span>' : '') +
       '<span class="pc-price">' + esc(money(o.price)) + '</span>' +
       (url ? '<a class="pc-link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer nofollow">View in store <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>' : '') +
-      (o.merchant_enabled && o.offer_id ? '<div class="pc-market-actions"><button type="button" class="pc-market-btn outline" data-pc-message="' + esc(o.offer_id) + '"><i class="fas fa-comment-dots"></i> Message</button><button type="button" class="pc-market-btn" data-pc-buy="' + esc(o.offer_id) + '" data-pc-price="' + esc(o.price) + '" data-pc-seller="' + esc(o.retailer) + '"><i class="fas fa-bag-shopping"></i> Buy</button></div>' : '<small class="pc-market-unavailable">Comparison listing · checkout unavailable</small>') +
+      (o.merchant_enabled && o.offer_id ? '<div class="pc-market-actions"><button type="button" class="pc-market-btn outline" data-pc-message="' + esc(o.offer_id) + '"><i class="fas fa-comment-dots"></i> Message</button><button type="button" class="pc-market-btn" data-pc-buy="' + esc(o.offer_id) + '" data-pc-price="' + esc(o.price) + '" data-pc-seller="' + esc(o.retailer) + '"><i class="fas fa-plus" aria-hidden="true"></i> <i class="fas fa-cart-shopping" aria-hidden="true"></i> Add to cart</button></div>' : '<small class="pc-market-unavailable">Comparison listing · checkout unavailable</small>') +
       '</div></li>';
   }
 
@@ -8529,7 +8533,7 @@ document.addEventListener('change',e=>{if(e.target.id==='ogPaperFile')window.ogU
 {% include 'oppo_seo/consent.html' %}
 <script>
 /* Keyboard access for interactive SVG shortcuts; clicks use existing homepage handlers. */
-document.querySelectorAll('.pc-art .pc-art-target[data-pc-merchant-open]').forEach(function(el){
+document.querySelectorAll('.pc-art .pc-art-target[role="button"]').forEach(function(el){
   el.addEventListener('keydown',function(e){
     if(e.key==='Enter'||e.key===' '){e.preventDefault();el.dispatchEvent(new MouseEvent('click',{bubbles:true}));}
   });
@@ -9197,7 +9201,7 @@ fetch('/pricecheck/api/products/?id='+encodeURIComponent(id),{credentials:'same-
       '<div class="og-item-img">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'<i class="fas fa-box-open" aria-hidden="true"></i>')+'</div>'+
       '<div class="og-item-body"><h3>'+esc(name)+'</h3>'+(seller?'<small>'+esc(seller)+'</small>':'')+
       '<strong>'+(v===null?'See price':'R'+v.toLocaleString('en-ZA',{maximumFractionDigits:2}))+'</strong>'+
-      '<button type="button" aria-label="Buy '+esc(name)+'">Buy</button></div></article>';
+      '<button type="button" class="og-add-cart" aria-label="Add to cart: '+esc(name)+'"><i class="fas fa-plus" aria-hidden="true"></i> <i class="fas fa-cart-shopping" aria-hidden="true"></i> Add to cart</button></div></article>';
   }
   function draw(){
     var list=visible(),loading=busy&&(needsAll()||!items.length);
@@ -9234,7 +9238,6 @@ fetch('/pricecheck/api/products/?id='+encodeURIComponent(id),{credentials:'same-
     $('ogPartners').hidden=!box.children.length;
   }
   function toShop(){$('ogShop').scrollIntoView({behavior:'smooth',block:'start'});}
-  function markCat(){document.querySelectorAll('[data-og-cat]').forEach(function(b){var on=b.dataset.ogCat===state.cat;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);});}
 
   grid.addEventListener('click',function(e){
     if(e.target.closest('[data-og-retry]'))return reload();
@@ -9243,26 +9246,20 @@ fetch('/pricecheck/api/products/?id='+encodeURIComponent(id),{credentials:'same-
   });
   grid.addEventListener('error',function(e){if(e.target.tagName==='IMG')e.target.outerHTML='<i class="fas fa-box-open" aria-hidden="true"></i>';},true);
   $('ogProductLoadMore').addEventListener('click',function(){shown+=24;if(next&&!busy&&visible().length<shown){fetchPage(next,token,10);}draw();});
-  document.querySelectorAll('[data-og-cat]').forEach(function(b){b.addEventListener('click',function(){state.cat=b.dataset.ogCat;markCat();reload();toShop();});});
-  var input=$('pcHeroInput');
-  input.addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(function(){state.q=input.value.trim();reload();},350);});
-  $('ogShopForm').addEventListener('submit',function(e){e.preventDefault();clearTimeout(timer);state.q=input.value.trim();reload();toShop();});
-  $('ogFilterToggle').addEventListener('click',function(){var open=$('ogShopFilters').classList.toggle('open');this.setAttribute('aria-expanded',open);if(open)toShop();});
+  $('ogFilterToggle').addEventListener('click',function(){var open=$('ogShopFilters').classList.toggle('open');this.setAttribute('aria-expanded',open);});
   [['ogSort','sort'],['ogMin','min'],['ogMax','max']].forEach(function(x){$(x[0]).addEventListener('change',function(){state[x[1]]=this.value;refine();});});
-  $('ogClear').addEventListener('click',function(){state={q:'',cat:'',seller:'',sort:'',min:'',max:''};input.value='';['ogSort','ogMin','ogMax'].forEach(function(i){$(i).value='';});markCat();markSeller();reload();});
+  $('ogClear').addEventListener('click',function(){state={q:'',seller:'',sort:'',min:'',max:''};['ogSort','ogMin','ogMax'].forEach(function(i){$(i).value='';});markSeller();reload();});
   function markSeller(){document.querySelectorAll('.og-partner').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.ogSeller===state.seller);});}
   $('ogPartnerList').addEventListener('click',function(e){
     var b=e.target.closest('[data-og-seller]');if(!b)return;var n=b.dataset.ogSeller;
     var known=items.some(function(p){return sellerOf(p).toLowerCase()===n.toLowerCase();});
     if(state.seller===n){state.seller='';markSeller();refine();}
     else if(known){state.seller=n;markSeller();refine();}
-    else {state.seller='';state.q=n;input.value=n;reload();}
+    else {window.pcOpen&&window.pcOpen({q:n});return;}
     toShop();
   });
-  document.addEventListener('click',function(e){if(e.target.closest('[data-og-shop]'))toShop();});
-  document.querySelector('[data-og-shop]').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toShop();}});
   if($('ogPartnerList').children.length)$('ogPartners').hidden=false;
-  markCat();reload();
+  reload();
 })();
 </script>
 
@@ -9328,7 +9325,7 @@ document.addEventListener('keydown',function(event){
 
 
 <nav class="og-tabbar" aria-label="Quick navigation">
-  <button type="button" data-tab="properties" class="active"><i class="fas fa-house" aria-hidden="true"></i><span>Homes</span></button>
+  <button type="button" data-tab="education" data-home-slot><i class="fas fa-graduation-cap" aria-hidden="true"></i><span>Education</span></button>
   <button type="button" data-tab="reels"><i class="fas fa-clapperboard" aria-hidden="true"></i><span>Reels</span></button>
   <button type="button" data-tab="feed"><i class="fas fa-users" aria-hidden="true"></i><span>Community</span></button>
   <button type="button" data-tab="jobs"><i class="fas fa-briefcase" aria-hidden="true"></i><span>Jobs</span></button>
@@ -9347,6 +9344,13 @@ document.addEventListener('keydown',function(event){
   var nav=document.getElementById('ogPrimaryNavLinks');
   function sync(){
     var on=nav&&nav.querySelector('[data-tab].active');
+    /* First slot: Education while on Homes, Homes everywhere else (the way back). */
+    var slot=bar.querySelector('[data-home-slot]'),home=!on||on.dataset.tab==='properties',want=home?'education':'properties';
+    if(slot.dataset.tab!==want){
+      slot.dataset.tab=want;
+      slot.querySelector('i').className='fas '+(home?'fa-graduation-cap':'fa-house');
+      slot.querySelector('span').textContent=home?'Education':'Homes';
+    }
     bar.querySelectorAll('[data-tab]').forEach(function(b){
       var is=!!on&&b.dataset.tab===on.dataset.tab;
       b.classList.toggle('active',is);
