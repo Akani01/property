@@ -3868,6 +3868,45 @@ button:active{filter:brightness(.95);}
 .header-area .dropdown-panel{background:var(--surface)!important;backdrop-filter:none!important;}
 @media (max-width:359px){.pc-brandname{font-size:17px!important;white-space:nowrap;}}
 </style>
+<style id="og-home-shop-css">
+.sponsored-discovery#sponsoredDiscovery{margin-top:0}
+#sponsoredDiscovery .ad-card{flex:0 0 100%;width:100%}
+#sponsoredDiscovery .ad-img{aspect-ratio:16/7}
+#sponsoredDiscovery :is(.ad-footer,.ad-desc){display:none}
+#sponsoredDiscovery .ad-body{padding-bottom:12px}
+@media(min-width:800px){#sponsoredDiscovery .ad-card{flex-basis:calc((100% - 10px)/2);width:calc((100% - 10px)/2)}}
+@media(max-width:600px){#sponsoredDiscovery .ad-img{aspect-ratio:16/9}}
+.og-partners{margin:0 0 16px}.og-partners[hidden]{display:none}
+.og-partners h2,.og-shop h2{font-size:19px;font-weight:700}
+.og-partner-list{display:flex;gap:10px;overflow-x:auto;padding:10px 2px 6px}
+.og-partner{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;min-width:128px;height:64px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}
+.og-partner img{max-height:38px;max-width:64px;object-fit:contain}
+.og-partner[aria-pressed="true"]{border:2px solid var(--jade);background:var(--jade-wash)}
+.og-shop{margin:0 0 24px;scroll-margin-top:calc(var(--header-h) + 8px)}
+.og-shop-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+#ogProductCount{font-size:14px;color:var(--ink-soft)}
+.og-shop-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.og-shop-filters label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--ink-soft);min-width:0}
+.og-shop-filters :is(select,input,button){width:100%;min-width:0;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--surface);color:var(--ink);font-size:16px}
+.og-shop-filters button{align-self:end;font-size:14px;font-weight:700;cursor:pointer}
+@media(max-width:599px){.og-shop-filters{display:none}.og-shop-filters.open{display:grid}}
+@media(min-width:700px){.og-shop-filters{grid-template-columns:1.4fr 1fr 1fr auto}}
+.og-shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:700px){.og-shop-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.og-item{display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);cursor:pointer}
+.og-item:hover{box-shadow:var(--shadow-md)}
+.og-item-img{aspect-ratio:1/1;display:grid;place-items:center;background:#fff;color:var(--jade);font-size:32px;overflow:hidden}
+.og-item-img img{width:100%;height:100%;object-fit:contain;padding:8px}
+.og-item-body{display:flex;flex-direction:column;gap:5px;padding:10px;flex:1}
+.og-item h3{font-size:15px;line-height:1.35;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.og-item small{font-size:13px;color:var(--ink-faint)}
+.og-item strong{font-size:18px}
+.og-item button,.og-shop-more,.og-shop-msg button{min-height:40px;border:0;border-radius:10px;background:var(--jade,#1f6f5c);color:#fff;font-weight:700;cursor:pointer}
+.og-item button{margin-top:auto}
+.og-shop-more{display:block;margin:14px auto 0;padding:0 22px}.og-shop-more[hidden]{display:none}
+.og-shop-msg{grid-column:1/-1;padding:28px 16px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--ink-soft)}
+.og-shop-msg button{padding:0 16px;margin-left:8px}
+</style>
 </head>
 <body data-user-logged-in="{% if user.is_authenticated %}true{% else %}false{% endif %}" data-can-publish-education="{% if user.is_superuser or user.user_type == 'business' or user.user_type == 'admin' %}true{% else %}false{% endif %}" data-user-id="{% if user.is_authenticated %}{{ user.id }}{% else %}0{% endif %}" data-username="{% if user.is_authenticated %}{{ user.username }}{% else %}{% endif %}">
 
@@ -4070,38 +4109,66 @@ button:active{filter:brightness(.95);}
 {% url 'pricecheck:checkout' 0 as pc_checkout_url %}
 {% url 'pricecheck:order' 0 as pc_order_url %}
 
+<!-- Sponsored discovery — native OppoGlobe ads -->
+    <section class="sponsored-discovery" id="sponsoredDiscovery" aria-label="Deals and promotions">
+      <div class="sponsored-head">
+        <div>
+          <h2>Deals and promotions</h2>
+        </div>
+        <button type="button" class="sponsored-info-btn" title="About advertisements" aria-label="About sponsored recommendations" onclick="showToast('Sponsored recommendations help local businesses reach people on OppoGlobe.', 'info')">
+          <i class="fas fa-circle-info"></i>
+        </button>
+      </div>
+
+      <div class="sponsored-carousel" id="sponsoredCarousel">
+        <button class="sponsored-nav sponsored-prev" id="sponsoredPrev" type="button" aria-label="Previous advertisement"><i class="fas fa-chevron-left"></i></button>
+        <div class="sponsored-scroll" id="sponsoredAdsScroll">
+          <div class="sponsored-loading"><span class="spin"></span> Finding recommendations…</div>
+        </div>
+        <button class="sponsored-nav sponsored-next" id="sponsoredNext" type="button" aria-label="Next advertisement"><i class="fas fa-chevron-right"></i></button>
+      </div>
+      <div class="sponsored-dots" id="sponsoredDots" aria-label="Advertisement pages"></div>
+    </section>
+
+<!-- ===== PARTNER COMPANIES =====
+     Filled from `partner_companies` in the home view, or add buttons by hand inside #ogPartnerList:
+     <button type="button" class="og-partner" data-og-seller="Company name"><img src="/static/partners/company.png" alt=""><span>Company name</span></button>
+     The section stays hidden while it is empty. -->
+<section class="og-partners" id="ogPartners" aria-labelledby="ogPartnersTitle" hidden>
+  <h2 id="ogPartnersTitle">Companies we work with</h2>
+  <div class="og-partner-list" id="ogPartnerList">
+    {% for company in partner_companies %}
+    <button type="button" class="og-partner" data-og-seller="{{ company.name }}">{% if company.logo %}<img src="{{ company.logo.url }}" alt="">{% endif %}<span>{{ company.name }}</span></button>
+    {% endfor %}
+  </div>
+</section>
+
 <section class="pc-hero" aria-labelledby="pcHeroTitle">
   <div class="pc-hero-top">
-    <div class="pc-brandrow">
-      <i class="fas fa-tag" aria-hidden="true"></i>
-      <span class="pc-brandname">Compare Prices</span>
-      <span class="pc-new">Marketplace</span>
-    </div>
     <div class="pc-hero-grid">
       <div class="pc-hero-copy">
-        <h2 id="pcHeroTitle">Compare prices.<br>Shop smarter.</h2>
-        <p>Explore products from local businesses and online retailers. Compare available prices, discover great finds and shop with confidence.</p>
+        <h2 id="pcHeroTitle">Shop</h2>
       </div>
-      <!-- Decorative artwork; sample prices are illustrative only. -->
-      <svg class="pc-art" viewBox="0 0 240 210" role="group" aria-label="Compare Prices shop and seller shortcuts" focusable="false">
+      <!-- Decorative artwork; phone opens selling tools, trolley goes to the products. -->
+      <svg class="pc-art" viewBox="0 0 240 210" role="group" aria-label="Shop and sell shortcuts" focusable="false">
         <g class="pc-art-target pc-art-phone" data-pc-merchant-open role="button" tabindex="0" aria-label="Sell and manage stock">
           <title>Sell and manage stock</title>
           <rect x="14" y="3" width="124" height="202" rx="18" fill="transparent"/>
         <rect x="20" y="8" width="112" height="190" rx="16" fill="#12201b"/>
         <rect x="26" y="15" width="100" height="176" rx="11" fill="#fff"/>
-        <text x="40" y="32" font-size="7" font-weight="700" fill="#16241f" font-family="Arial,sans-serif">Check prices</text>
+        <text x="40" y="32" font-size="7" font-weight="700" fill="#16241f" font-family="Arial,sans-serif">Shop by category</text>
         <g font-family="Arial,sans-serif" font-size="6.6" fill="#16241f">
-          <circle cx="40" cy="56" r="8" fill="#2e8bc0"/><text x="53" y="58">Online store</text><text x="119" y="58" text-anchor="end" font-weight="700">R9,999</text>
+          <circle cx="40" cy="56" r="8" fill="#2e8bc0"/><text x="53" y="58">Groceries</text>
           <line x1="33" x2="119" y1="72" y2="72" stroke="#e4e7e2"/>
-          <circle cx="40" cy="88" r="8" fill="#e24e2f"/><text x="53" y="90">Local shop</text><text x="119" y="90" text-anchor="end" font-weight="700">R10,499</text>
+          <circle cx="40" cy="88" r="8" fill="#e24e2f"/><text x="53" y="90">Electronics</text>
           <line x1="33" x2="119" y1="104" y2="104" stroke="#e4e7e2"/>
-          <circle cx="40" cy="120" r="8" fill="#e8a93b"/><text x="53" y="122">Mall store</text><text x="119" y="122" text-anchor="end" font-weight="700">R11,299</text>
+          <circle cx="40" cy="120" r="8" fill="#e8a93b"/><text x="53" y="122">Fashion</text>
           <line x1="33" x2="119" y1="136" y2="136" stroke="#e4e7e2"/>
-          <circle cx="40" cy="152" r="8" fill="#1f6f5c"/><text x="53" y="154">Supermarket</text><text x="119" y="154" text-anchor="end" font-weight="700">R11,999</text>
+          <circle cx="40" cy="152" r="8" fill="#1f6f5c"/><text x="53" y="154">Home</text>
         </g>
         <g class="pc-art-label pc-art-label-phone" pointer-events="none"><rect x="27" y="165" width="98" height="22" rx="7" fill="#176e45"/><text x="76" y="179" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Arial,sans-serif">SELL / STOCK</text></g>
         </g>
-        <g class="pc-art-target pc-art-cart" data-pc-open data-pc-category="" role="button" tabindex="0" aria-label="Shop products">
+        <g class="pc-art-target pc-art-cart" data-og-shop role="button" tabindex="0" aria-label="Shop products">
           <title>Shop products</title>
           <rect x="130" y="17" width="110" height="181" rx="12" fill="transparent"/>
         <rect x="150" y="34" width="40" height="46" rx="4" fill="#f0a43a"/>
@@ -4120,38 +4187,52 @@ button:active{filter:brightness(.95);}
     </div>
   </div>
 
-  <form class="pc-hero-search" id="pcHeroForm" role="search" autocomplete="off">
-    <label class="pc-sr" for="pcHeroInput">Search products, shops and malls</label>
+  <form class="pc-hero-search" id="ogShopForm" role="search" autocomplete="off">
+    <label class="pc-sr" for="pcHeroInput">Search products and shops</label>
     <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
-    <input id="pcHeroInput" type="search" name="q" maxlength="120" placeholder="Search products, shops, malls…" enterkeyhint="search">
+    <input id="pcHeroInput" type="search" name="q" maxlength="120" placeholder="Search products and shops" enterkeyhint="search">
     <span class="pc-search-sep" aria-hidden="true"></span>
-    <button type="button" class="pc-filter-btn" data-pc-open data-pc-category="" data-pc-focus aria-label="Open filters and nearby options"><i class="fas fa-sliders" aria-hidden="true"></i></button>
+    <button type="button" class="pc-filter-btn" id="ogFilterToggle" aria-expanded="false" aria-controls="ogShopFilters" aria-label="Filter and sort"><i class="fas fa-sliders" aria-hidden="true"></i></button>
   </form>
 
   <div class="pc-chips-wrap">
     <div class="pc-chips-row">
       <div class="pc-chips" id="pcHeroChips" role="group" aria-label="Product categories">
-        <button type="button" class="pc-chip active" data-pc-open data-pc-category="" data-pc-hero-chip>All</button>
-        <button type="button" class="pc-chip" data-pc-open data-pc-category="Groceries" data-pc-hero-chip><i class="fas fa-basket-shopping" aria-hidden="true"></i>Groceries</button>
-        <button type="button" class="pc-chip" data-pc-open data-pc-category="Airtime" data-pc-hero-chip><i class="fas fa-sim-card" aria-hidden="true"></i>Airtime &amp; Data</button>
-        <button type="button" class="pc-chip" data-pc-open data-pc-category="Digital Vouchers" data-pc-hero-chip><i class="fas fa-ticket" aria-hidden="true"></i>Digital Vouchers</button>
-        <button type="button" class="pc-chip" data-pc-open data-pc-category="Electronics" data-pc-hero-chip><i class="fas fa-mobile-screen-button" aria-hidden="true"></i>Electronics</button>
-        <button type="button" class="pc-chip" data-pc-open data-pc-category="Fashion" data-pc-hero-chip><i class="fas fa-shirt" aria-hidden="true"></i>Fashion</button>
-        <button type="button" class="pc-chip" data-pc-open data-pc-category="Home &amp; Living" data-pc-hero-chip><i class="fas fa-couch" aria-hidden="true"></i>Home &amp; Living</button>
-        <button type="button" class="pc-chip" data-pc-open data-pc-category="Beauty &amp; Personal Care" data-pc-hero-chip><i class="fas fa-heart" aria-hidden="true"></i>Beauty</button>
-        <button type="button" class="pc-chip" data-pc-open data-pc-category="Health" data-pc-hero-chip><i class="fas fa-heart-pulse" aria-hidden="true"></i>Health</button>
-        <button type="button" class="pc-chip" data-pc-open data-pc-category="Baby &amp; Kids" data-pc-hero-chip><i class="fas fa-baby" aria-hidden="true"></i>Baby &amp; Kids</button>
-        <button type="button" class="pc-chip" data-pc-open data-pc-category="Household" data-pc-hero-chip><i class="fas fa-house" aria-hidden="true"></i>Household</button>
-        <button type="button" class="pc-chip" data-pc-open data-pc-category="Automotive" data-pc-hero-chip><i class="fas fa-car" aria-hidden="true"></i>Automotive</button>
-        <button type="button" class="pc-chip" data-pc-open data-pc-category="Stationery &amp; Office" data-pc-hero-chip><i class="fas fa-pen" aria-hidden="true"></i>Stationery</button>
-        <button type="button" class="pc-chip" data-pc-open data-pc-category="Sports &amp; Outdoors" data-pc-hero-chip><i class="fas fa-person-hiking" aria-hidden="true"></i>Sports</button>
-        <button type="button" class="pc-chip" data-pc-open data-pc-category="Pets" data-pc-hero-chip><i class="fas fa-paw" aria-hidden="true"></i>Pets</button>
-        <button type="button" class="pc-chip" data-pc-open data-pc-category="Other" data-pc-hero-chip><i class="fas fa-box" aria-hidden="true"></i>Other</button>
+        <button type="button" class="pc-chip active" data-og-cat="">All</button>
+        <button type="button" class="pc-chip" data-og-cat="Groceries"><i class="fas fa-basket-shopping" aria-hidden="true"></i>Groceries</button>
+        <button type="button" class="pc-chip" data-og-cat="Airtime"><i class="fas fa-sim-card" aria-hidden="true"></i>Airtime &amp; Data</button>
+        <button type="button" class="pc-chip" data-og-cat="Digital Vouchers"><i class="fas fa-ticket" aria-hidden="true"></i>Digital Vouchers</button>
+        <button type="button" class="pc-chip" data-og-cat="Electronics"><i class="fas fa-mobile-screen-button" aria-hidden="true"></i>Electronics</button>
+        <button type="button" class="pc-chip" data-og-cat="Fashion"><i class="fas fa-shirt" aria-hidden="true"></i>Fashion</button>
+        <button type="button" class="pc-chip" data-og-cat="Home &amp; Living"><i class="fas fa-couch" aria-hidden="true"></i>Home &amp; Living</button>
+        <button type="button" class="pc-chip" data-og-cat="Beauty &amp; Personal Care"><i class="fas fa-heart" aria-hidden="true"></i>Beauty</button>
+        <button type="button" class="pc-chip" data-og-cat="Health"><i class="fas fa-heart-pulse" aria-hidden="true"></i>Health</button>
+        <button type="button" class="pc-chip" data-og-cat="Baby &amp; Kids"><i class="fas fa-baby" aria-hidden="true"></i>Baby &amp; Kids</button>
+        <button type="button" class="pc-chip" data-og-cat="Household"><i class="fas fa-house" aria-hidden="true"></i>Household</button>
+        <button type="button" class="pc-chip" data-og-cat="Automotive"><i class="fas fa-car" aria-hidden="true"></i>Automotive</button>
+        <button type="button" class="pc-chip" data-og-cat="Stationery &amp; Office"><i class="fas fa-pen" aria-hidden="true"></i>Stationery</button>
+        <button type="button" class="pc-chip" data-og-cat="Sports &amp; Outdoors"><i class="fas fa-person-hiking" aria-hidden="true"></i>Sports</button>
+        <button type="button" class="pc-chip" data-og-cat="Pets"><i class="fas fa-paw" aria-hidden="true"></i>Pets</button>
+        <button type="button" class="pc-chip" data-og-cat="Other"><i class="fas fa-box" aria-hidden="true"></i>Other</button>
       </div>
       <button type="button" class="pc-chip-next" data-pc-scroll aria-label="Show more categories"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
     </div>
   </div>
 </section>
+
+<!-- ===== PRODUCTS ===== -->
+<section class="og-shop" id="ogShop" aria-labelledby="ogShopTitle">
+  <div class="og-shop-head"><h2 id="ogShopTitle">Products</h2><span id="ogProductCount" role="status"></span></div>
+  <div class="og-shop-filters" id="ogShopFilters">
+    <label>Sort by<select id="ogSort"><option value="">Default order</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="name">Name: A to Z</option></select></label>
+    <label>Min price (R)<input type="number" id="ogMin" min="0" inputmode="numeric"></label>
+    <label>Max price (R)<input type="number" id="ogMax" min="0" inputmode="numeric"></label>
+    <button type="button" id="ogClear">Clear all</button>
+  </div>
+  <div class="og-shop-grid" id="ogProductGrid" aria-live="polite"><div class="og-shop-msg"><span class="spin"></span> Loading products…</div></div>
+  <button type="button" class="og-shop-more" id="ogProductLoadMore" hidden>Show more products</button>
+</section>
+
 
 <!-- One-page results sheet: bottom sheet on phones, centred panel on tablets and desktops. -->
 <div class="pc-veil" id="pcSheet" aria-hidden="true"
@@ -4165,8 +4246,8 @@ button:active{filter:brightness(.95);}
   <div class="pc-panel" role="dialog" aria-modal="true" aria-labelledby="pcSheetTitle" tabindex="-1">
     <header class="pc-panel-head">
       <button type="button" class="pc-icon-btn" data-pc-back hidden aria-label="Back to results"><i class="fas fa-arrow-left" aria-hidden="true"></i></button>
-      <h3 id="pcSheetTitle">Compare prices</h3>
-      <button type="button" class="pc-icon-btn" data-pc-close aria-label="Close price comparison"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+      <h3 id="pcSheetTitle">Shop</h3>
+      <button type="button" class="pc-icon-btn" data-pc-close aria-label="Close shop"><i class="fas fa-xmark" aria-hidden="true"></i></button>
     </header>
 
     <div class="pc-tools">
@@ -4201,7 +4282,7 @@ button:active{filter:brightness(.95);}
             <option value="5">5 km</option><option value="10">10 km</option><option value="25" selected>25 km</option><option value="50">50 km</option><option value="100">100 km</option>
           </select>
         </label>
-        <div class="pc-tabs" role="tablist" aria-label="Price comparison views">
+        <div class="pc-tabs" role="tablist" aria-label="Shop views">
           <button type="button" role="tab" class="active" data-pc-tab="products" aria-selected="true">Products</button>
           <button type="button" role="tab" data-pc-tab="stores" aria-selected="false">Nearby stores</button>
         </div>
@@ -4285,47 +4366,6 @@ button:active{filter:brightness(.95);}
     </div>
 
     <!-- Product discovery is displayed below as a full catalogue. -->
-
-    <!-- Sponsored discovery — native OppoGlobe ads -->
-    <section class="sponsored-discovery" id="sponsoredDiscovery" aria-label="Sponsored recommendations">
-      <div class="sponsored-head">
-        <div>
-          <div class="sponsored-eyebrow"><i class="fas fa-bullhorn"></i> Sponsored</div>
-          <h2>Recommended for you</h2>
-        </div>
-        <button type="button" class="sponsored-info-btn" title="About advertisements" aria-label="About sponsored recommendations" onclick="showToast('Sponsored recommendations help local businesses reach people on OppoGlobe.', 'info')">
-          <i class="fas fa-circle-info"></i>
-        </button>
-      </div>
-
-      <div class="sponsored-carousel" id="sponsoredCarousel">
-        <button class="sponsored-nav sponsored-prev" id="sponsoredPrev" type="button" aria-label="Previous advertisement"><i class="fas fa-chevron-left"></i></button>
-        <div class="sponsored-scroll" id="sponsoredAdsScroll">
-          <div class="sponsored-loading"><span class="spin"></span> Finding recommendations…</div>
-        </div>
-        <button class="sponsored-nav sponsored-next" id="sponsoredNext" type="button" aria-label="Next advertisement"><i class="fas fa-chevron-right"></i></button>
-      </div>
-      <div class="sponsored-dots" id="sponsoredDots" aria-label="Advertisement pages"></div>
-    </section>
-
-    <!-- Compare Prices: full product catalogue, styled like OppoGlobe advertisement cards -->
-    <section class="sponsored-discovery og-product-discovery" id="ogProductDiscovery" aria-labelledby="ogProductDiscoveryTitle">
-      <div class="sponsored-head">
-        <div>
-          <div class="sponsored-eyebrow"><i class="fas fa-tags"></i> Compare Prices</div>
-          <h2 id="ogProductDiscoveryTitle">Explore products</h2>
-          <p class="og-product-subtitle">Discover products from businesses and compare available prices.</p>
-        </div>
-        <a class="og-product-market-link" href="/pricecheck/">Open marketplace <i class="fas fa-arrow-right"></i></a>
-      </div>
-      <div class="og-product-grid" id="ogProductGrid" aria-live="polite">
-        <div class="sponsored-loading"><span class="spin"></span> Loading products…</div>
-      </div>
-      <div class="og-product-pagination" id="ogProductPagination" hidden>
-        <span id="ogProductCount"></span>
-        <button type="button" id="ogProductLoadMore">Load more products</button>
-      </div>
-    </section>
 
     <!-- Reels strip -->
     <div class="section-head" style="margin-top:6px;">
@@ -4592,7 +4632,7 @@ button:active{filter:brightness(.95);}
       </div>
       <div class="card card-pad og-rail-live-card" id="ogRailContextCard" aria-live="polite">
         <div class="card-title"><i class="fas fa-compass"></i><span id="ogRailContextTitle">Property explorer</span></div>
-        <p class="og-rail-context-copy" id="ogRailContextCopy">Find a place, compare listings and contact property owners.</p>
+        <p class="og-rail-context-copy" id="ogRailContextCopy">Find a place, view listings and contact property owners.</p>
         <div class="og-rail-context-actions" id="ogRailContextActions"></div>
       </div>
       <div class="card card-pad og-rail-live-card" id="ogRailRecentCard">
@@ -4877,7 +4917,7 @@ button:active{filter:brightness(.95);}
     <button type="button" class="og-install-x" id="pwaCloseBtn" aria-label="Close">&times;</button>
     <img class="og-install-icon" src="/static/hiring/icons/icon-192.png" alt="" width="84" height="84" onerror="this.style.visibility='hidden'">
     <h2 id="ogInstallTitle">Get the OppoGlobe app</h2>
-    <p>Open homes, jobs, bursaries and price comparisons straight from your home screen.</p>
+    <p>Open homes, jobs, bursaries and shopping straight from your home screen.</p>
     <ul>
       <li><i class="fas fa-bolt" aria-hidden="true"></i>One tap to open</li>
       <li><i class="fas fa-mobile-screen" aria-hidden="true"></i>Full-screen, app-style view</li>
@@ -4940,7 +4980,7 @@ button:active{filter:brightness(.95);}
           <label><input type="checkbox" name="newsletterCategory" value="news" checked> News</label>
           <label><input type="checkbox" name="newsletterCategory" value="properties" checked> Properties</label>
           <label><input type="checkbox" name="newsletterCategory" value="jobs" checked> Jobs</label>
-          <label><input type="checkbox" name="newsletterCategory" value="items" checked> PriceCheck items</label>
+          <label><input type="checkbox" name="newsletterCategory" value="items" checked> Shop items</label>
         </div>
         <label style="display:block;font-size:12px;margin:0 0 9px;"><input type="checkbox" id="newsletterConsent" required> I agree to receive these email updates. I can unsubscribe at any time.</label>
         <button type="submit">Subscribe</button>
@@ -5055,6 +5095,12 @@ const currentUserId = parseInt(document.body.dataset.userId || '0');
 const currentUsername = document.body.dataset.username || '';
 const isLoggedIn = document.body.dataset.userLoggedIn === 'true';
 
+async function ogReloadSignedIn(){
+  try{ if(window.caches){ for(const k of await caches.keys()){ const c=await caches.open(k); await c.delete('/',{ignoreSearch:true}); await c.delete(location.pathname,{ignoreSearch:true}); } } }catch(e){}
+  location.replace(location.pathname+'?signed_in='+Date.now());
+}
+if(new URLSearchParams(location.search).has('signed_in')) history.replaceState(null,'',location.pathname);
+window.addEventListener('pageshow',e=>{ if(e.persisted) location.reload(); });
 function getCSRFToken(){
   const cookies = document.cookie.split(';');
   for (let c of cookies){ const [name, value] = c.trim().split('='); if (name === 'csrftoken') return decodeURIComponent(value); }
@@ -7164,7 +7210,7 @@ document.getElementById('loginForm')?.addEventListener('submit', function(e){
   btn.innerHTML = '<span class="spin" style="width:13px;height:13px;"></span> Logging in…'; btn.disabled = true;
   fetch('/api/auth/login/', { method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCSRFToken()}, body:JSON.stringify(data) })
     .then(r=>r.json()).then(res=>{ btn.innerHTML = original; btn.disabled = false;
-      if (res.success){ bootstrap.Modal.getInstance(document.getElementById('loginModal'))?.hide(); showToast('Welcome back!','success'); setTimeout(()=>location.reload(),900); }
+      if (res.success){ bootstrap.Modal.getInstance(document.getElementById('loginModal'))?.hide(); showToast('Welcome back!','success'); ogReloadSignedIn(); }
       else showToast('Login failed — check your details','error');
     }).catch(()=>{ btn.innerHTML = original; btn.disabled = false; showToast('Login failed','error'); });
 });
@@ -7797,7 +7843,7 @@ function ogEducationImageFallback(img){
     var offers = state.view === 'offers';
     panel.classList.toggle('pc-view-offers', offers);
     backBtn.hidden = !offers;
-    titleEl.textContent = offers && state.product ? state.product.name : 'Compare prices';
+    titleEl.textContent = offers && state.product ? state.product.name : 'Shop';
     root.querySelectorAll('[data-pc-tab]').forEach(function (b) {
       var on = b.dataset.pcTab === state.view;
       b.classList.toggle('active', on);
@@ -7813,7 +7859,7 @@ function ogEducationImageFallback(img){
   /* ---------- location ---------- */
   function locate() {
     return new Promise(function (resolve) {
-      if (!navigator.geolocation) { note('Location is not available on this device. You can still compare all prices.'); return resolve(false); }
+      if (!navigator.geolocation) { note('Location is not available on this device. You can still see all products.'); return resolve(false); }
       navigator.geolocation.getCurrentPosition(function (pos) {
         state.coords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
         note('');
@@ -8064,12 +8110,12 @@ function ogEducationImageFallback(img){
       var supermarketData = responses[1] || {};
       var list = merchantData.offers || [];
       var supermarkets = supermarketData.results || [];
-      var head = '<div class="pc-offer-head">' + productImage({ image: p.image }) + '<div><strong>' + esc(p.name) + '</strong><span>' + esc(p.brand || 'Compare stores') + '</span><div class="pc-social-inline"><button type="button" class="pc-market-btn outline" data-pc-social="reviews">★ Ratings & reviews</button><button type="button" class="pc-market-btn outline" data-pc-social="share">↗ Share</button></div></div></div>';
+      var head = '<div class="pc-offer-head">' + productImage({ image: p.image }) + '<div><strong>' + esc(p.name) + '</strong><span>' + esc(p.brand || 'Stores') + '</span><div class="pc-social-inline"><button type="button" class="pc-market-btn outline" data-pc-social="reviews">★ Ratings & reviews</button><button type="button" class="pc-market-btn outline" data-pc-social="share">↗ Share</button></div></div></div>';
       var html = head;
 
       if (!list.length && !supermarkets.length) {
         setBody(head + empty('fa-store-slash', state.nearOnly ? 'No nearby merchant offers' : 'No prices available yet',
-          state.nearOnly ? 'Try a bigger radius, or switch off Near me to compare all merchant and supermarket listings.' : 'Check back soon — retailers and merchants update listings regularly.'));
+          state.nearOnly ? 'Try a bigger radius, or switch off Near me to see all merchant and supermarket listings.' : 'Check back soon — retailers and merchants update listings regularly.'));
         return;
       }
 
@@ -8140,7 +8186,7 @@ function ogEducationImageFallback(img){
         '<br><button type="button" data-pc-act="locate">Use my location</button>'));
       return;
     }
-    if (!BRANCHES_URL) { setBody(empty('fa-store', 'Store directory coming soon', 'Nearby merchant discovery requires the store-location API. You can still compare products and use location-filtered offers when supported.')); return; }
+    if (!BRANCHES_URL) { setBody(empty('fa-store', 'Store directory coming soon', 'Nearby merchant discovery requires the store-location API. You can still see products and use location-filtered offers when supported.')); return; }
     setBody(skeleton(4, 'row'));
     getJson(BRANCHES_URL + '?' + qs(locParams())).then(function (d) {
       var list = d.results || [];
@@ -8169,8 +8215,9 @@ function ogEducationImageFallback(img){
     root.setAttribute('aria-hidden', 'false');
     prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    if (opts.product) state.product = opts.product;
     syncChrome();
-    loadProducts();
+    if (opts.product) loadOffers(); else loadProducts();
     setTimeout(function () {
       if (opts.focus && window.matchMedia('(pointer:fine)').matches) inputEl.focus(); else panel.focus();
     }, 30);
@@ -8284,7 +8331,7 @@ let mode='',offerId='';
 function showError(text){status.textContent=text;status.classList.add('error');}
 function back(){pane.hidden=true;body.hidden=false;tools.hidden=false;if(footer)footer.hidden=false;status.textContent='';status.classList.remove('error');form.reset();}
 function openAction(which,id,button){
-if(sheet.dataset.authenticated!=='true'){showError('Please sign in to contact a seller or purchase.');return;}
+if(sheet.dataset.authenticated!=='true'){window.pcClose&&window.pcClose();if(typeof showLogin==='function')showLogin();return;}
 mode=which;offerId=id;title.textContent=which==='message'?'Message seller':'Secure checkout';
 msgFields.hidden=which!=='message';buyFields.hidden=which!=='buy';
 if(which==='message')document.getElementById('pcMessageBody').required=true;
@@ -8421,9 +8468,9 @@ document.addEventListener('change',e=>{if(e.target.id==='ogPaperFile')window.ogU
 {% include 'oppo_seo/consent.html' %}
 <script>
 /* Keyboard access for interactive SVG shortcuts; clicks use existing homepage handlers. */
-document.querySelectorAll('.pc-art .pc-art-target[role="button"]').forEach(function(el){
+document.querySelectorAll('.pc-art .pc-art-target[data-pc-merchant-open]').forEach(function(el){
   el.addEventListener('keydown',function(e){
-    if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();el.dispatchEvent(new MouseEvent('click',{bubbles:true}));}
   });
 });
 </script>
@@ -9022,49 +9069,103 @@ fetch('/pricecheck/api/products/?id='+encodeURIComponent(id),{credentials:'same-
 </script>
 
 
-<script id="og-home-product-catalogue-v2">
+<script id="og-home-shop">
 (function(){
   'use strict';
-  var grid=document.getElementById('ogProductGrid');
-  if(!grid)return;
+  var $=function(id){return document.getElementById(id);};
+  var grid=$('ogProductGrid'); if(!grid)return;
   var endpoint='{{ pc_products_url|default:"/pricecheck/api/products/"|escapejs }}';
-  var pagination=document.getElementById('ogProductPagination');
-  var countNode=document.getElementById('ogProductCount');
-  var more=document.getElementById('ogProductLoadMore');
-  var loaded=[],nextUrl=null,busy=false,total=null;
+  var state={q:'',cat:'',seller:'',sort:'',min:'',max:''};
+  var items=[],next=null,total=null,token=0,busy=false,failed=false,shown=24,timer;
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  function price(v){if(v===null||v===undefined||v==='')return 'View current price';var n=Number(v);return Number.isFinite(n)?'R'+n.toLocaleString('en-ZA',{maximumFractionDigits:2}):String(v);}
+  function sellerOf(p){return p.store_name||p.merchant_name||p.business_name||p.seller_name||'';}
+  function priceOf(p){var v=p.lowest!=null?p.lowest:p.price;return v==null||v===''||isNaN(Number(v))?null:Number(v);}
   function imageOf(p){return p.image||p.image_url||p.main_image_url||(p.images&&p.images[0]&&(p.images[0].url||p.images[0]))||'';}
-  function render(p){
-    var name=p.name||p.title||'Product';
-    var seller=p.store_name||p.merchant_name||p.business_name||p.seller_name||p.brand||'OppoGlobe marketplace';
-    var initial=(seller.trim().charAt(0)||'O').toUpperCase();
-    var img=imageOf(p);
-    var value=p.lowest!=null?p.lowest:(p.price!=null?p.price:p.display_price);
-    var desc=p.description||p.short_description||p.brand||'Explore product details and available offers from participating sellers.';
-    var category=p.category||p.brand||'Compare prices';
-    var media=img?'<img src="'+esc(img)+'" alt="'+esc(name)+'" loading="lazy" decoding="async">':'<div class="og-product-image-empty"><i class="fas fa-box-open"></i><span>Product image unavailable</span></div>';
-    return '<article class="ad-card og-market-product-card" data-product-id="'+esc(p.id||'')+'">'+
-      '<div class="ad-advertiser"><span class="ad-advertiser-avatar">'+esc(initial)+'</span><span class="ad-advertiser-copy"><span class="ad-advertiser-name">'+esc(seller)+'</span><span class="ad-sponsored-copy"><i class="fas fa-store"></i> Product listing</span></span></div>'+
-      '<button type="button" class="ad-img" data-og-product-search="'+esc(name)+'" aria-label="View '+esc(name)+'">'+media+'<span class="ad-flag"><i class="fas fa-tag"></i> PRODUCT</span></button>'+
-      '<div class="ad-body"><div class="ad-title">'+esc(name)+'</div><div class="ad-desc">'+esc(desc)+'</div><span class="ad-price">'+esc(price(value))+'</span></div>'+
-      '<div class="ad-footer"><span class="tag"><i class="fas fa-shop"></i> '+esc(category)+'</span><button type="button" class="btn-ad" data-og-product-search="'+esc(name)+'">Compare prices <i class="fas fa-arrow-right"></i></button></div></article>';
+  function needsAll(){return !!(state.sort||state.seller||state.min!==''||state.max!=='');}
+  function visible(){
+    var list=items.filter(function(p){
+      var v=priceOf(p);
+      if(state.seller&&sellerOf(p).toLowerCase()!==state.seller.toLowerCase())return false;
+      if(state.min!==''&&(v===null||v<Number(state.min)))return false;
+      if(state.max!==''&&(v===null||v>Number(state.max)))return false;
+      return true;
+    });
+    if(state.sort==='name')list.sort(function(a,b){return String(a.name||a.title).localeCompare(String(b.name||b.title));});
+    else if(state.sort)list.sort(function(a,b){var x=priceOf(a),y=priceOf(b);if(x===null)return 1;if(y===null)return -1;return state.sort==='low'?x-y:y-x;});
+    return list;
   }
-  function openSearch(q){var input=document.getElementById('pcHeroInput');if(input)input.value=q;if(typeof window.pcOpen==='function')window.pcOpen({q:q});else{var trigger=document.querySelector('[data-pc-open]');if(trigger)trigger.click();}}
-  grid.addEventListener('click',function(e){var target=e.target.closest('[data-og-product-search]');if(target)openSearch(target.getAttribute('data-og-product-search')||'');});
-  grid.addEventListener('error',function(e){var img=e.target;if(img&&img.tagName==='IMG'&&img.closest('.og-market-product-card')){var box=document.createElement('div');box.className='og-product-image-empty';box.innerHTML='<i class=\"fas fa-box-open\"></i><span>Image unavailable</span>';img.replaceWith(box);}},{capture:true});
-  function update(data){nextUrl=data.next||null;if(data.count!=null)total=data.count;pagination.hidden=!loaded.length;countNode.textContent=loaded.length+' products shown'+(total!=null?' of '+total:'');more.hidden=!nextUrl;more.disabled=busy;more.textContent=busy?'Loading…':'Load more products';}
-  function fetchPage(url,append){if(busy)return;busy=true;if(!append)grid.innerHTML='<div class="sponsored-loading"><span class="spin"></span> Loading products…</div>';update({});
-    fetch(url,{credentials:'same-origin',headers:{'Accept':'application/json'}}).then(function(r){if(!r.ok)throw new Error('Could not load products');return r.json();}).then(function(data){
-      var list=Array.isArray(data)?data:(data.results||data.products||[]);if(!append)loaded=[];
-      list.forEach(function(p){if(p&&(p.name||p.title)&&!loaded.some(function(x){return String(x.id||x.name)===String(p.id||p.name);}))loaded.push(p);});
-      var html=list.filter(function(p){return p&&(p.name||p.title);}).map(render).join('');
-      if(!append)grid.innerHTML=html||'<div class="sponsored-loading">No products have been listed yet. Check back soon.</div>';else if(html)grid.insertAdjacentHTML('beforeend',html);
-      update(data);
-    }).catch(function(err){console.warn('OppoGlobe product catalogue:',err);if(!append)grid.innerHTML='<div class="sponsored-loading">Products are temporarily unavailable. Please try again shortly.</div>';}).finally(function(){busy=false;more.disabled=false;more.textContent='Load more products';});
+  function card(p){
+    var name=p.name||p.title,img=imageOf(p),v=priceOf(p),seller=sellerOf(p)||p.brand||'';
+    return '<article class="og-item" tabindex="-1" data-id="'+esc(p.id||'')+'" data-name="'+esc(name)+'" data-brand="'+esc(p.brand||'')+'" data-image="'+esc(img)+'">'+
+      '<div class="og-item-img">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'<i class="fas fa-box-open" aria-hidden="true"></i>')+'</div>'+
+      '<div class="og-item-body"><h3>'+esc(name)+'</h3>'+(seller?'<small>'+esc(seller)+'</small>':'')+
+      '<strong>'+(v===null?'See price':'R'+v.toLocaleString('en-ZA',{maximumFractionDigits:2}))+'</strong>'+
+      '<button type="button" aria-label="Buy '+esc(name)+'">Buy</button></div></article>';
   }
-  more.addEventListener('click',function(){if(nextUrl)fetchPage(nextUrl,true);});
-  fetchPage(endpoint+(endpoint.indexOf('?')>=0?'&':'?')+'limit=30',false);
+  function draw(){
+    var list=visible(),loading=busy&&(needsAll()||!items.length);
+    grid.innerHTML=list.slice(0,shown).map(card).join('')||
+      '<div class="og-shop-msg">'+(loading?'<span class="spin"></span> Loading products…':failed?'Products could not load. <button type="button" data-og-retry>Try again</button>':'No products match. Clear the filters to see everything.')+'</div>';
+    var n=needsAll()||total==null?list.length:total;
+    $('ogProductCount').textContent=loading?'Loading…':n+(n===1?' product':' products')+(failed&&list.length?' (some could not load)':'');
+    $('ogProductLoadMore').hidden=list.length<=shown&&!next;
+  }
+  function fetchPage(url,mine,pages){
+    busy=true;failed=false;
+    fetch(url,{credentials:'same-origin',headers:{Accept:'application/json'}}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(data){
+      if(mine!==token)return;
+      var list=Array.isArray(data)?data:(data.results||data.products||[]);
+      items=items.concat(list.filter(function(p){return p&&(p.name||p.title);}));
+      next=data.next||null; if(data.count!=null)total=data.count;
+      busy=false;
+      if(next&&needsAll()&&pages<10){fetchPage(next,mine,pages+1);} else {addSellers();}
+      draw();
+    }).catch(function(e){if(mine!==token)return;busy=false;failed=true;console.warn('Products:',e);draw();});
+  }
+  function reload(){
+    token++;items=[];next=null;total=null;shown=24;
+    var q=[];if(state.q)q.push('q='+encodeURIComponent(state.q));if(state.cat)q.push('category='+encodeURIComponent(state.cat));q.push('limit=30');
+    busy=true;draw();
+    fetchPage(endpoint+(endpoint.indexOf('?')>=0?'&':'?')+q.join('&'),token,1);
+  }
+  function refine(){shown=24;if(needsAll()&&next&&!busy){fetchPage(next,token,1);}draw();}
+  function addSellers(){
+    var box=$('ogPartnerList');if(!box)return;
+    var have={};box.querySelectorAll('[data-og-seller]').forEach(function(b){have[b.dataset.ogSeller.toLowerCase()]=1;});
+    items.forEach(function(p){var n=sellerOf(p);if(!n||have[n.toLowerCase()])return;have[n.toLowerCase()]=1;
+      box.insertAdjacentHTML('beforeend','<button type="button" class="og-partner" data-og-seller="'+esc(n)+'"><span>'+esc(n)+'</span></button>');});
+    $('ogPartners').hidden=!box.children.length;
+  }
+  function toShop(){$('ogShop').scrollIntoView({behavior:'smooth',block:'start'});}
+  function markCat(){document.querySelectorAll('[data-og-cat]').forEach(function(b){var on=b.dataset.ogCat===state.cat;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);});}
+
+  grid.addEventListener('click',function(e){
+    if(e.target.closest('[data-og-retry]'))return reload();
+    var c=e.target.closest('.og-item');if(!c||typeof window.pcOpen!=='function')return;
+    window.pcOpen(c.dataset.id?{product:{id:c.dataset.id,name:c.dataset.name,brand:c.dataset.brand,image:c.dataset.image}}:{q:c.dataset.name});
+  });
+  grid.addEventListener('error',function(e){if(e.target.tagName==='IMG')e.target.outerHTML='<i class="fas fa-box-open" aria-hidden="true"></i>';},true);
+  $('ogProductLoadMore').addEventListener('click',function(){shown+=24;if(next&&!busy&&visible().length<shown){fetchPage(next,token,10);}draw();});
+  document.querySelectorAll('[data-og-cat]').forEach(function(b){b.addEventListener('click',function(){state.cat=b.dataset.ogCat;markCat();reload();toShop();});});
+  var input=$('pcHeroInput');
+  input.addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(function(){state.q=input.value.trim();reload();},350);});
+  $('ogShopForm').addEventListener('submit',function(e){e.preventDefault();clearTimeout(timer);state.q=input.value.trim();reload();toShop();});
+  $('ogFilterToggle').addEventListener('click',function(){var open=$('ogShopFilters').classList.toggle('open');this.setAttribute('aria-expanded',open);if(open)toShop();});
+  [['ogSort','sort'],['ogMin','min'],['ogMax','max']].forEach(function(x){$(x[0]).addEventListener('change',function(){state[x[1]]=this.value;refine();});});
+  $('ogClear').addEventListener('click',function(){state={q:'',cat:'',seller:'',sort:'',min:'',max:''};input.value='';['ogSort','ogMin','ogMax'].forEach(function(i){$(i).value='';});markCat();markSeller();reload();});
+  function markSeller(){document.querySelectorAll('.og-partner').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.ogSeller===state.seller);});}
+  $('ogPartnerList').addEventListener('click',function(e){
+    var b=e.target.closest('[data-og-seller]');if(!b)return;var n=b.dataset.ogSeller;
+    var known=items.some(function(p){return sellerOf(p).toLowerCase()===n.toLowerCase();});
+    if(state.seller===n){state.seller='';markSeller();refine();}
+    else if(known){state.seller=n;markSeller();refine();}
+    else {state.seller='';state.q=n;input.value=n;reload();}
+    toShop();
+  });
+  document.addEventListener('click',function(e){if(e.target.closest('[data-og-shop]'))toShop();});
+  document.querySelector('[data-og-shop]').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toShop();}});
+  if($('ogPartnerList').children.length)$('ogPartners').hidden=false;
+  markCat();reload();
 })();
 </script>
 
@@ -9074,7 +9175,7 @@ fetch('/pricecheck/api/products/?id='+encodeURIComponent(id),{credentials:'same-
   var title=document.getElementById('ogRailContextTitle'),copy=document.getElementById('ogRailContextCopy'),actions=document.getElementById('ogRailContextActions'),recent=document.getElementById('ogRailRecentItems'),recentTitle=document.getElementById('ogRailRecentTitle');
   if(!title||!copy||!actions||!recent)return;
   var map={
-    properties:{title:'Property explorer',copy:'Find a place, compare listings and contact property owners directly.',links:[['fa-house','Browse properties',function(){switchTab('properties')}],['fa-plus','List a property',function(){location.href='/properties/add/'}],['fa-calendar-check','Manage bookings',function(){location.href='/properties/bookings/'}]]},
+    properties:{title:'Property explorer',copy:'Find a place, view listings and contact property owners directly.',links:[['fa-house','Browse properties',function(){switchTab('properties')}],['fa-plus','List a property',function(){location.href='/properties/add/'}],['fa-calendar-check','Manage bookings',function(){location.href='/properties/bookings/'}]]},
     featured:{title:'Featured properties',copy:'Explore highlighted homes and contact owners to ask questions.',links:[['fa-star','View featured homes',function(){switchTab('featured')}],['fa-comments','Open messages',function(){location.href='/messaging/'}]]},
     feed:{title:'Community feed',copy:'Catch up with local posts, share an update and join the conversation.',links:[['fa-pen-to-square','Create a post',function(){document.getElementById('createPostCard')?.scrollIntoView({behavior:'smooth',block:'center'})}],['fa-comments','Your messages',function(){location.href='/messaging/'}]]},
     jobs:{title:'Jobs and opportunities',copy:'Discover open positions and keep track of your applications.',links:[['fa-briefcase','Browse jobs',function(){switchTab('jobs')}],['fa-file-circle-check','My applications',function(){location.href='/jobs/applications/'}]]},
